@@ -1,0 +1,42 @@
+name: Automat promocji
+
+on:
+  schedule:
+    - cron: "17 5-20/3 * * *"   # co 3 godziny (UTC), z przerwą w nocy
+  workflow_dispatch: {}          # przycisk "Run workflow" do ręcznego uruchomienia
+
+permissions:
+  contents: write
+
+concurrency:
+  group: automat
+  cancel-in-progress: false
+
+jobs:
+  przebieg:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - name: Uruchom automat
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python -m automat
+      - name: Zapisz historię cen i stronę
+        run: |
+          git config user.name "automat-promocji"
+          git config user.email "automat@users.noreply.github.com"
+          git add dane/ceny.db docs/
+          git diff --cached --quiet || git commit -m "Aktualizacja cen i okazji"
+          git push
