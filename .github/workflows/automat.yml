@@ -32,11 +32,12 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
           IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
         run: python -m automat
       - name: Zapisz historię cen i stronę
         run: |
           git config user.name "automat-promocji"
           git config user.email "automat@users.noreply.github.com"
-          git add dane/ceny.db docs/
+          git add dane/ docs/
           git diff --cached --quiet || git commit -m "Aktualizacja cen i okazji"
           git push
