@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Start: zakładanie kont – Okazje Dnia</title>
+<style>
+:root{--tlo:#faf7f2;--karta:#fff;--tusz:#1d1b18;--szary:#6f6a63;--linia:#ebe5dc;--akcent:#d9412b;--akcent-j:#fdeee9;--zolty:#fff3b0}
+*{box-sizing:border-box}body{margin:0;background:var(--tlo);color:var(--tusz);font:16px/1.6 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.w{max-width:820px;margin:0 auto;padding:32px 20px 80px}h1{font-size:34px;letter-spacing:-.03em;margin:0 0 8px}
+.lead{color:var(--szary);font-size:18px;margin:0 0 20px}
+.pasek{position:sticky;top:0;background:var(--tlo);padding:12px 0;z-index:5;border-bottom:1px solid var(--linia);margin-bottom:24px}
+.pasek div{height:10px;background:var(--linia);border-radius:9px;overflow:hidden}.pasek i{display:block;height:100%;background:var(--akcent);width:0;transition:width .3s}
+.pasek span{font-size:14px;color:var(--szary)}
+section{background:var(--karta);border-radius:16px;padding:22px 24px;margin:0 0 18px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 24px -12px rgba(0,0,0,.18)}
+h2{margin:0 0 4px;font-size:22px;display:flex;gap:10px;align-items:center}h2 b{background:var(--akcent-j);color:var(--akcent);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:16px;flex:none}
+.czas{color:var(--szary);font-size:14px;margin:0 0 14px}
+ol{padding-left:0;list-style:none;margin:0;counter-reset:k}ol li{display:flex;gap:10px;padding:8px 0;border-top:1px dashed var(--linia)}
+ol li:first-child{border-top:0}input[type=checkbox]{width:20px;height:20px;margin-top:3px;accent-color:var(--akcent);flex:none}
+li.ok>div{color:var(--szary);text-decoration:line-through}
+.ty{background:var(--zolty);border-radius:5px;padding:1px 6px;font-weight:600;font-size:14px;white-space:nowrap}
+.kop{background:#f6f3ee;border:1px solid var(--linia);border-radius:10px;padding:10px 12px;margin:8px 0;white-space:pre-wrap;font-size:15px;position:relative}
+.kop button{position:absolute;right:8px;top:8px;border:0;background:var(--tusz);color:#fff;border-radius:8px;padding:5px 10px;font-size:13px;cursor:pointer}
+.kop{padding-right:96px}code{background:#f6f3ee;border-radius:5px;padding:1px 5px}
+.obr{display:flex;gap:14px;flex-wrap:wrap;margin:10px 0}.obr a{text-decoration:none;color:var(--szary);font-size:13px;text-align:center}
+.obr img{display:block;height:120px;border-radius:12px;border:1px solid var(--linia);margin-bottom:4px}.obr img.k{border-radius:50%}
+.uwaga{border-left:4px solid var(--akcent);background:var(--akcent-j);padding:10px 14px;border-radius:0 10px 10px 0;margin:10px 0;font-size:15px}
+a{color:var(--akcent)}small{color:var(--szary)}
+</style></head><body><div class="w">
+
+<h1>Zakładanie kont: krok po kroku</h1>
+<p class="lead">Wszystko, co da się przygotować, jest gotowe: teksty do skopiowania, zdjęcie profilowe, okładka i strona.
+Miejsca oznaczone <span class="ty">TY</span> wymagają Ciebie (kod SMS, hasło, Twoje dane). Odhaczaj kroki, a strona zapamięta postęp.</p>
+<div class="pasek"><div><i id="post"></i></div><span id="ile"></span></div>
+
+<section><h2><b>0</b>Zanim zaczniesz</h2><p class="czas">2 minuty</p><ol>
+<li><input type="checkbox"><div>Nazwa marki to <b>Okazje Dnia</b>, a nazwa użytkownika to <b>okazjednia</b>. Na Instagramie i TikToku wpisz ją w wyszukiwarkę.
+Jeśli jest zajęta, użyj kolejno: <code>okazjednia.pl</code>, <code>okazje.dnia</code>, <code>okazjednia_pl</code>. Wszędzie używaj tej samej.
+<br><small>Chcesz zupełnie inną nazwę? Napisz mi ją przed zakładaniem kont, a przerobię logo, grafiki i teksty.</small></div></li>
+<li><input type="checkbox"><div>Miej pod ręką telefon (kody SMS) i zapisuj hasła w menedżerze haseł, np. w aplikacji Hasła na Macu albo w Bitwardenie. Każde konto ma mieć <b>inne</b> hasło.</div></li>
+</ol></section>
+
+<section><h2><b>1</b>Mail firmowy</h2><p class="czas">5 minut</p>
+<div class="uwaga">Jeśli FB okna ma własną domenę ze stroną i pocztą (np. <code>fbokna.pl</code>), lepiej dodać w panelu hostingu skrzynkę
+<code>okazje@twojadomena.pl</code>. Wtedy pomiń poniższe kroki i przejdź do kroku 2. Nie wiesz, czy masz domenę? Zostań przy Gmailu.</div>
+<ol>
+<li><input type="checkbox"><div>Wejdź na <a href="https://accounts.google.com/signup" target="_blank">accounts.google.com/signup</a>.</div></li>
+<li><input type="checkbox"><div>Imię i nazwisko wpisz tak: <div class="kop">Okazje<button>Kopiuj</button></div><div class="kop">Dnia<button>Kopiuj</button></div></div></li>
+<li><input type="checkbox"><div>Data urodzenia i płeć: <span class="ty">TY</span> wpisz swoje (konto musi należeć do dorosłej osoby).</div></li>
+<li><input type="checkbox"><div>Wybierz „Utwórz własny adres Gmail” i wpisz: <div class="kop">okazjednia.kontakt<button>Kopiuj</button></div>
+<small>Jeśli zajęty: <code>okazjednia.pl</code> albo <code>kontakt.okazjednia</code>.</small></div></li>
+<li><input type="checkbox"><div>Hasło: <span class="ty">TY</span> (co najmniej 14 znaków, zapisz w menedżerze haseł).</div></li>
+<li><input type="checkbox"><div>Numer telefonu i kod z SMS-a: <span class="ty">TY</span></div></li>
+<li><input type="checkbox"><div>Po założeniu włącz weryfikację dwuetapową: <a href="https://myaccount.google.com/signinoptions/twosv" target="_blank">myaccount.google.com → Bezpieczeństwo</a>.</div></li>
+<li><input type="checkbox"><div>Wpisz ten adres w <code>config.yaml</code> w polu <code>email:</code> (krok 5).</div></li>
+</ol></section>
+
+<section><h2><b>2</b>Fanpage na Facebooku</h2><p class="czas">7 minut</p>
+<div class="uwaga">Facebook pozwala tworzyć fanpage tylko z prywatnego konta. Użyj swojego. Fanpage nie pokazuje, kto nim zarządza,
+a Twoje prywatne konto pozostaje prywatne.</div>
+<div class="obr"><a href="marka/zdjecie_profilowe.png" download><img class="k" src="marka/zdjecie_profilowe.png" alt="">zdjęcie profilowe</a>
+<a href="marka/okladka_facebook.png" download><img src="marka/okladka_facebook.png" alt="">okładka</a></div>
+<ol>
+<li><input type="checkbox"><div>Zaloguj się na swój Facebook <span class="ty">TY</span> i wejdź na <a href="https://www.facebook.com/pages/create" target="_blank">facebook.com/pages/create</a>.</div></li>
+<li><input type="checkbox"><div>Nazwa strony: <div class="kop">Okazje Dnia<button>Kopiuj</button></div></div></li>
+<li><input type="checkbox"><div>Kategoria: wpisz <b>„Zakupy i sprzedaż detaliczna”</b> albo <b>„Witryna internetowa”</b>.</div></li>
+<li><input type="checkbox"><div>Bio (krótki opis): <div class="kop">Obniżki cen w sklepach internetowych. Kilka razy dziennie sprawdzamy ceny i pokazujemy produkty, które kosztują wyraźnie mniej niż zwykle. Posty zawierają linki afiliacyjne (#reklama).<button>Kopiuj</button></div></div></li>
+<li><input type="checkbox"><div>Dodaj zdjęcie profilowe i okładkę z plików powyżej (folder <code>marka/</code> w projekcie).</div></li>
+<li><input type="checkbox"><div>Kontakt: wpisz maila z kroku 1. Stronę www dopiszesz, gdy będzie gotowa (krok 7). Telefon i adres możesz pominąć.</div></li>
+<li><input type="checkbox"><div>Ustawienia → Nazwa użytkownika: <div class="kop">okazjednia<button>Kopiuj</button></div></div></li>
+<li><input type="checkbox"><div>Skopiuj adres fanpage'a (np. <code>https://www.facebook.com/okazjednia</code>). Wpiszesz go w kroku 5.</div></li>
+</ol></section>
+
+<section><h2><b>3</b>Instagram (konto firmowe)</h2><p class="czas">7 minut, najwygodniej na telefonie</p><ol>
+<li><input type="checkbox"><div>W aplikacji Instagram: Profil → ☰ / nazwa konta → <b>Dodaj konto → Utwórz nowe konto</b>. Zarejestruj je na mail z kroku 1, nie na telefon.</div></li>
+<li><input type="checkbox"><div>Nazwa użytkownika: <div class="kop">okazjednia<button>Kopiuj</button></div> Imię / nazwa wyświetlana: <div class="kop">Okazje Dnia<button>Kopiuj</button></div></div></li>
+<li><input type="checkbox"><div>Hasło i kod z maila <span class="ty">TY</span></div></li>
+<li><input type="checkbox"><div>Zdjęcie profilowe: plik <code>marka/zdjecie_profilowe.png</code>. Prześlij go sobie na telefon, np. AirDropem.</div></li>
+<li><input type="checkbox"><div><b>Ważne:</b> Ustawienia → <b>Typ konta i narzędzia → Przełącz na konto profesjonalne → Firma</b>. Kategoria: „Zakupy i sprzedaż detaliczna”.
+<small>Bez konta firmowego automat nie opublikuje filmów.</small></div></li>
+<li><input type="checkbox"><div>Połącz z fanpage'em: Edytuj profil → <b>Strona</b> → wybierz „Okazje Dnia”. <small>(Albo z Facebooka: Ustawienia fanpage'a → Połączone konta → Instagram.)</small></div></li>
+<li><input type="checkbox"><div>Bio: <div class="kop">Obniżki cen sprawdzane co kilka godzin.
+Produkt z filmu? Wpisz jego numer na stronie poniżej.
+#reklama, linki afiliacyjne<button>Kopiuj</button></div></div></li>
+<li><input type="checkbox"><div>Link w bio dodasz, gdy strona będzie online (krok 7).</div></li>
+</ol></section>
+
+<section><h2><b>4</b>TikTok (konto firmowe)</h2><p class="czas">5 minut, na telefonie</p><ol>
+<li><input type="checkbox"><div>Zainstaluj TikTok → Zarejestruj się → <b>Użyj telefonu lub adresu e-mail → E-mail</b>, czyli mail z kroku 1.</div></li>
+<li><input type="checkbox"><div>Data urodzenia, hasło, kod z maila <span class="ty">TY</span></div></li>
+<li><input type="checkbox"><div>Edytuj profil → Imię: <div class="kop">Okazje Dnia<button>Kopiuj</button></div> Nazwa użytkownika: <div class="kop">okazjednia<button>Kopiuj</button></div></div></li>
+<li><input type="checkbox"><div>Bio (maks. 80 znaków): <div class="kop">Obniżki cen. Produkt z filmu? Wpisz numer na stronie z bio. #reklama<button>Kopiuj</button></div></div></li>
+<li><input type="checkbox"><div>Ustawienia i prywatność → Konto → <b>Przełącz na konto firmowe</b>. Kategoria: „Handel detaliczny”.
+<small>Konto firmowe pozwala dodać link do strony w bio bez czekania na obserwujących.</small></div></li>
+<li><input type="checkbox"><div>Przy każdym filmie włącz <b>„Ujawnij treść wideo → Treść marki / komercyjna”</b>. To obowiązek przy linkach afiliacyjnych.</div></li>
+</ol></section>
+
+<section><h2><b>5</b>Wpisz swoje dane do automatu</h2><p class="czas">3 minuty</p><ol>
+<li><input type="checkbox"><div>Otwórz w projekcie plik <code>config.yaml</code> (np. w TextEdit) i znajdź linie oznaczone <code>&gt;&gt;&gt; WPISZ</code>. Uzupełnij <span class="ty">TY</span>:
+<div class="kop">  firma:
+    nazwa: "pełna nazwa z CEIDG"
+    nip: "1234567890"
+    adres: "ulica nr, 77-100 Bytów"
+    email: "okazjednia.kontakt@gmail.com"
+  profile:
+    instagram: "https://www.instagram.com/okazjednia"
+    tiktok: "https://www.tiktok.com/@okazjednia"
+    facebook: "https://www.facebook.com/okazjednia"<button>Kopiuj</button></div>
+<small>Zachowaj spacje na początku linii i cudzysłowy. Dane firmy pojawią się w stopce, polityce prywatności i informacjach prawnych.
+Dopóki ich nie ma, strona pokazuje żółte pola „[uzupełnij]”.</small></div></li>
+</ol></section>
+
+<section><h2><b>6</b>Firma, sieć afiliacyjna i faktury</h2><p class="czas">15 minut i czekanie na akceptację</p><ol>
+<li><input type="checkbox"><div><b>PKD:</b> FB OKNA ma już <b>47.91.Z</b> (pośrednictwo w sprzedaży detalicznej), 46.19.Z i 73.11.Z. Nic nie trzeba dopisywać w CEIDG.
+<div class="uwaga">Prowizje z programów partnerskich rozliczaj jako <b>pośrednictwo w sprzedaży</b> (ryczałt 8,5%), a nie jako usługę reklamową:
+przy reklamie (PKWiU 73.11) urząd może żądać 15%. Stawkę decyduje to, co faktycznie robisz i co jest na fakturze, nie PKD.
+Przed pierwszą fakturą potwierdź u księgowego stawkę 8,5% i treść pozycji <span class="ty">TY</span>. Dla pełnego spokoju można złożyć wniosek o interpretację indywidualną (KIS).</div></div></li>
+<li><input type="checkbox"><div>Załóż konto <b>firmowe</b> w sieci afiliacyjnej, np. <a href="https://convertiser.com" target="_blank">Convertiser</a>, <a href="https://webepartners.pl" target="_blank">WebePartners</a>. Tylko polskie sieci: faktury krajowe, bez rozliczeń z zagranicą (Awin to firma niemiecka, pomijamy).
+Podaj dane FB okna i NIP <span class="ty">TY</span>. Jako stronę wpisz adres strony z kroku 7, a jako profile podaj Instagram, TikTok i Facebook.</div></li>
+<li><input type="checkbox"><div>Złóż wnioski do programów 5–10 sklepów z jednej kategorii (np. AGD, narzędzia, dom i ogród). Sprawdź w regulaminach, czy dozwolone są social media i TikTok.</div></li>
+<li><input type="checkbox"><div><b>Faktury:</b> raz w miesiącu, po zatwierdzeniu prowizji, wystawiasz z FB okna fakturę dla sieci afiliacyjnej
+(dane sieci znajdziesz w jej panelu, w zakładce Wypłaty). Możesz to robić w swoim programie do faktur, np. inFakt, wFirma albo Fakturownia.
+Treść pozycji (bez słów „reklama”, „promocja”, „marketing”), np.: <div class="kop">Wynagrodzenie prowizyjne za pośrednictwo w sprzedaży (program partnerski) – rozliczenie za miesiąc ……<button>Kopiuj</button></div></div></li>
+</ol></section>
+
+<section><h2><b>7</b>Strona w internecie i automatyczne publikowanie</h2><p class="czas">razem ze mną, ok. 20 minut</p><ol>
+<li><input type="checkbox"><div>Załóż konto na <a href="https://github.com/signup" target="_blank">github.com</a> na mail z kroku 1 <span class="ty">TY</span>.
+Tam strona będzie stała za darmo, a automat będzie działał co 3 godziny.</div></li>
+<li><input type="checkbox"><div>Napisz mi „konta gotowe”. Wtedy wrzucę projekt, włączę stronę i podam Ci jej adres do wklejenia w bio.
+Pokażę Ci też, gdzie kliknąć, żeby wygenerować klucze do Facebooka i Instagrama. Same klucze wkleisz Ty, nie mnie w czacie.</div></li>
+</ol></section>
+
+<p><small>Pliki do kont: folder <code>marka/</code> (zdjęcie profilowe, okładka, logo). Jeśli zmienisz nazwę marki w <code>config.yaml</code>,
+uruchom <code>.venv/bin/python -m automat.marka</code>, a materiały zrobią się od nowa.</small></p>
+</div>
+<script>
+const ch=[...document.querySelectorAll('input[type=checkbox]')],K='okazje-start';
+let s=JSON.parse(localStorage.getItem(K)||'[]');
+function odswiez(){ch.forEach((c,i)=>c.closest('li').classList.toggle('ok',c.checked));
+const n=ch.filter(c=>c.checked).length;document.getElementById('post').style.width=(100*n/ch.length)+'%';
+document.getElementById('ile').textContent=`Zrobione ${n} z ${ch.length}`}
+ch.forEach((c,i)=>{c.checked=!!s[i];c.onchange=()=>{localStorage.setItem(K,JSON.stringify(ch.map(x=>x.checked)));odswiez()}});
+document.querySelectorAll('.kop button').forEach(b=>b.onclick=()=>{const t=[...b.parentNode.childNodes].filter(n=>n!==b).map(n=>n.textContent).join('').replace(/^\n+|\s+$/g,'');
+navigator.clipboard.writeText(t).then(()=>{b.textContent='Skopiowano ✓';setTimeout(()=>b.textContent='Kopiuj',1500)})});
+odswiez();
+</script></body></html>

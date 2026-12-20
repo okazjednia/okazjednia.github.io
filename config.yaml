@@ -1,0 +1,64 @@
+# ============ USTAWIENIA AUTOMATU PROMOCJI ============
+# Plik edytujesz raz. Potem automat działa sam (GitHub Actions co 3 godziny).
+
+baza: dane/ceny.db
+
+# Feedy produktowe – adresy dostaniesz w panelu sieci afiliacyjnej
+# (polskie: Convertiser, WebePartners) po akceptacji do programu sklepu.
+# format: google | ceneo | csv
+# szablon_linku: tylko jeśli feed NIE ma gotowych linków afiliacyjnych; {url} = adres produktu
+feedy:
+  - sklep: Sklep Demo
+    format: google
+    zrodlo: demo/sklep_demo.xml
+    # zrodlo: https://feed.siec-afiliacyjna.example/twoj-feed.xml
+    # szablon_linku: "https://siec.example/klik?aff=TWOJ_ID&url={url}"
+
+okazje:
+  dni_historii: 30            # z ilu dni liczymy "typową" cenę
+  min_dni_historii: 7         # dopóki nie ma tylu dni historii, produkt nie jest okazją
+  min_rabat_proc: 15          # minimalna obniżka względem typowej ceny
+  ufaj_cenom_sklepu: false    # true = na start (bez historii) bierz "starą" cenę ze sklepu
+  nie_powtarzaj_przez_dni: 14
+  max_postow_na_przebieg: 3   # przy przebiegu co 3h = max ~24 posty dziennie
+  filtry:
+    min_cena: 30
+    max_cena: 10000
+    wyklucz_slowa: [kabel, etui, folia ochronna]
+    tylko_kategorie: []       # np. [AGD, Narzędzia] – puste = wszystkie
+
+claude:
+  wlaczony: true              # bez klucza ANTHROPIC_API_KEY automat używa gotowego szablonu
+  model: claude-opus-5-5
+
+kanaly:
+  strona: true                # strona www w katalogu docs/ (GitHub Pages)
+  telegram: true              # wymaga TELEGRAM_BOT_TOKEN i TELEGRAM_CHAT_ID
+  facebook: true              # wymaga FB_PAGE_TOKEN i FB_PAGE_ID (Instagram dodatkowo IG_USER_ID)
+
+# Materiały na Instagram / Facebook / TikTok (grafiki 1080x1350 i 1080x1920, film ~8 s, opis)
+# Zawsze powstają w docs/media/ i w panelu docs/social.html (stąd wrzucasz np. na TikToka).
+social:
+  wlaczone: true
+  instagram: film             # film = Reels, zdjecie = post, false = nie publikuj automatycznie
+  facebook: zdjecie           # zdjecie = post z grafiką i linkiem, false = zwykły post z linkiem
+  czekaj_minut: 15            # publikacja w kolejnym przebiegu, gdy pliki są już na stronie
+  trzymaj_media_dla: 60       # pliki tylko dla 60 ostatnich produktów (żeby repozytorium nie puchło)
+
+strona:
+  nazwa: Okazje Dnia           # nazwa marki – ta sama co na Instagramie/TikToku
+  opis: Obniżki cen sprawdzane automatycznie co kilka godzin.
+  katalog: docs
+  adres_strony: "https://okazjednia.github.io"   # WYMAGANE do Instagrama, np. https://twoj-login.github.io/promo-automat
+  ile_na_stronie: 120
+  # >>> WPISZ: dane Twojej działalności (FB okna) – pokażą się w stopce, polityce prywatności i informacjach prawnych
+  firma:
+    nazwa: "FB OKNA Fabian Brockmann"   # pełna nazwa z CEIDG, np. "Jan Kowalski FB Okna"
+    nip: "8421798229"   # np. 8421234567
+    adres: "ul. Pochyła 14A lok. 3, 77-100 Bytów"   # np. ul. Przykładowa 1, 77-100 Bytów
+    email: "okazjednia.kontakt@gmail.com"                 # mail marki, np. okazjednia.kontakt@gmail.com
+  # >>> WPISZ: adresy profili po ich założeniu (puste = ikonka się nie pokaże)
+  profile:
+    instagram: "https://www.instagram.com/okazjednia"   # np. https://www.instagram.com/okazjednia
+    tiktok: "https://www.tiktok.com/@okazjednia.pl"   # np. https://www.tiktok.com/@okazjednia
+    facebook: "https://www.facebook.com/profile.php?id=61597833751551"   # np. https://www.facebook.com/okazjednia
