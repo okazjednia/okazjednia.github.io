@@ -140,6 +140,12 @@ def _stopka(cfg: dict, teraz: datetime) -> str:
 <a href="index.html#jak">Jak to działa</a><a href="feed.xml">RSS</a></div></div></footer>"""
 
 
+def _weryfikacja(cfg: dict) -> str:
+    """Meta tagi potwierdzające własność strony (sieci afiliacyjne itp.), z config.yaml: strona.weryfikacja."""
+    return "".join(f'<meta name="{e(str(k))}" content="{e(str(v))}">'
+                   for k, v in (cfg.get("weryfikacja") or {}).items())
+
+
 def _kategoria(kat: str | None) -> str:
     return (kat or "").split(">")[0].split("/")[0].strip() or "Inne"
 
@@ -181,7 +187,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
 <title>{e(nazwa)}: sprawdzone obniżki cen</title>
 <meta name="description" content="Codziennie sprawdzamy ceny w sklepach i pokazujemy tylko te produkty, które naprawdę potaniały.">
 <meta property="og:title" content="{e(nazwa)}"><meta property="og:description" content="Produkty, które kosztują wyraźnie mniej niż zwykle. Ceny sprawdzamy kilka razy dziennie.">
-<meta name="theme-color" content="#faf7f2"><link rel="alternate" type="application/rss+xml" href="feed.xml">
+<meta name="theme-color" content="#faf7f2"><link rel="alternate" type="application/rss+xml" href="feed.xml">{_weryfikacja(cfg)}
 <link rel="icon" href="{FAVICON}">
 <script type="application/ld+json">{schema}</script><style>{CSS}</style></head>
 <body>
