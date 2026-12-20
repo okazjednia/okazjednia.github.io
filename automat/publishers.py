@@ -41,6 +41,8 @@ def facebook(tekst: str, link: str, wersja: str = "v21.0") -> bool:
     token, strona = os.environ.get("FB_PAGE_TOKEN"), os.environ.get("FB_PAGE_ID")
     if not (token and strona):
         return False
+    from .social import _token
+    token = _token()
     try:
         r = requests.post(f"https://graph.facebook.com/{wersja}/{strona}/feed", timeout=30,
                           data={"message": tekst, "link": link, "access_token": token})

@@ -242,13 +242,54 @@ def sprzataj_media(katalog_strony: str | Path, zostaw_nr: set[int]) -> None:
 GRAPH = "https://graph.facebook.com/v21.0"
 
 
+_TOKEN_STRONY: dict[str, str] = {}
+
+
+def _token() -> str:
+    """Klucz z GitHub Secrets to klucz konta-robota; Facebook publikuje na fanpage'u
+    tokenem strony, więc raz na przebieg wymieniamy go przez /{FB_PAGE_ID}?fields=access_token."""
+    klucz = os.environ["FB_PAGE_TOKEN"]
+    strona = os.environ.get("FB_PAGE_ID")
+    if not strona:
+        return klucz
+    if strona not in _TOKEN_STRONY:
+        try:
+            r = requests.get(f"{GRAPH}/{strona}", timeout=30,
+                             params={"fields": "access_token", "access_token": klucz})
+            _TOKEN_STRONY[strona] = (r.json().get("access_token") if r.ok else None) or klucz
+        except requests.RequestException:
+            _TOKEN_STRONY[strona] = klucz
+    return _TOKEN_STRONY[strona]
+
+
 def _graph(metoda: str, sciezka: str, **dane) -> dict:
-    dane["access_token"] = os.environ["FB_PAGE_TOKEN"]
+    dane["access_token"] = _token()
     r = requests.request(metoda, f"{GRAPH}/{sciezka}", timeout=60,
                          **({"params": dane} if metoda == "GET" else {"data": dane}))
     if not r.ok:
         raise RuntimeError(f"{r.status_code} {r.text[:300]}")
     return r.json()
+
+
+def sprawdz_meta() -> bool:
+    """Test połączenia z Facebookiem i Instagramem (bez publikowania). Wypisuje wynik do logu."""
+    strona, ig = os.environ.get("FB_PAGE_ID"), os.environ.get("IG_USER_ID")
+    if not (os.environ.get("FB_PAGE_TOKEN") and strona):
+        print("• Meta: brak kluczy – pomijam Facebook/Instagram")
+        return False
+    ok = True
+    try:
+        print(f"• Meta: fanpage OK – {_graph('GET', strona, fields='name').get('name')}")
+    except Exception as e:
+        print(f"! Meta: fanpage – {e}")
+        ok = False
+    if ig:
+        try:
+            print(f"• Meta: Instagram OK – @{_graph('GET', ig, fields='username').get('username')}")
+        except Exception as e:
+            print(f"! Meta: Instagram – {e}")
+            ok = False
+    return ok
 
 
 def instagram(adres_pliku: str, podpis: str, film_: bool) -> bool:

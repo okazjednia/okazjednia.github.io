@@ -29,6 +29,8 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
 
     s_cfg = cfg.get("social", {})
     katalog = cfg.get("strona", {}).get("katalog", "docs")
+    if not na_sucho:
+        social.sprawdz_meta()
     if s_cfg.get("wlaczone", True) and not na_sucho:
         social.opublikuj_kolejke(baza, cfg, teraz)  # materiały z poprzednich przebiegów
 
