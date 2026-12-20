@@ -45,6 +45,15 @@ social:
   czekaj_minut: 15            # publikacja w kolejnym przebiegu, gdy pliki są już na stronie
   trzymaj_media_dla: 60       # pliki tylko dla 60 ostatnich produktów (żeby repozytorium nie puchło)
 
+# Analiza wyników z Facebooka i Instagrama: automat sam częściej wybiera kategorie,
+# które ludzie lajkują, zapisują i udostępniają, i układa je wyżej na stronie.
+# Raport: dane/raport.md + podsumowanie każdego przebiegu w GitHub Actions;
+# w poniedziałek rano mailem, jeśli dodasz sekret GMAIL_APP_PASSWORD.
+analiza:
+  wlaczona: true
+  mierz_dni: 14               # ile dni po publikacji odświeżamy wyniki posta
+  ranking_dni: 60             # z ilu dni liczymy, co działa
+
 strona:
   nazwa: Okazje Dnia           # nazwa marki – ta sama co na Instagramie/TikToku
   opis: Obniżki cen sprawdzane automatycznie co kilka godzin.
