@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+<channel>
+<title>Sklep Demo – feed produktowy</title>
+<item><g:id>A100</g:id><g:title>Ekspres ciśnieniowy automatyczny 15 bar</g:title><g:link>https://sklep-demo.example/ekspres-a100</g:link><g:image_link>https://placehold.co/400x300?text=Ekspres</g:image_link><g:price>1349.00 PLN</g:price><g:sale_price>989.00 PLN</g:sale_price><g:availability>in stock</g:availability><g:product_type>AGD &gt; Kawa</g:product_type><g:brand>Demo</g:brand></item>
+<item><g:id>B200</g:id><g:title>Odkurzacz bezprzewodowy 2w1</g:title><g:link>https://sklep-demo.example/odkurzacz-b200</g:link><g:image_link>https://placehold.co/400x300?text=Odkurzacz</g:image_link><g:price>599.00 PLN</g:price><g:availability>in stock</g:availability><g:product_type>AGD &gt; Sprzątanie</g:product_type><g:brand>Demo</g:brand></item>
+<item><g:id>C300</g:id><g:title>Słuchawki bezprzewodowe z ANC</g:title><g:link>https://sklep-demo.example/sluchawki-c300</g:link><g:image_link>https://placehold.co/400x300?text=Sluchawki</g:image_link><g:price>299.00 PLN</g:price><g:availability>in stock</g:availability><g:product_type>Elektronika &gt; Audio</g:product_type><g:brand>Demo</g:brand></item>
+<item><g:id>D400</g:id><g:title>Wiertarko-wkrętarka 18V z dwoma akumulatorami</g:title><g:link>https://sklep-demo.example/wkretarka-d400</g:link><g:image_link>https://placehold.co/400x300?text=Wkretarka</g:image_link><g:price>449.00 PLN</g:price><g:sale_price>429.00 PLN</g:sale_price><g:availability>in stock</g:availability><g:product_type>Narzędzia</g:product_type><g:brand>Demo</g:brand></item>
+<item><g:id>E500</g:id><g:title>Frytkownica beztłuszczowa 5,5 l</g:title><g:link>https://sklep-demo.example/frytkownica-e500</g:link><g:image_link>https://placehold.co/400x300?text=Frytkownica</g:image_link><g:price>279.00 PLN</g:price><g:availability>out of stock</g:availability><g:product_type>AGD &gt; Kuchnia</g:product_type><g:brand>Demo</g:brand></item>
+<item><g:id>F600</g:id><g:title>Kabel USB-C 1 m</g:title><g:link>https://sklep-demo.example/kabel-f600</g:link><g:image_link>https://placehold.co/400x300?text=Kabel</g:image_link><g:price>9.99 PLN</g:price><g:availability>in stock</g:availability><g:product_type>Elektronika &gt; Akcesoria</g:product_type><g:brand>Demo</g:brand></item>
+</channel>
+</rss>
