@@ -149,3 +149,64 @@ def test_kolejka_social(tmp_path):
     assert [(r["nr"], r["kanal"], r["url"]) for r in kol] == [(nr, "instagram", "https://aff/x")]
     b.oznacz_social(nr, "instagram", "opublikowano")
     assert b.kolejka_do_publikacji((TERAZ + timedelta(minutes=20)).isoformat()) == []
+
+
+# ---------- analiza wyników ----------
+
+def _post(b, klucz, kategoria, rabat_cena, wyniki, kiedy, kanal="instagram"):
+    from automat.deals import Okazja
+    p = Produkt("S", klucz, klucz, "https://aff/" + klucz, rabat_cena, kategoria=kategoria)
+    b.zapisz_ceny([p], kiedy)
+    nr = b.zapisz_publikacje(Okazja(p, 100.0, None, 10, "monitoring"), "post", kiedy)
+    b.dodaj_do_kolejki(nr, kanal, kiedy)
+    b.oznacz_social(nr, kanal, "opublikowano", f"id{nr}", kiedy)
+    b.zapisz_wynik(nr, kanal, wyniki, kiedy)
+    return nr
+
+
+def test_zbieranie_wynikow_z_graph(tmp_path):
+    from automat import analiza
+    b = Baza(tmp_path / "t.db")
+    nr = _post(b, "a", "AGD", 70, {}, TERAZ - timedelta(days=1))
+
+    def graph(metoda, sciezka, **dane):
+        assert sciezka == f"id{nr}/insights"
+        return {"data": [{"name": "reach", "values": [{"value": 1000}]},
+                         {"name": "saved", "values": [{"value": 7}]},
+                         {"name": "likes", "values": [{"value": 20}]}]}
+
+    assert analiza.zbierz_wyniki(b, TERAZ, graph=graph) == 1
+    r = b.wyniki_postow(TERAZ - timedelta(days=5))[0]
+    assert (r["zasieg"], r["zapisy"], r["polubienia"], r["kategoria"]) == (1000, 7, 20, "AGD")
+
+
+def test_ranking_wybor_i_eksploracja(tmp_path):
+    from automat import analiza
+    from automat.deals import Okazja
+    b = Baza(tmp_path / "t.db")
+    for i in range(4):
+        _post(b, f"agd{i}", "AGD > Kuchnia", 70, {"polubienia": 50, "zapisy": 10}, TERAZ - timedelta(days=i + 1))
+        _post(b, f"nar{i}", "Narzędzia", 70, {"polubienia": 2}, TERAZ - timedelta(days=i + 1))
+    rank = analiza.ranking(b, TERAZ)
+    assert rank["postow"] == 8
+    assert rank["kategorie"]["AGD"]["mnoznik"] > 1 > rank["kategorie"]["Narzędzia"]["mnoznik"]
+    assert analiza.kolejnosc_kategorii(rank)[0] == "AGD"
+
+    def ok(klucz, kat, cena):
+        return Okazja(Produkt("S", klucz, klucz, "u", cena, kategoria=kat), 100.0, None, 10, "monitoring")
+
+    okazje = [ok("n1", "Narzędzia", 60), ok("a1", "AGD", 75), ok("a2", "AGD", 76), ok("z1", "Zabawki", 80)]
+    wybrane = [o.produkt.id for o in analiza.dopasuj(okazje, rank, 3)]
+    # AGD wygrywa mimo mniejszego rabatu, a ostatnie miejsce dostaje nieznana kategoria (test)
+    assert wybrane[:2] == ["a1", "a2"] and wybrane[2] == "z1"
+    tekst = analiza.raport(rank, TERAZ)
+    assert "AGD" in tekst and "Najlepiej działają" in tekst
+
+
+def test_bez_wynikow_dziala_jak_wczesniej(tmp_path):
+    from automat import analiza
+    b = Baza(tmp_path / "t.db")
+    rank = analiza.ranking(b, TERAZ)
+    assert rank["postow"] == 0 and analiza.kolejnosc_kategorii(rank) == []
+    assert "brak opublikowanych postów" in analiza.raport(rank, TERAZ)
+    assert analiza.zbierz_wyniki(b, TERAZ, graph=lambda *a, **k: {}) == 0
