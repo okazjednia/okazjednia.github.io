@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from . import publishers, social
+from . import analiza, publishers, social
 from .db import Baza
 from .deals import znajdz_okazje
 from .feeds import wczytaj_feed
@@ -29,18 +29,28 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
 
     s_cfg = cfg.get("social", {})
     katalog = cfg.get("strona", {}).get("katalog", "docs")
+    a_cfg = cfg.get("analiza", {})
+    analiza_wl = a_cfg.get("wlaczona", True)
     if not na_sucho:
         social.sprawdz_meta()
+        if analiza_wl:
+            analiza.zbierz_wyniki(baza, teraz, a_cfg.get("mierz_dni", 14))
     if s_cfg.get("wlaczone", True) and not na_sucho:
         social.opublikuj_kolejke(baza, cfg, teraz)  # materiały z poprzednich przebiegów
 
+    rank = analiza.ranking(baza, teraz, a_cfg.get("ranking_dni", 60)) if analiza_wl else {}
     baza.zapisz_ceny(produkty, teraz)
     okazje = znajdz_okazje(baza, produkty, cfg.get("okazje", {}), teraz)
     limit = cfg.get("okazje", {}).get("max_postow_na_przebieg", 3)
-    print(f"• znalezione okazje: {len(okazje)}, publikuję: {min(limit, len(okazje))}")
+    if analiza_wl:
+        limit = analiza.limit_teraz(rank, teraz, limit)
+        wybrane = analiza.dopasuj(okazje, rank, limit)
+    else:
+        wybrane = okazje[:limit]
+    print(f"• znalezione okazje: {len(okazje)}, publikuję: {len(wybrane)}")
 
     kanaly = cfg.get("kanaly", {})
-    for o in okazje[:limit]:
+    for o in wybrane:
         tekst = napisz_post(o, cfg)
         print("\n" + "-" * 60 + f"\n{tekst}\n" + "-" * 60)
         nr = baza.zapisz_publikacje(o, tekst, teraz)
@@ -63,11 +73,15 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
 
     publikacje = baza.ostatnie_publikacje(cfg.get("strona", {}).get("ile_na_stronie", 120))
     if kanaly.get("strona", True):
-        publishers.strona(publikacje, cfg.get("strona", {}), katalog, teraz)
+        strona_cfg = dict(cfg.get("strona", {}), ranking_kategorii=analiza.kolejnosc_kategorii(rank))
+        publishers.strona(publikacje, strona_cfg, katalog, teraz)
     # pliki graficzne/filmy trzymamy tylko dla produktów widocznych na stronie
     social.sprzataj_media(katalog, {r["nr"] for r in publikacje[: s_cfg.get("trzymaj_media_dla", 60)]})
     baza.sprzataj(teraz)
-    return okazje[:limit]
+    if analiza_wl and not na_sucho:
+        tekst = analiza.zapisz_raport(rank, teraz, cfg)
+        analiza.wyslij_tygodniowy(tekst, teraz, cfg)
+    return wybrane
 
 
 def main() -> None:

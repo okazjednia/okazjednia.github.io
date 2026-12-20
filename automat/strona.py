@@ -153,7 +153,10 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
     sredni = statistics.mean(r["rabat"] for r in rows) if rows else 0
     zaoszczedzone = sum(r["cena_odniesienia"] - r["cena"] for r in rows if r["kiedy"] >= tydzien)
 
-    kategorie = [k for k, _ in Counter(_kategoria(r["kategoria"]) for r in rows).most_common(8)]
+    licznik = Counter(_kategoria(r["kategoria"]) for r in rows)
+    # najpierw kategorie, które najlepiej działają na social media (analiza), potem najliczniejsze
+    ranking = [k for k in cfg.get("ranking_kategorii", []) if k in licznik]
+    kategorie = (ranking + [k for k, _ in licznik.most_common() if k not in ranking])[:8]
     chipy = '<button class="chip" data-kat="" aria-pressed="true">Wszystko</button>' + "".join(
         f'<button class="chip" data-kat="{e(k)}" aria-pressed="false">{e(k)}</button>' for k in kategorie)
 

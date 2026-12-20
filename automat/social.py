@@ -292,7 +292,8 @@ def sprawdz_meta() -> bool:
     return ok
 
 
-def instagram(adres_pliku: str, podpis: str, film_: bool) -> bool:
+def instagram(adres_pliku: str, podpis: str, film_: bool) -> str | bool:
+    """Zwraca ID opublikowanego posta (do pomiaru wyników) albo False."""
     ig = os.environ.get("IG_USER_ID")
     if not (ig and os.environ.get("FB_PAGE_TOKEN")):
         return False
@@ -311,21 +312,20 @@ def instagram(adres_pliku: str, podpis: str, film_: bool) -> bool:
                 raise RuntimeError("Instagram zbyt długo przetwarza film")
         else:
             kontener = _graph("POST", f"{ig}/media", image_url=adres_pliku, caption=podpis)["id"]
-        _graph("POST", f"{ig}/media_publish", creation_id=kontener)
-        return True
+        return _graph("POST", f"{ig}/media_publish", creation_id=kontener).get("id") or True
     except Exception as e:
         print(f"  ! Instagram: {e}")
         return False
 
 
-def facebook_zdjecie(adres_obrazka: str, podpis: str, link: str) -> bool:
+def facebook_zdjecie(adres_obrazka: str, podpis: str, link: str) -> str | bool:
     strona = os.environ.get("FB_PAGE_ID")
     if not (strona and os.environ.get("FB_PAGE_TOKEN")):
         return False
     try:
-        _graph("POST", f"{strona}/photos", url=adres_obrazka,
-               message=podpis.replace("Link w bio, produkt nr", f"Do sklepu: {link}\nNa stronie z bio: produkt nr"))
-        return True
+        odp = _graph("POST", f"{strona}/photos", url=adres_obrazka,
+                     message=podpis.replace("Link w bio, produkt nr", f"Do sklepu: {link}\nNa stronie z bio: produkt nr"))
+        return odp.get("post_id") or odp.get("id") or True
     except Exception as e:
         print(f"  ! Facebook: {e}")
         return False
@@ -351,4 +351,5 @@ def opublikuj_kolejke(baza, cfg: dict, teraz: datetime) -> None:
             ok = instagram(f"{url}/{'film.mp4' if jako_film else 'post.png'}", podpis, jako_film)
         else:
             ok = facebook_zdjecie(f"{url}/post.png", podpis, r["url"])
-        baza.oznacz_social(r["nr"], r["kanal"], "opublikowano" if ok else "błąd")
+        baza.oznacz_social(r["nr"], r["kanal"], "opublikowano" if ok else "błąd",
+                           ok if isinstance(ok, str) else None, teraz if ok else None)

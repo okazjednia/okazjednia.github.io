@@ -25,6 +25,11 @@ CREATE TABLE IF NOT EXISTS social (
     nr INTEGER, kanal TEXT, dodano TEXT, status TEXT DEFAULT 'czeka',
     PRIMARY KEY (nr, kanal)
 );
+CREATE TABLE IF NOT EXISTS wyniki (
+    nr INTEGER, kanal TEXT, zasieg INTEGER, polubienia INTEGER, komentarze INTEGER,
+    zapisy INTEGER, udostepnienia INTEGER, zmierzono TEXT,
+    PRIMARY KEY (nr, kanal)
+);
 """
 
 
@@ -34,6 +39,11 @@ class Baza:
         self.c = sqlite3.connect(str(sciezka))
         self.c.row_factory = sqlite3.Row
         self.c.executescript(SCHEMAT)
+        kolumny = {r["name"] for r in self.c.execute("PRAGMA table_info(social)")}
+        for kol in ("post_id", "opublikowano"):  # starsze bazy nie miały tych kolumn
+            if kol not in kolumny:
+                self.c.execute(f"ALTER TABLE social ADD COLUMN {kol} TEXT")
+        self.c.commit()
 
     def zapisz_ceny(self, produkty: list[Produkt], teraz: datetime) -> None:
         dzien = teraz.date().isoformat()
@@ -93,9 +103,34 @@ class Baza:
             "WHERE s.status='czeka' AND s.dodano<=? ORDER BY s.nr", (przed,)
         ).fetchall()
 
-    def oznacz_social(self, nr: int, kanal: str, status: str) -> None:
-        self.c.execute("UPDATE social SET status=? WHERE nr=? AND kanal=?", (status, nr, kanal))
+    def oznacz_social(self, nr: int, kanal: str, status: str,
+                      post_id: str | None = None, kiedy: datetime | None = None) -> None:
+        self.c.execute("UPDATE social SET status=?, post_id=COALESCE(?, post_id), "
+                       "opublikowano=COALESCE(?, opublikowano) WHERE nr=? AND kanal=?",
+                       (status, post_id, kiedy.isoformat() if kiedy else None, nr, kanal))
         self.c.commit()
+
+    # ---------- analiza wyników ----------
+
+    def posty_do_pomiaru(self, od: datetime) -> list[sqlite3.Row]:
+        return self.c.execute(
+            "SELECT nr, kanal, post_id FROM social WHERE post_id IS NOT NULL AND opublikowano>=?",
+            (od.isoformat(),)).fetchall()
+
+    def zapisz_wynik(self, nr: int, kanal: str, w: dict, teraz: datetime) -> None:
+        self.c.execute(
+            "INSERT OR REPLACE INTO wyniki VALUES (?,?,?,?,?,?,?,?)",
+            (nr, kanal, w.get("zasieg", 0), w.get("polubienia", 0), w.get("komentarze", 0),
+             w.get("zapisy", 0), w.get("udostepnienia", 0), teraz.isoformat()))
+        self.c.commit()
+
+    def wyniki_postow(self, od: datetime) -> list[sqlite3.Row]:
+        """Wyniki z opisem posta: kategoria, sklep, rabat, cena i godzina publikacji."""
+        return self.c.execute(
+            "SELECT w.*, s.opublikowano, p.rabat, p.cena, p.tytul, pr.kategoria, pr.sklep "
+            "FROM wyniki w JOIN social s ON s.nr=w.nr AND s.kanal=w.kanal "
+            "JOIN publikacje p ON p.rowid=w.nr LEFT JOIN produkty pr ON pr.klucz=p.klucz "
+            "WHERE s.opublikowano>=?", (od.isoformat(),)).fetchall()
 
     def sprzataj(self, teraz: datetime, dni: int = 120) -> None:
         granica = (teraz - timedelta(days=dni)).date().isoformat()
