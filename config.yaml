@@ -60,6 +60,8 @@ strona:
   katalog: docs
   adres_strony: "https://okazjednia.github.io"   # WYMAGANE do Instagrama, np. https://twoj-login.github.io/promo-automat
   ile_na_stronie: 120
+  weryfikacja:                 # meta tagi potwierdzające własność strony (nie usuwaj)
+    convertiser-verification: "391e38468b44777cbbc206ae425a4e397e51225a"
   # >>> WPISZ: dane Twojej działalności (FB okna) – pokażą się w stopce, polityce prywatności i informacjach prawnych
   firma:
     nazwa: "FB OKNA Fabian Brockmann"   # pełna nazwa z CEIDG, np. "Jan Kowalski FB Okna"
