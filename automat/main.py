@@ -1,0 +1,83 @@
+"""Jeden przebieg automatu: pobierz feedy -> zapisz ceny -> znajdź okazje -> opublikuj."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime
+from pathlib import Path
+
+import yaml
+
+from . import publishers, social
+from .db import Baza
+from .deals import znajdz_okazje
+from .feeds import wczytaj_feed
+from .writer import napisz_post
+
+
+def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) -> list:
+    teraz = teraz or datetime.now()
+    baza = Baza(cfg.get("baza", "dane/ceny.db"))
+
+    produkty = []
+    for feed in cfg["feedy"]:
+        try:
+            lista = wczytaj_feed(feed)
+            print(f"• {feed['sklep']}: {len(lista)} produktów")
+            produkty += lista
+        except Exception as e:  # jeden zepsuty feed nie zatrzymuje reszty
+            print(f"! {feed['sklep']}: nie udało się wczytać feedu ({e})")
+
+    s_cfg = cfg.get("social", {})
+    katalog = cfg.get("strona", {}).get("katalog", "docs")
+    if s_cfg.get("wlaczone", True) and not na_sucho:
+        social.opublikuj_kolejke(baza, cfg, teraz)  # materiały z poprzednich przebiegów
+
+    baza.zapisz_ceny(produkty, teraz)
+    okazje = znajdz_okazje(baza, produkty, cfg.get("okazje", {}), teraz)
+    limit = cfg.get("okazje", {}).get("max_postow_na_przebieg", 3)
+    print(f"• znalezione okazje: {len(okazje)}, publikuję: {min(limit, len(okazje))}")
+
+    kanaly = cfg.get("kanaly", {})
+    for o in okazje[:limit]:
+        tekst = napisz_post(o, cfg)
+        print("\n" + "-" * 60 + f"\n{tekst}\n" + "-" * 60)
+        nr = baza.zapisz_publikacje(o, tekst, teraz)
+        p = o.produkt
+        if s_cfg.get("wlaczone", True):
+            folder = social.przygotuj(
+                {"nr": nr, "tytul": p.tytul, "cena": p.cena, "cena_odniesienia": o.cena_odniesienia,
+                 "rabat": o.rabat, "zdjecie": p.zdjecie, "kategoria": p.kategoria, "marka": p.marka},
+                tekst, katalog, cfg.get("strona", {}).get("nazwa", "Okazje Dnia"))
+            print(f"  materiały na social media: {folder}")
+            for kanal in ("instagram", "facebook"):
+                if s_cfg.get(kanal):
+                    baza.dodaj_do_kolejki(nr, kanal, teraz)
+        if not na_sucho:
+            if kanaly.get("telegram", True):
+                publishers.telegram(tekst, p.zdjecie)
+            # na Facebooka trafia link od razu tylko wtedy, gdy nie publikujemy tam grafik
+            if kanaly.get("facebook", True) and not s_cfg.get("facebook"):
+                publishers.facebook(tekst, p.url)
+
+    publikacje = baza.ostatnie_publikacje(cfg.get("strona", {}).get("ile_na_stronie", 120))
+    if kanaly.get("strona", True):
+        publishers.strona(publikacje, cfg.get("strona", {}), katalog, teraz)
+    # pliki graficzne/filmy trzymamy tylko dla produktów widocznych na stronie
+    social.sprzataj_media(katalog, {r["nr"] for r in publikacje[: s_cfg.get("trzymaj_media_dla", 60)]})
+    baza.sprzataj(teraz)
+    return okazje[:limit]
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Automat promocji")
+    ap.add_argument("--config", default="config.yaml")
+    ap.add_argument("--na-sucho", action="store_true", help="nie wysyłaj na Telegram/Facebook")
+    ap.add_argument("--data", help="udawana data przebiegu RRRR-MM-DD (do testów)")
+    a = ap.parse_args()
+    cfg = yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))
+    teraz = datetime.fromisoformat(a.data + "T12:00:00") if a.data else None
+    uruchom(cfg, teraz, a.na_sucho)
+
+
+if __name__ == "__main__":
+    main()

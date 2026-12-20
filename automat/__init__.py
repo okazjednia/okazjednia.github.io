@@ -1,0 +1,1 @@
+"""Automat promocji Okazje Dnia."""
