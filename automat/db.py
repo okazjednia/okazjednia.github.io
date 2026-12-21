@@ -70,6 +70,12 @@ class Baza:
         ).fetchall()
         return [r["cena"] for r in rows]
 
+    def wykres(self, klucz: str, teraz: datetime, dni: int = 30) -> list[tuple[str, float]]:
+        """Najniższa cena z każdego dnia, razem z dzisiejszym, do wykresu na stronie."""
+        return [(r["dzien"], r["cena"]) for r in self.c.execute(
+            "SELECT dzien, cena FROM ceny WHERE klucz=? AND dzien>=? ORDER BY dzien",
+            (klucz, (teraz - timedelta(days=dni)).date().isoformat()))]
+
     def ostatnia_publikacja(self, klucz: str) -> sqlite3.Row | None:
         return self.c.execute(
             "SELECT * FROM publikacje WHERE klucz=? ORDER BY kiedy DESC LIMIT 1", (klucz,)

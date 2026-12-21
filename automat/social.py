@@ -26,8 +26,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 from .writer import proc, zl
 
-CZERWONY, CZARNY, SZARY, BIALY = (217, 65, 43), (29, 27, 24), (111, 106, 99), (255, 255, 255)
-KREM, JASNY_AKCENT = (250, 247, 242), (253, 238, 233)
+CZERWONY, CZARNY, SZARY, BIALY = (217, 65, 43), (28, 28, 30), (98, 101, 107), (255, 255, 255)
+ZOLTY, LINIA = (255, 214, 10), (223, 225, 229)
 
 _FONTY = {
     True: ["/usr/share/fonts/opentype/inter/Inter-Black.otf", "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
@@ -95,75 +95,77 @@ def _wklej_zdjecie(img: Image.Image, zdj: Image.Image | None, pole: tuple[int, i
     x, y, w, h = pole
     if zdj is None:
         d = ImageDraw.Draw(img)
-        d.rounded_rectangle((x, y, x + w, y + h), 30, fill=BIALY)
         f = font(56)
         for i, l in enumerate(_zawijaj(d, tytul, f, w - 80, 3)):
             d.text((x + w / 2, y + h / 2 - 70 + i * 70), l, font=f, fill=SZARY, anchor="mm")
         return
-    ImageDraw.Draw(img).rounded_rectangle((x, y, x + w, y + h), 30, fill=BIALY)
-    zdj = zdj.copy()
-    zdj.thumbnail((w - 60, h - 60), Image.LANCZOS)
+    skala = min((w - 40) / zdj.width, (h - 40) / zdj.height, 1.6)
+    zdj = zdj.resize((int(zdj.width * skala), int(zdj.height * skala)), Image.LANCZOS)
     img.paste(zdj, (x + (w - zdj.width) // 2, y + (h - zdj.height) // 2), zdj)
 
 
+def naglowek(d: ImageDraw.ImageDraw, y: int, marka: str = "Okazje Dnia") -> None:
+    rysuj_logo(d, 60, y, 64)
+    d.text((144, y + 32), marka, font=font(46), fill=CZARNY, anchor="lm")
+    d.text((1020, y + 32), "#reklama", font=font(34, False), fill=SZARY, anchor="rm")
+    d.rectangle((60, y + 88, 1020, y + 93), fill=CZERWONY)
+
+
+def rysuj_cene(d: ImageDraw.ImageDraw, x: int, y: int, cena: float, r: int, zolta: bool) -> int:
+    """Cena jak na sklepowej etykiecie: duże złote, małe grosze; obniżka na żółtym tle. Zwraca prawą krawędź."""
+    zlote, grosze = f"{cena:.2f}".split(".")
+    zlote = f"{int(zlote):,}".replace(",", " ")
+    f, m = font(r), font(int(r * .42))
+    a, b = d.textlength(zlote, font=f), d.textlength(f"{grosze} zł", font=m)
+    odst = int(r * .22) if zolta else 0
+    if zolta:
+        d.rectangle((x, y, x + a + b + 2 * odst + r * .08, y + r * 1.08), fill=ZOLTY)
+    dol = y + r * .9
+    d.text((x + odst, dol), zlote, font=f, fill=CZARNY, anchor="ls")
+    d.text((x + odst + a + r * .08, dol - r * .72), f"{grosze} zł", font=m, fill=CZARNY, anchor="lt")
+    return int(x + a + b + 2 * odst + r * .08)
+
+
+def pasek_linku(d: ImageDraw.ImageDraw, y0: int, y1: int, nr: int) -> None:
+    d.rectangle((0, y0, 1080, y1), fill=CZARNY)
+    d.text((540, y0 + 58), f"Link w bio, produkt nr {nr}", font=font(54), fill=BIALY, anchor="mm")
+    d.text((540, y0 + 114), "link afiliacyjny, cena z dnia publikacji", font=font(30, False), fill=(211, 213, 217), anchor="mm")
+
+
 def grafika(okazja: dict, zdj: Image.Image | None, wysokosc: int, marka: str = "Okazje Dnia") -> Image.Image:
-    """okazja: tytul, cena, cena_odniesienia, rabat, nr."""
-    W, H = 1080, wysokosc
-    img = Image.new("RGB", (W, H), KREM)
+    """Produkt z obniżką. okazja: tytul, cena, cena_odniesienia, rabat, nr."""
+    pion = wysokosc > 1500
+    img = Image.new("RGB", (1080, wysokosc), BIALY)
     d = ImageDraw.Draw(img)
-    pion = H > 1500
-    gora = 150 if pion else 40
-
-    # pasek z rabatem
-    d.rounded_rectangle((60, gora, 470, gora + 120), 24, fill=CZERWONY)
-    d.text((265, gora + 60), f"−{proc(okazja['rabat'])}%", font=font(84), fill=BIALY, anchor="mm")
-    fm = font(44)
-    szer = d.textlength(marka, font=fm)
-    d.text((W - 60, gora + 60), marka, font=fm, fill=CZARNY, anchor="rm")
-    rysuj_logo(d, int(W - 60 - szer - 76), gora + 32, 56)
-
-    # zdjęcie produktu
-    pole_h = 700 if pion else 620
-    _wklej_zdjecie(img, zdj, (60, gora + 160, W - 120, pole_h), okazja["tytul"])
-
-    # tytuł i ceny
-    y = gora + 160 + pole_h + 40
-    ft = font(60 if pion else 54, gruby=False)
-    for l in _zawijaj(d, okazja["tytul"], ft, W - 120, 2):
+    gora = 150 if pion else 44
+    naglowek(d, gora, marka)
+    pole_h = 660 if pion else 570
+    _wklej_zdjecie(img, zdj, (60, gora + 115, 960, pole_h), okazja["tytul"])
+    y = gora + 115 + pole_h + 25
+    ft, krok = font(56 if pion else 50), 66 if pion else 58
+    for l in _zawijaj(d, okazja["tytul"], ft, 960, 2):
         d.text((60, y), l, font=ft, fill=CZARNY)
-        y += 74 if pion else 66
-    y += 20
-    fc = font(140 if pion else 120)
-    cena = zl(okazja["cena"])
-    d.text((60, y), cena, font=fc, fill=CZERWONY)
-    x_stara = 60 + d.textlength(cena, font=fc) + 30
-    fs = font(56, gruby=False)
-    stara = zl(okazja["cena_odniesienia"])
-    if x_stara + d.textlength(stara, font=fs) < W - 90:
-        sy = y + (68 if pion else 52)
-        d.text((x_stara, sy), stara, font=fs, fill=SZARY)
-        d.line((x_stara, sy + 34, x_stara + d.textlength(stara, font=fs), sy + 34), fill=SZARY, width=5)
-
-    # pasek z numerem; w pionie (TikTok/Reels) nad dolnymi ~330 px, które zasłania opis i przyciski aplikacji
-    pasek = 190 if pion else 150
-    gora_paska = 1400 if pion else H - pasek
-    # w pionie ciemne tło aż do dołu – na nim biały opis TikToka/Instagrama jest czytelny
-    d.rectangle((0, gora_paska, W, H if pion else gora_paska + pasek), fill=CZARNY)
-    d.text((W / 2, gora_paska + 60), f"Link w bio  →  produkt nr {okazja['nr']}", font=font(58), fill=BIALY, anchor="mm")
-    d.text((W / 2, gora_paska + 125), "#reklama, link afiliacyjny",
-           font=font(30, gruby=False), fill=(200, 196, 192), anchor="mm")
+        y += krok
+    y += 22
+    r = 150 if pion else 130
+    rysuj_cene(d, 60, y, okazja["cena"], r, True)
+    d.text((60, y + r * 1.08 + 22), f"zwykle ok. {zl(okazja['cena_odniesienia'])}, {proc(round(okazja['rabat']))}% taniej",
+           font=font(46, False), fill=CZARNY)
+    # w pionie pasek stoi nad dolnymi ~330 px, które zasłania opis i przyciski aplikacji; ciemne tło idzie do dołu
+    pasek_linku(d, 1420 if pion else 1200, wysokosc, okazja["nr"])
     return img
 
 
 def plansza_startowa(okazja: dict, marka: str = "Okazje Dnia") -> Image.Image:
-    img = Image.new("RGB", (1080, 1920), CZERWONY)
+    img = Image.new("RGB", (1080, 1920), ZOLTY)
     d = ImageDraw.Draw(img)
-    rysuj_logo(d, 480, 420, 120, tlo=BIALY, kreska=CZERWONY)
-    d.text((540, 600), marka, font=font(56), fill=BIALY, anchor="mm")
-    d.text((540, 760), "OKAZJA", font=font(150), fill=BIALY, anchor="mm")
-    d.text((540, 960), f"−{proc(okazja['rabat'])}%", font=font(260), fill=BIALY, anchor="mm")
-    d.text((540, 1180), f"produkt nr {okazja['nr']}", font=font(70, gruby=False), fill=BIALY, anchor="mm")
-    d.text((540, 1800), "#reklama", font=font(40, gruby=False), fill=(255, 220, 220), anchor="mm")
+    rysuj_logo(d, 60, 150, 64)
+    d.text((144, 182), marka, font=font(46), fill=CZARNY, anchor="lm")
+    d.text((1020, 182), "#reklama", font=font(34, False), fill=CZARNY, anchor="rm")
+    d.text((540, 740), f"{proc(round(okazja['rabat']))}%", font=font(400), fill=CZARNY, anchor="mm")
+    d.text((540, 1010), "taniej niż zwykle", font=font(96), fill=CZARNY, anchor="mm")
+    for i, l in enumerate(_zawijaj(d, okazja["tytul"], font(52, False), 900, 2)):
+        d.text((540, 1180 + i * 64), l, font=font(52, False), fill=CZARNY, anchor="mm")
     return img
 
 

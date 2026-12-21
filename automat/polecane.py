@@ -15,12 +15,11 @@ import yaml
 from PIL import Image, ImageDraw
 
 from .deals import Okazja
-from .social import (BIALY, CZARNY, CZERWONY, KREM, SZARY, _tag, _wklej_zdjecie, _zawijaj, font,
-                     pobierz_zdjecie, rysuj_logo)
+from .social import (BIALY, CZARNY, LINIA, SZARY, _tag, _wklej_zdjecie, _zawijaj, font, naglowek,
+                     pasek_linku, pobierz_zdjecie, rysuj_cene)
 from .writer import OZNACZENIE, zl
 
 PL = ZoneInfo("Europe/Warsaw")
-JASNY = (200, 196, 192)
 
 
 def wybierz(plik: str | Path, baza, produkty: list, teraz: datetime) -> list[tuple[Okazja, dict]]:
@@ -56,12 +55,6 @@ def opis(o: Okazja, w: dict, nr: int) -> str:
 
 # ---------- grafiki ----------
 
-def _glowa(d, y: int) -> None:
-    rysuj_logo(d, 60, y, 64)
-    d.text((144, y + 32), "Okazje Dnia", font=font(46), fill=CZARNY, anchor="lm")
-    d.text((1020, y + 32), "#reklama", font=font(34, False), fill=SZARY, anchor="rm")
-
-
 def _linie(d, t: str, y: int, r: int, gruby=True, kolor=CZARNY, maks=3) -> int:
     f = font(r, gruby)
     for l in _zawijaj(d, t, f, 960, maks):
@@ -72,44 +65,42 @@ def _linie(d, t: str, y: int, r: int, gruby=True, kolor=CZARNY, maks=3) -> int:
 
 def _fakty(d, fakty: list[str], y: int, r: int, odstep: int) -> None:
     for x in fakty:
-        d.ellipse((60, y + r * .38, 60 + r * .42, y + r * .8), fill=CZERWONY)
-        d.text((60 + r, y), x, font=font(r, False), fill=CZARNY)
+        d.line((60, y, 1020, y), fill=LINIA, width=3)
+        d.text((60, y + odstep / 2), x, font=font(r, False), fill=CZARNY, anchor="lm")
         y += odstep
 
 
 def post(o: Okazja, w: dict, nr: int, zdj) -> Image.Image:
-    im = Image.new("RGB", (1080, 1350), KREM)
+    im = Image.new("RGB", (1080, 1350), BIALY)
     d = ImageDraw.Draw(im)
-    _glowa(d, 44)
-    y = _linie(d, w["haslo"], 140, 76) + 20
-    _wklej_zdjecie(im, zdj, (60, y, 960, 800 - y), w["nazwa"])
-    _linie(d, w["nazwa"], 820, 38, False, SZARY, 1)
-    _fakty(d, w["fakty"], 886, 42, 60)
-    d.text((60, 1072), zl(o.produkt.cena), font=font(92), fill=CZERWONY)
-    d.rectangle((0, 1200, 1080, 1350), fill=CZARNY)
-    d.text((540, 1255), f"Link w bio  →  produkt nr {nr}", font=font(52), fill=BIALY, anchor="mm")
-    d.text((540, 1312), "link afiliacyjny, cena z dnia publikacji", font=font(28, False), fill=JASNY, anchor="mm")
+    naglowek(d, 44)
+    y = _linie(d, w["haslo"], 164, 72) + 10
+    _wklej_zdjecie(im, zdj, (60, y, 960, 790 - y), w["nazwa"])
+    _linie(d, w["nazwa"], 800, 38, False, SZARY, 1)
+    _fakty(d, w["fakty"], 864, 40, 62)
+    d.line((60, 1050, 1020, 1050), fill=LINIA, width=3)
+    rysuj_cene(d, 60, 1074, o.produkt.cena, 108, False)
+    d.text((1020, 1172), f"w sklepie {o.produkt.sklep}", font=font(36, False), fill=SZARY, anchor="rs")
+    pasek_linku(d, 1200, 1350, nr)
     return im
 
 
 def scena(o: Okazja, w: dict, nr: int, zdj, ktora: int) -> Image.Image:
-    im = Image.new("RGB", (1080, 1920), KREM)
+    im = Image.new("RGB", (1080, 1920), BIALY)
     d = ImageDraw.Draw(im)
-    _glowa(d, 150)
+    naglowek(d, 150)
     if ktora == 0:
-        y = _linie(d, w["haslo"], 270, 108) + 30
-        _wklej_zdjecie(im, zdj, (60, y, 960, 1520 - y), w["nazwa"])
+        y = _linie(d, w["haslo"], 280, 108) + 20
+        _wklej_zdjecie(im, zdj, (60, y, 960, 1500 - y), w["nazwa"])
         return im
-    _wklej_zdjecie(im, zdj, (60, 270, 960, 640), w["nazwa"])
+    _wklej_zdjecie(im, zdj, (60, 265, 960, 640), w["nazwa"])
+    _linie(d, w["nazwa"], 935, 48, False, SZARY, 2)
     if ktora == 1:
-        _linie(d, w["nazwa"], 945, 48, False, SZARY, 2)
-        _fakty(d, w["fakty"], 1100, 62, 108)
+        _fakty(d, w["fakty"], 1070, 60, 120)
     else:
-        d.text((540, 1050), zl(o.produkt.cena), font=font(150), fill=CZERWONY, anchor="mm")
-        d.text((540, 1165), f"w sklepie {o.produkt.sklep}", font=font(46, False), fill=SZARY, anchor="mm")
-        d.rounded_rectangle((60, 1260, 1020, 1420), 30, fill=CZARNY)
-        d.text((540, 1340), f"Link w bio, produkt nr {nr}", font=font(56), fill=BIALY, anchor="mm")
-        d.text((540, 1470), "link afiliacyjny, cena z dnia publikacji", font=font(32, False), fill=SZARY, anchor="mm")
+        rysuj_cene(d, 60, 1080, o.produkt.cena, 190, False)
+        d.text((60, 1300), f"w sklepie {o.produkt.sklep}", font=font(46, False), fill=SZARY)
+        pasek_linku(d, 1420, 1920, nr)
     return im
 
 

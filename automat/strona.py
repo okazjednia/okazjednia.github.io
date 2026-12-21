@@ -3,97 +3,84 @@ from __future__ import annotations
 
 import html
 import json
-import statistics
 from collections import Counter
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from .writer import proc, zl
 
 e = html.escape
 
 CSS = """
-:root{--tlo:#faf7f2;--karta:#fff;--tusz:#1d1b18;--szary:#6f6a63;--linia:#ebe5dc;--akcent:#d9412b;--akcent-j:#fdeee9;
---zielony:#1f7a4d;--r:16px;--cien:0 1px 2px rgba(29,27,24,.06),0 6px 24px -12px rgba(29,27,24,.18)}
-*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--tlo);color:var(--tusz);font:16px/1.55 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",
-Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}.w{max-width:1120px;margin:0 auto;padding:0 20px}
-.gora{border-bottom:1px solid var(--linia);background:rgba(250,247,242,.92);backdrop-filter:saturate(1.4) blur(8px);
-position:sticky;top:0;z-index:10}.gora .w{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--akcent);display:grid;place-items:center;color:#fff;
-font-style:normal;font-size:15px;transform:rotate(-6deg)}
-.nrbox{display:flex;align-items:center;gap:6px;background:var(--karta);border:1px solid var(--linia);border-radius:999px;padding:4px 4px 4px 14px}
-.nrbox label{font-size:13px;color:var(--szary);white-space:nowrap}
-.nrbox input{width:64px;border:0;background:transparent;font:inherit;font-weight:700;font-size:16px;outline:none}
-.nrbox button{border:0;background:var(--tusz);color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.hero{padding:56px 0 30px}.hero h1{font-size:clamp(32px,5.2vw,54px);line-height:1.05;letter-spacing:-.035em;margin:0 0 16px;max-width:760px}
-.hero h1 em{font-style:normal;color:var(--akcent);background:linear-gradient(transparent 62%,var(--akcent-j) 62%)}
-.hero p{font-size:18px;color:var(--szary);max-width:620px;margin:0}
-.liczby{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px}.liczby div{font-size:14px;color:var(--szary)}
-.liczby b{display:block;font-size:26px;color:var(--tusz);letter-spacing:-.02em}
-.pasek{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 16px}
-.chipy{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.chip{border:1px solid var(--linia);background:var(--karta);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;
-cursor:pointer;white-space:nowrap;color:var(--tusz)}.chip[aria-pressed=true]{background:var(--tusz);color:#fff;border-color:var(--tusz)}
-select{font:inherit;font-size:14px;border:1px solid var(--linia);background:var(--karta);border-radius:10px;padding:7px 10px;color:var(--tusz)}
-.siatka{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));margin-bottom:64px}
-.k{background:var(--karta);border-radius:var(--r);box-shadow:var(--cien);display:flex;flex-direction:column;overflow:hidden;
-scroll-margin-top:90px;transition:transform .15s ease,box-shadow .15s ease}
-.k:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(29,27,24,.06),0 14px 32px -14px rgba(29,27,24,.28)}
-.k:target{outline:3px solid var(--akcent);outline-offset:3px}
-.fot{position:relative;aspect-ratio:4/3;background:#fff;border-bottom:1px solid var(--linia)}
-.fot img{position:relative;width:100%;height:100%;object-fit:contain;padding:18px;background:#fff}
-.fot .brak{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800;color:var(--linia)}
-.nr{position:absolute;left:12px;top:12px;background:var(--tusz);color:#fff;font-size:12px;font-weight:700;border-radius:7px;padding:3px 8px}
-.rab{position:absolute;right:12px;top:12px;background:var(--akcent);color:#fff;font-size:14px;font-weight:800;border-radius:8px;padding:3px 9px}
-.tr{padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
-.sklep{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--szary)}
-.tr h3{font-size:16px;line-height:1.35;margin:0;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ceny{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:2px}
-.ceny b{font-size:24px;letter-spacing:-.02em}.ceny s{color:var(--szary);font-size:14px}
-.osz{font-size:13px;color:var(--zielony);font-weight:600}
-.kiedy{font-size:12px;color:var(--szary)}
-.kup{margin-top:auto;display:flex;justify-content:center;gap:8px;background:var(--tusz);color:#fff;text-decoration:none;
-border-radius:12px;padding:12px;font-weight:600;font-size:15px}.kup:hover{background:var(--akcent)}
-.kr{display:none}.pusto{grid-column:1/-1;text-align:center;color:var(--szary);padding:50px 0}
-.sekcja{border-top:1px solid var(--linia);padding:56px 0}.sekcja h2{font-size:28px;letter-spacing:-.025em;margin:0 0 26px}
-.kroki{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));counter-reset:k}
-.kroki div{background:var(--karta);border-radius:var(--r);padding:22px;box-shadow:var(--cien)}
-.kroki div:before{counter-increment:k;content:counter(k);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
-background:var(--akcent-j);color:var(--akcent);font-weight:800;margin-bottom:12px}
-.kroki h3{margin:0 0 6px;font-size:17px}.kroki p{margin:0;color:var(--szary);font-size:15px}
-details{background:var(--karta);border-radius:12px;padding:16px 18px;margin-bottom:10px;box-shadow:var(--cien)}
-summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--akcent);font-size:20px;line-height:1}
-details[open] summary:after{content:"–"}details p{margin:10px 0 0;color:var(--szary)}
-footer{background:var(--tusz);color:#cfc8bd;font-size:14px;padding:40px 0}footer .w{display:grid;gap:20px;grid-template-columns:2fr 1fr}
-footer b{color:#fff}footer p{margin:6px 0}footer a{color:#fff}
-.logo svg{width:32px;height:32px;flex:none}
-.prof{display:flex;gap:8px;flex-wrap:wrap}.prof a{border:1px solid #3a3631;border-radius:999px;padding:6px 12px;text-decoration:none;font-size:13px}
-.prof a:hover{border-color:#fff}footer .w{grid-template-columns:1.6fr 1fr 1fr}footer h4{color:#fff;margin:0 0 8px;font-size:14px}
-footer .lk a{display:block;margin:6px 0;text-decoration:none}footer .lk a:hover{text-decoration:underline}
-.brakdanych{background:#fff3b0;color:#5a4a00;border-radius:4px;padding:0 4px}
-.prawo{max-width:760px;padding:48px 0 72px}.prawo h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.03em;margin:0 0 8px}
-.prawo .data{color:var(--szary);margin:0 0 32px}.prawo h2{font-size:20px;margin:32px 0 8px}.prawo p,.prawo li{color:#3d3934}
-.prawo a{color:var(--akcent)}.wroc{display:inline-block;margin-bottom:24px;color:var(--szary);text-decoration:none;font-size:14px}
-@media(max-width:640px){.gora .w{height:58px}.nrbox label{display:none}.hero{padding:34px 0 18px}.hero p{font-size:16px}
-.liczby{gap:20px}.siatka{grid-template-columns:1fr 1fr;gap:12px}.tr{padding:12px}.ceny b{font-size:19px}.tr h3{font-size:14px}
-.kup{font-size:14px;padding:10px}.dl{display:none}.kr{display:inline}.osz{display:none}footer .w{grid-template-columns:1fr!important}}
-@media(max-width:360px){.siatka{grid-template-columns:1fr}}
+:root{--tusz:#1c1c1e;--szary:#62656b;--linia:#dfe1e5;--tlo:#f0f1f3;--czerwony:#d23b26;--ciemny:#a92a18;--zolty:#ffd60a;--link:#0b4f9e}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+body{margin:0;background:var(--tlo);color:var(--tusz);font:16px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.w{max-width:1200px;margin:0 auto;padding:0 16px}a{color:var(--link)}[hidden]{display:none!important}h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.gora{background:#fff}.gora .w{display:flex;align-items:center;gap:14px 36px;padding-top:14px;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:23px;color:var(--tusz);text-decoration:none;white-space:nowrap}.logo svg{width:38px;height:38px}
+.szukaj{display:flex;flex:1;max-width:640px}.szukaj input{flex:1;height:46px;border:2px solid var(--czerwony);border-right:0;border-radius:4px 0 0 4px;padding:0 14px;font:16px inherit;font-family:inherit;background:#fff;color:inherit;-webkit-appearance:none}
+.szukaj button,.kup{background:var(--czerwony);color:#fff;border:0;font:600 16px/1 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
+.szukaj button{height:46px;padding:0 24px;border-radius:0 4px 4px 0}.szukaj button:hover,.kup:hover{background:var(--ciemny)}
+.social{display:flex;gap:18px;margin-left:auto;font-size:15px}.social a{color:var(--tusz);text-decoration:none;padding:10px 0}.social a:hover{text-decoration:underline}
+.menu{background:var(--tusz)}.menu .w{display:flex;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;border:0;background:none;color:#fff;font:600 15px inherit;font-family:inherit;height:46px;padding:0 16px;cursor:pointer;border-bottom:4px solid transparent;border-top:4px solid transparent}
+.chip:first-child{margin-left:-16px}.chip:hover{background:#3a3a3d}.chip[aria-pressed=true]{border-bottom-color:var(--zolty)}
+.nota{font-size:14px;color:var(--szary);padding:12px 0}
+#brak{background:#fff6cf;border:1px solid #e3c640;border-radius:4px;padding:12px 16px;margin:0 0 16px}
+.biale{background:#fff;border:1px solid var(--linia);border-radius:4px}
+.top{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px;margin-bottom:28px}
+.k.glowny{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;padding:24px}.glowny .fot{height:340px}
+.glowny h2,.szeroki h3{font-size:23px;line-height:1.25;font-weight:600}.glowny .tr{justify-content:center}
+.opis-p{color:#3b3d42;margin-top:10px}
+.bok{padding:18px 20px}.bok h2{font-size:18px;margin-bottom:6px}
+.bok a{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--linia);color:inherit;text-decoration:none}
+.bok a:hover span{text-decoration:underline}.bok img{width:64px;height:64px;object-fit:contain}.bok b{display:block}.bok em{font-style:normal;color:#b3200d;font-weight:600;margin-left:8px}
+.bok span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.35}
+.bok p{font-size:15px;color:#3b3d42;margin:0 0 12px}.bok p b{display:inline}
+.pasek{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:12px}.pasek h2{font-size:22px}
+select{font:16px inherit;font-family:inherit;height:44px;border:1px solid #b9bcc2;background:#fff;color:inherit;border-radius:4px;padding:0 8px;margin-left:6px}
+.siatka{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.k{display:flex;flex-direction:column;padding:16px;position:relative}.k:hover{border-color:#a9adb5}.k:target{outline:4px solid var(--zolty);outline-offset:-1px}
+.fot{height:200px;display:flex;align-items:center;justify-content:center}.fot img{max-width:100%;max-height:100%;object-fit:contain}
+.tr{display:flex;flex-direction:column;align-items:flex-start;flex:1;margin-top:12px}
+.k h3{font-size:16px;line-height:1.35;font-weight:600}.meta{font-size:14px;color:var(--szary);margin-top:4px}
+.ceny{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:14px}.siatka .ceny{margin-top:auto;padding-top:14px}
+.cena{font-size:27px;font-weight:700;line-height:1;white-space:nowrap}.cena sup{font-size:.52em;vertical-align:top;position:relative;top:.1em;margin-left:2px}
+.obn .cena{background:var(--zolty);padding:7px 10px 6px;border-radius:3px}.glowny .cena,.szeroki .cena{font-size:40px}
+.ile{font-size:14px;color:var(--szary);line-height:1.35;margin-top:8px;min-height:19px}.ile strong{color:#b3200d}
+.wyk{margin-top:14px;width:100%;max-width:340px;font-size:13px;color:var(--szary)}.wyk svg{display:block;width:100%;height:58px;margin-top:4px}
+.kup{display:flex;align-items:center;justify-content:center;height:46px;padding:0 26px;border-radius:4px;text-decoration:none;margin-top:14px}.siatka .kup{width:100%}
+.waskie .siatka{grid-template-columns:1fr}.k.szeroki{flex-direction:row;gap:28px;padding:20px 24px}.szeroki .fot{width:260px;height:240px;flex:none}
+.szeroki .tr{margin:0;justify-content:center}.waskie .siatka .kup{width:auto}.waskie .siatka .ceny{margin-top:0}
+.pusto{grid-column:1/-1;padding:40px 24px}
+.opis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 28px;padding:24px;margin:32px 0}.opis h2{font-size:16px;margin-bottom:4px}.opis p{font-size:15px;color:#3b3d42}
+.prawo{max-width:820px;padding:20px 28px 32px;margin:24px 0 40px;background:#fff;border:1px solid var(--linia);border-radius:4px}.prawo h1{font-size:28px;margin:12px 0 4px}.prawo h2{font-size:18px;margin:26px 0 6px}.prawo p{margin:0 0 10px}
+.data{color:var(--szary);font-size:14px}.brakdanych{background:#ff0}
+footer{background:var(--tusz);color:#d3d5d9;font-size:15px;padding:32px 0 36px}footer a{color:#fff}footer .w{display:grid;grid-template-columns:2fr 1.5fr 1fr;gap:24px 48px}
+footer p{margin:0 0 4px}footer b{display:block;margin-bottom:8px;color:#fff;font-size:16px}.prof a{display:inline-block;margin-right:18px;padding:10px 0}.lk a{display:block;padding:4px 0}
+@media(max-width:1000px){.siatka{grid-template-columns:repeat(3,minmax(0,1fr))}.top{grid-template-columns:1fr}.opis{grid-template-columns:1fr 1fr}.social{display:none}}
+@media(max-width:700px){.gora .w{flex-direction:column;align-items:stretch}.szukaj button{padding:0 16px}.siatka{grid-template-columns:1fr;gap:10px}
+.k.glowny{grid-template-columns:1fr;gap:14px;padding:16px}.glowny .fot{height:230px}.glowny h2,.szeroki h3{font-size:20px}
+.siatka .k:not(.szeroki){display:grid;grid-template-columns:112px 1fr;gap:14px}.siatka .k:not(.szeroki) .fot{height:130px}.siatka .k:not(.szeroki) .tr{margin:0}
+.k.szeroki{flex-direction:column;gap:14px;padding:16px}.szeroki .fot{width:100%;height:220px}.waskie .siatka .kup,.glowny .kup{width:100%}
+.opis{grid-template-columns:1fr;padding:18px 16px}footer .w{grid-template-columns:1fr}.lk a{padding:9px 0}.prawo{padding:12px 16px 24px}}
 """
 
 JS = """
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 function temu(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);if(m<60)return m<=1?'przed chwilą':m+' min temu';
 const h=Math.round(m/60);if(h<24)return h+' godz. temu';const d=Math.round(h/24);return d==1?'wczoraj':d+' dni temu'}
-$$('[data-kiedy]').forEach(el=>el.textContent='Dodane '+temu(el.dataset.kiedy));
-function szukaj(ev){ev.preventDefault();const n=$('#nr').value.replace(/\\D/g,''),k=document.getElementById('p'+n);
-if(k){filtruj('');location.hash='p'+n}else alert('Produktu nr '+n+' już nie ma na liście. Okazja mogła się skończyć, zobacz inne poniżej.')}
-function filtruj(kat){$$('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.kat===kat));
-$$('.k').forEach(k=>k.hidden=kat&&k.dataset.kat!==kat)}
-$$('.chip').forEach(c=>c.onclick=()=>filtruj(c.dataset.kat));
-$('#sort').onchange=ev=>{const s=$('.siatka'),k=$$('.k'),t=ev.target.value;
+$$('[data-kiedy]').forEach(el=>el.textContent=temu(el.dataset.kiedy));
+const bez=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
+let kat='',fraza='';
+function pokaz(){let n=0;$$('.siatka .k').forEach(k=>{k.hidden=!!(kat&&k.dataset.kat!==kat)||!fraza.split(' ').every(f=>bez(k.innerText+' '+k.textContent).includes(f));n+=!k.hidden});
+if($('.top'))$('.top').hidden=!!(kat||fraza);$('#brak').hidden=n>0||!$('.siatka .k');$('#brak').textContent='Nic nie znaleźliśmy. Spróbuj krótszej nazwy albo numeru z posta.'}
+function szukaj(ev){ev.preventDefault();const v=$('#nr').value.trim(),m=v.match(/^(?:nr)?\\s*(\\d{1,5})$/i);kat='';fraza=m?'':bez(v);
+$$('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.kat===''));pokaz();
+if(m){const k=document.getElementById('p'+m[1]);if(k){location.hash='';location.hash='p'+m[1]}else{$('#brak').hidden=false;$('#brak').textContent='Nie mamy na liście produktu nr '+m[1]+'. Sprawdź numer w poście.'}}
+else if(v)$('#lista').scrollIntoView()}
+$$('.chip').forEach(c=>c.onclick=()=>{kat=c.dataset.kat;fraza='';$('#nr').value='';$$('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));pokaz()});
+if($('#sort'))$('#sort').onchange=ev=>{const s=$('.siatka'),k=$$('.siatka .k'),t=ev.target.value;
 k.sort((a,b)=>t==='rabat'?b.dataset.rabat-a.dataset.rabat:t==='cena'?a.dataset.cena-b.dataset.cena:b.dataset.nr-a.dataset.nr);
 k.forEach(x=>s.appendChild(x))};
 """
@@ -122,10 +109,12 @@ def _profile(cfg: dict) -> str:
 
 def _naglowek(cfg: dict, z_szukajka: bool) -> str:
     nazwa = e(cfg.get("nazwa", "Okazje Dnia"))
-    szukaj = ('<form class="nrbox" onsubmit="szukaj(event)"><label for="nr">Produkt z filmu?</label>'
-              '<input id="nr" inputmode="numeric" placeholder="nr" autocomplete="off" aria-label="Numer produktu">'
-              '<button>Pokaż</button></form>') if z_szukajka else ""
-    return f'<div class="gora"><div class="w"><a class="logo" href="index.html">{LOGO}{nazwa}</a>{szukaj}</div></div>'
+    szukaj = ('<form class="szukaj" role="search" onsubmit="szukaj(event)">'
+              '<input id="nr" type="search" placeholder="Nazwa albo numer z posta" autocomplete="off" aria-label="Nazwa albo numer produktu">'
+              '<button>Szukaj</button></form>') if z_szukajka else ""
+    prof = _profile(cfg)
+    return (f'<header class="gora"><div class="w"><a class="logo" href="index.html">{LOGO}{nazwa}</a>{szukaj}'
+            f'{f"""<div class="social">{prof}</div>""" if prof else ""}</div></header>')
 
 
 def _stopka(cfg: dict, teraz: datetime) -> str:
@@ -135,9 +124,9 @@ def _stopka(cfg: dict, teraz: datetime) -> str:
     return f"""<footer><div class="w"><div><b>{nazwa}</b>
 <p>Strona zawiera linki afiliacyjne (reklama). Ceny mogą się zmienić, obowiązuje cena w sklepie.</p>
 <p>Ostatnia aktualizacja: {teraz:%d.%m.%Y, %H:%M}</p>{f'<div class="prof">{prof}</div>' if prof else ''}</div>
-<div><h4>Wydawca</h4><p>{f['nazwa']}</p><p>NIP {f['nip']}</p><p>{f['adres']}</p><p>{f['mail_link']}</p></div>
-<div class="lk"><h4>Informacje</h4><a href="informacje.html">Informacje prawne</a><a href="polityka-prywatnosci.html">Polityka prywatności</a>
-<a href="index.html#jak">Jak to działa</a><a href="feed.xml">RSS</a></div></div></footer>"""
+<div><b>Wydawca</b><p>{f['nazwa']}</p><p>NIP {f['nip']}</p><p>{f['adres']}</p><p>{f['mail_link']}</p></div>
+<div class="lk"><b>Informacje</b><a href="informacje.html">Informacje prawne</a><a href="polityka-prywatnosci.html">Polityka prywatności</a>
+<a href="index.html#jak">Skąd są ceny</a><a href="feed.xml">RSS</a></div></div></footer>"""
 
 
 def _weryfikacja(cfg: dict) -> str:
@@ -146,90 +135,114 @@ def _weryfikacja(cfg: dict) -> str:
                    for k, v in (cfg.get("weryfikacja") or {}).items())
 
 
+# nazwy ze sklepów bywają reklamowe („Inteligentna kuchnia”), na stronie używamy zwykłych słów
+KATEGORIE = {"Sprzęt AGD": "AGD", "Sprzęt RTV": "RTV", "Telefony i akcesoria": "Telefony", "Świeże pranie": "Pranie",
+             "Czysty dom": "Sprzątanie", "Inteligentna kuchnia": "Kuchnia", "Wagi Soehnle": "Wagi", "Oświetlenie": "Lampy",
+             "Style oświetlenia": "Lampy", "Lampy wiszące": "Lampy"}
+
+
 def _kategoria(kat: str | None) -> str:
-    return (kat or "").split(">")[0].split("/")[0].strip() or "Inne"
+    if (kat or "").startswith("Dom i ogród > Oświetlenie"):
+        return "Lampy"
+    k = (kat or "").split(">")[0].split("/")[0].strip()
+    return KATEGORIE.get(k, k) or "Inne"
+
+
+def _wykres(punkty: list) -> str:
+    """Schodkowy wykres ceny z naszych zapisów: [(dzień, cena), ...]. Oś ceny zaczyna się od zera, żeby nie wyolbrzymiać spadku."""
+    if len(punkty) < 7:
+        return ""
+    ceny = [c for _, c in punkty]
+    maks = max(ceny) * 1.08
+    x = lambda n: n * 300 / (len(ceny) - 1)
+    y = lambda c: 56 - 54 * c / maks
+    linia = f"M0 {y(ceny[0]):.1f}" + "".join(f"H{x(n):.1f}V{y(c):.1f}" for n, c in enumerate(ceny) if n)
+    return (f'<div class="wyk">Cena z {len(ceny)} dni naszych zapisów: od {zl(min(ceny))} do {zl(max(ceny))}'
+            f'<svg viewBox="0 0 300 58" preserveAspectRatio="none" aria-hidden="true"><path d="{linia}V56H0Z" fill="#eceef1"/>'
+            f'<path d="{linia}" fill="none" stroke="#1c1c1e" stroke-width="2" vector-effect="non-scaling-stroke"/>'
+            f'<path d="M{x(len(ceny) - 1.6):.1f} {y(ceny[-1]):.1f}H300" stroke="#d23b26" stroke-width="5" vector-effect="non-scaling-stroke"/></svg></div>')
+
+
+def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "h3") -> str:
+    zdj = (f'<img src="{e(r["zdjecie"])}" alt="" loading="lazy" onerror="this.remove()">' if r["zdjecie"] else "")
+    zlote, grosze = f"{r['cena']:.2f}".split(".")
+    zlote = f"{int(zlote):,}".replace(",", "&nbsp;")
+    if r["rabat"]:
+        ile = f'zwykle ok. {zl(r["cena_odniesienia"])}, <strong>{proc(round(r["rabat"]))}% taniej</strong>'
+    else:
+        ile = "<span>polecane</span>, bez obniżki"
+    # opis tylko przy polecanych (bez obniżki); przy obniżkach mówi za nas wykres
+    opis = "" if not pelna or r["rabat"] else (r["tekst"] or "").split("\n\n")[0].split(" Kosztuje ")[0]
+    opis = f'<p class="opis-p">{e(opis)}</p>' if len(opis) > 20 else ""
+    wykres = _wykres(historia.get(r["klucz"], [])) if pelna and r["rabat"] else ""
+    return f"""<article class="{klasa}{' obn' if r['rabat'] else ''}"{id_} data-kat="{e(_kategoria(r['kategoria']))}" data-rabat="{r['rabat']}" data-cena="{r['cena']}" data-nr="{r['nr']}">
+<div class="fot">{zdj}</div><div class="tr"><{h}>{e(r['tytul'])}</{h}>
+<p class="meta">nr {r['nr']}, {e(r['sklep'] or '')}, <span data-kiedy="{e(r['kiedy'])}">{e(r['kiedy'][:10])}</span></p>{opis}
+<div class="ceny"><div class="cena">{zlote}<sup>{grosze} zł</sup></div></div><p class="ile">{ile}</p>{wykres}
+<a class="kup" href="{e(r['url'])}" rel="sponsored nofollow noopener" target="_blank" aria-label="Do sklepu: {e(r['tytul'])}">Do sklepu</a></div></article>"""
 
 
 def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
     nazwa = cfg.get("nazwa", "Okazje Dnia")
     rows = list(publikacje)
 
-    tydzien = (teraz - timedelta(days=7)).isoformat()
-    okazje = [r for r in rows if r["rabat"]]  # bez „polecanych”, które nie mają obniżki
-    w_tygodniu = sum(1 for r in okazje if r["kiedy"] >= tydzien)
-    sredni = statistics.mean(r["rabat"] for r in okazje) if okazje else 0
-    zaoszczedzone = sum(r["cena_odniesienia"] - r["cena"] for r in rows if r["kiedy"] >= tydzien)
-
     licznik = Counter(_kategoria(r["kategoria"]) for r in rows)
     # najpierw kategorie, które najlepiej działają na social media (analiza), potem najliczniejsze
     ranking = [k for k in cfg.get("ranking_kategorii", []) if k in licznik]
     kategorie = (ranking + [k for k, _ in licznik.most_common() if k not in ranking])[:8]
-    chipy = '<button class="chip" data-kat="" aria-pressed="true">Wszystko</button>' + "".join(
+    chipy = '<button class="chip" data-kat="" aria-pressed="true">Wszystkie</button>' + "".join(
         f'<button class="chip" data-kat="{e(k)}" aria-pressed="false">{e(k)}</button>' for k in kategorie)
 
-    liczby = f"""<div class="liczby"><div><b>{w_tygodniu}</b>okazji w tym tygodniu</div><div><b>−{proc(round(sredni))}%</b>średnia obniżka</div>
-<div><b>{zl(zaoszczedzone).replace(',00', '')}</b>różnicy w cenach w 7 dni</div></div>""" if okazje else ""
-
-    karty = []
-    for r in rows:
-        litera = e((r["tytul"] or "?")[0].upper())
-        zdj = (f'<img src="{e(r["zdjecie"])}" alt="{e(r["tytul"])}" loading="lazy" '
-               f'onerror="this.remove()">' if r["zdjecie"] else "")
-        if r["rabat"]:
-            znaczek = f'<span class="rab">−{proc(round(r["rabat"]))}%</span>'
-            ceny = (f'<div class="ceny"><b>{zl(r["cena"])}</b><s>{zl(r["cena_odniesienia"])}</s></div>\n'
-                    f'<span class="osz">Taniej o {zl(r["cena_odniesienia"] - r["cena"])}</span>')
+    historia = cfg.get("historia", {})
+    malo = len(rows) < 4  # przy kilku produktach szerokie kafle z opisem zamiast pustej siatki
+    karty = [_karta(r, "k biale szeroki" if malo else "k biale", historia, malo, f' id="p{r["nr"]}"') for r in rows]
+    obnizki = sorted((r for r in rows if r["rabat"]), key=lambda r: r["rabat"], reverse=True)
+    top = ""
+    if not malo:
+        glowny = next((r for r in rows if r["rabat"]), rows[0])  # najnowsza obniżka, a bez obniżek najnowszy produkt
+        lista = [r for r in obnizki if r is not glowny][:4]
+        if len(lista) >= 3:
+            bok = "<h2>Największe obniżki</h2>" + "".join(
+                f'<a href="#p{r["nr"]}"><img src="{e(r["zdjecie"] or "")}" alt="" loading="lazy"><div><span>{e(r["tytul"])}</span>'
+                f'<b>{zl(r["cena"])}<em>−{proc(round(r["rabat"]))}%</em></b></div></a>' for r in lista)
         else:
-            znaczek = '<span class="rab" style="background:var(--szary)">polecane</span>'
-            ceny = f'<div class="ceny"><b>{zl(r["cena"])}</b></div>'
-        karty.append(f"""<article class="k" id="p{r['nr']}" data-kat="{e(_kategoria(r['kategoria']))}" data-rabat="{r['rabat']}" data-cena="{r['cena']}" data-nr="{r['nr']}">
-<div class="fot"><span class="brak">{litera}</span>{zdj}<span class="nr">nr {r['nr']}</span>{znaczek}</div>
-<div class="tr"><span class="sklep">{e(r['sklep'] or '')}</span><h3>{e(r['tytul'])}</h3>
-{ceny}
-<span class="kiedy" data-kiedy="{e(r['kiedy'])}"></span>
-<a class="kup" href="{e(r['url'])}" rel="sponsored nofollow noopener" target="_blank"><span class="dl">Zobacz w sklepie</span><span class="kr">Do sklepu</span> <span aria-hidden="true">→</span></a></div></article>""")
+            bok = ("<h2>Jak czytać ceny</h2><p><b>Cena na żółtym tle</b> to obniżka. Sprawdziliśmy ją we własnych zapisach cen.</p>"
+                   "<p><b>Polecane</b> to produkty bez obniżki, w zwykłej cenie sklepu.</p>"
+                   "<p><b>Numer</b> przy produkcie jest taki sam jak w naszym poście. Możesz go wpisać w wyszukiwarkę.</p>")
+        top = f'<div class="top">{_karta(glowny, "k glowny biale", historia, True, "", "h2")}<aside class="bok biale">{bok}</aside></div>'
+
+    sort = ("""<label>Sortuj<select id="sort"><option value="nowe">od najnowszych</option><option value="rabat">od największej obniżki</option>
+<option value="cena">od najtańszych</option></select></label>""" if not malo else "")
+    pasek = f'<div class="pasek" id="lista"><h2>{"Ostatnio dodane" if malo else "Wszystkie produkty"}</h2>{sort}</div>'
+    menu = f'<nav class="menu" aria-label="Kategorie"><div class="w">{chipy}</div></nav>' if rows else ""
 
     schema = json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": nazwa,
                          "url": cfg.get("adres_strony", "")}, ensure_ascii=False)
 
     return f"""<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(nazwa)}: sprawdzone obniżki cen</title>
-<meta name="description" content="Codziennie sprawdzamy ceny w sklepach i pokazujemy tylko te produkty, które naprawdę potaniały.">
-<meta property="og:title" content="{e(nazwa)}"><meta property="og:description" content="Produkty, które kosztują wyraźnie mniej niż zwykle. Ceny sprawdzamy kilka razy dziennie.">
-<meta name="theme-color" content="#faf7f2"><link rel="alternate" type="application/rss+xml" href="feed.xml">{_weryfikacja(cfg)}
+<title>{e(nazwa)}: produkty z naszych postów</title>
+<meta name="description" content="Produkty z postów i filmów Okazje Dnia, z numerami, cenami i linkami do sklepów.">
+<meta property="og:title" content="{e(nazwa)}"><meta property="og:description" content="Produkty z naszych postów i filmów, z numerami i cenami.">
+<meta name="theme-color" content="#d9412b"><link rel="alternate" type="application/rss+xml" href="feed.xml">{_weryfikacja(cfg)}
 <link rel="icon" href="{FAVICON}">
 <script type="application/ld+json">{schema}</script><style>{CSS}</style></head>
 <body>
 {_naglowek(cfg, True)}
 
-<div class="w">
-<section class="hero"><h1>Ceny, które naprawdę <em>spadły</em>.</h1>
-<p>Kilka razy dziennie sprawdzamy ceny w sklepach internetowych. Produkt trafia tutaj, gdy kosztuje wyraźnie mniej
-niż zwykle w ostatnich 30 dniach. Zwykłą cenę liczymy z własnych pomiarów.
-Produkty z napisem „polecane” pokazujemy bez obniżki, w aktualnej cenie sklepu.</p>
-{liczby}</section>
+{menu}
+<div class="w{' waskie' if malo else ''}">
+<p class="nota">Reklama: linki do sklepów są afiliacyjne. Gdy coś kupisz, sklep płaci nam prowizję, a cena dla Ciebie jest ta sama.</p>
+<p id="brak" role="status" hidden></p>
+{top}{pasek}
+<main class="siatka">{''.join(karty) or '<p class="pusto biale">Na razie nic tu nie ma. Pierwsze produkty dodamy niedługo.</p>'}</main>
 
-<div class="pasek"><div class="chipy">{chipy}</div>
-<label>Sortuj: <select id="sort"><option value="nowe">najnowsze</option><option value="rabat">największy rabat</option>
-<option value="cena">najniższa cena</option></select></label></div>
-
-<main class="siatka">{''.join(karty) or '<p class="pusto">Właśnie zbieramy historię cen. Pierwsze okazje pojawią się w ciągu kilku dni.</p>'}</main>
-</div>
-
-<section class="sekcja" id="jak"><div class="w"><h2>Jak to działa</h2><div class="kroki">
-<div><h3>Śledzimy ceny</h3><p>Co kilka godzin zapisujemy ceny produktów z wybranych sklepów.</p></div>
-<div><h3>Sprawdzamy obniżkę</h3><p>Obniżkę pokazujemy tylko wtedy, gdy produkt kosztuje wyraźnie mniej niż zwykle w ostatnich tygodniach.</p></div>
-<div><h3>Kupujesz w sklepie</h3><p>Przycisk prowadzi prosto do sklepu. Płacisz tyle samo, a my dostajemy niewielką prowizję.</p></div>
-</div></div></section>
-
-<section class="sekcja"><div class="w"><h2>Pytania</h2>
-<details><summary>Skąd te numery przy produktach?</summary><p>Każdy produkt z naszych filmów na Instagramie, TikToku i Facebooku ma swój numer. Wpisz go w polu na górze strony, a od razu go zobaczysz.</p></details>
-<details><summary>Czy przez Was zapłacę więcej?</summary><p>Nie. Cena w sklepie jest dokładnie taka sama. Linki na tej stronie są afiliacyjne. Jeśli coś kupisz, sklep płaci nam prowizję. Dzięki temu strona może działać.</p></details>
-<details><summary>Co oznacza przekreślona cena?</summary><p>To typowa cena tego produktu z naszego monitoringu w ostatnich tygodniach (mediana). Wyjątkowo może to być cena sprzed obniżki podana przez sklep.</p></details>
-<details><summary>Cena w sklepie jest inna niż tutaj. Dlaczego?</summary><p>Promocje potrafią się skończyć w kilka godzin, a my sprawdzamy ceny co jakiś czas. Zawsze obowiązuje cena widoczna w sklepie.</p></details>
-<details><summary>Czy zbieracie moje dane?</summary><p>Nie. Strona nie używa ciasteczek ani narzędzi śledzących. Dane zbiera dopiero sklep, do którego przejdziesz.</p></details>
-</div></section>
+<section class="opis biale" id="jak">
+<div><h2>Skąd wiemy, że coś potaniało</h2><p>Kilka razy dziennie zapisujemy ceny ze sklepów. Żółte tło ceny oznacza, że dzisiejsza cena jest najniższa z ostatnich 30 dni naszych zapisów (na początku z krótszego okresu, co najmniej tygodnia) i dużo niższa od tej, którą produkt miał zwykle.</p></div>
+<div><h2>Co znaczy „polecane”</h2><p>Produkt wybraliśmy ręcznie i nie ma na niego obniżki. Podajemy zwykłą cenę ze sklepu z dnia, w którym go dodaliśmy.</p></div>
+<div><h2>Cena w sklepie jest inna</h2><p>Tak bywa, promocje kończą się bez zapowiedzi. Liczy się cena, którą widzisz w sklepie.</p></div>
+<div><h2>Zakupy i zwroty</h2><p>Niczego sami nie sprzedajemy. Zamówienie, dostawę i zwrot załatwiasz ze sklepem, do którego prowadzi link.</p></div>
+</section></div>
 
 {_stopka(cfg, teraz)}
 <script>{JS}</script></body></html>"""
@@ -241,10 +254,10 @@ def _podstrona(cfg: dict, teraz: datetime, tytul: str, tresc: str) -> str:
     nazwa = e(cfg.get("nazwa", "Okazje Dnia"))
     return f"""<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{tytul} | {nazwa}</title><meta name="theme-color" content="#faf7f2"><link rel="icon" href="{FAVICON}">
+<title>{tytul} | {nazwa}</title><meta name="theme-color" content="#d9412b"><link rel="icon" href="{FAVICON}">
 <style>{CSS}</style></head><body>
 {_naglowek(cfg, False)}
-<main class="w"><article class="prawo"><a class="wroc" href="index.html">← Wróć do okazji</a>
+<main class="w"><article class="prawo"><a class="wroc" href="index.html">Wróć na stronę główną</a>
 <h1>{tytul}</h1><p class="data">Obowiązuje od {teraz:%d.%m.%Y}</p>{tresc}</article></main>
 {_stopka(cfg, teraz)}</body></html>"""
 
@@ -293,9 +306,9 @@ Umowę kupna zawierasz zawsze bezpośrednio ze sklepem, który odpowiada za prod
 <h2>Linki afiliacyjne i oznaczenie reklamy</h2>
 <p>Linki do sklepów są linkami afiliacyjnymi. Jeśli po kliknięciu coś kupisz, sklep płaci nam prowizję. Cena dla Ciebie
 się nie zmienia. Dlatego wszystkie wpisy na stronie i w mediach społecznościowych oznaczamy jako reklamę (#reklama).</p>
-<h2>Jak wybieramy okazje i czym jest przekreślona cena</h2>
+<h2>Jak wybieramy okazje i czym jest cena „zwykle”</h2>
 <p>Ceny sprawdzamy automatycznie kilka razy dziennie. Pokazujemy produkt, gdy jego cena jest wyraźnie niższa od ceny typowej,
-czyli mediany cen z naszego monitoringu z ostatnich 30 dni, i jest najniższa w tym okresie. Przekreślona cena to właśnie ta
+czyli mediany cen z naszego monitoringu z ostatnich 30 dni, i jest najniższa w tym okresie. Cena podana po słowie „zwykle” to właśnie ta
 cena typowa. Wyjątkowo, przy produktach bez historii, może to być cena sprzed obniżki ze sklepu.</p>
 <p>Produkty z napisem „polecane” wybieramy ręcznie. Nie mają obniżki, pokazujemy je z ceną ze sklepu z dnia publikacji.</p>
 <h2>Aktualność cen</h2>

@@ -95,7 +95,8 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
 
     publikacje = baza.ostatnie_publikacje(cfg.get("strona", {}).get("ile_na_stronie", 120))
     if kanaly.get("strona", True):
-        strona_cfg = dict(cfg.get("strona", {}), ranking_kategorii=analiza.kolejnosc_kategorii(rank))
+        strona_cfg = dict(cfg.get("strona", {}), ranking_kategorii=analiza.kolejnosc_kategorii(rank),
+                          historia={r["klucz"]: baza.wykres(r["klucz"], teraz) for r in publikacje if r["rabat"]})
         publishers.strona(publikacje, strona_cfg, katalog, teraz)
     # pliki graficzne/filmy trzymamy tylko dla produktów widocznych na stronie
     social.sprzataj_media(katalog, {r["nr"] for r in publikacje[: s_cfg.get("trzymaj_media_dla", 60)]})

@@ -11,8 +11,10 @@ from pathlib import Path
 import yaml
 from PIL import Image, ImageDraw
 
-from .social import BIALY, CZARNY, CZERWONY, KREM, SZARY, font, rysuj_logo
+from .social import BIALY, CZARNY, CZERWONY, SZARY, font, rysuj_logo
 from .strona import LOGO
+
+KREM = (250, 247, 242)
 
 
 def zdjecie_profilowe(bok: int = 1080) -> Image.Image:
