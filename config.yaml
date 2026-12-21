@@ -30,7 +30,8 @@ okazje:
   min_rabat_proc: 15          # minimalna obniżka względem typowej ceny
   ufaj_cenom_sklepu: false    # true = na start (bez historii) bierz "starą" cenę ze sklepu
   nie_powtarzaj_przez_dni: 14
-  max_postow_na_przebieg: 3   # przy przebiegu co 3h = max ~24 posty dziennie
+  max_postow_na_przebieg: 1   # po jednym, żeby posty rozkładały się na cały dzień
+  max_postow_dziennie: 2      # nowe konta: mało i regularnie, inaczej platformy widzą spam
   filtry:
     min_cena: 30
     max_cena: 10000
