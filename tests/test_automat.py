@@ -6,7 +6,7 @@ import pytest
 from automat import writer
 from automat.db import Baza
 from automat.deals import znajdz_okazje
-from automat.feeds import Produkt, link_afiliacyjny, parsuj_cene, parsuj_ceneo, parsuj_csv, parsuj_google
+from automat.feeds import Produkt, link_afiliacyjny, parsuj_cene, parsuj_ceneo, parsuj_csv, parsuj_google, porzadkuj_kategorie
 
 TERAZ = datetime(2026, 12, 18, 12)
 CFG = {"min_dni_historii": 7, "min_rabat_proc": 15, "filtry": {}}
@@ -210,3 +210,23 @@ def test_bez_wynikow_dziala_jak_wczesniej(tmp_path):
     assert rank["postow"] == 0 and analiza.kolejnosc_kategorii(rank) == []
     assert "brak opublikowanych postów" in analiza.raport(rank, TERAZ)
     assert analiza.zbierz_wyniki(b, TERAZ, graph=lambda *a, **k: {}) == 0
+
+
+def test_porzadkuj_kategorie():
+    assert porzadkuj_kategorie("Sprzęt AGD\\Małe AGD\\Opiekacze") == "Sprzęt AGD > Małe AGD > Opiekacze"
+    assert porzadkuj_kategorie("Dom i ogród &gt; Lampy") == "Dom i ogród > Lampy"
+    assert porzadkuj_kategorie("Leifheit > Czysty dom", "Leifheit") == "Czysty dom"
+    assert porzadkuj_kategorie("") == ""
+
+
+def test_ten_sam_produkt_w_dwoch_sklepach(tmp_path):
+    b = Baza(tmp_path / "c.db")
+    teraz = datetime(2026, 7, 1, 12)
+    pr = lambda sklep, cena: Produkt(sklep, "1", "Robot ETA 100", "https://x", cena)
+    for i in range(1, 11):
+        b.zapisz_ceny([pr("a", 200), pr("b", 200)], teraz - timedelta(days=i))
+    cfg = {"min_dni_historii": 7, "min_rabat_proc": 15}
+    ok = znajdz_okazje(b, [pr("a", 150), pr("b", 140)], cfg, teraz)
+    assert [o.produkt.sklep for o in ok] == ["b"]
+    b.zapisz_publikacje(ok[0], "t", teraz)
+    assert znajdz_okazje(b, [pr("a", 140)], cfg, teraz + timedelta(days=1)) == []
