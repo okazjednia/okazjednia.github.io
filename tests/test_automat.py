@@ -250,3 +250,30 @@ def test_limit_dzienny(tmp_path, monkeypatch):
     for p in tanie:  # następnego dnia limit liczy się od nowa (nowa, niższa cena)
         p.cena = 80
     assert len(main.uruchom(cfg, teraz + timedelta(hours=24), na_sucho=True)) == 1
+
+
+def test_polecane(tmp_path, monkeypatch):
+    from automat import main, polecane
+    lista = tmp_path / "polecane.yaml"
+    lista.write_text("""
+- {od: "2026-12-22 06:00", sklep: a, id: "1", haslo: H, nazwa: N, fakty: [Fakt A, Fakt B], tagi: [dom]}
+- {od: "2026-12-22 14:00", sklep: a, id: "2", haslo: H2, nazwa: N2, fakty: [Fakt C], tagi: [dom]}
+- {od: "2026-12-22 14:00", sklep: a, id: "brak", haslo: H3, nazwa: N3, fakty: [Fakt D], tagi: [dom]}
+""", encoding="utf-8")
+    monkeypatch.setattr(main, "wczytaj_feed", lambda f: [Produkt("a", n, f"P{n}", "https://x/k", 199) for n in "12"])
+    zrobione = []
+    monkeypatch.setattr(polecane, "przygotuj", lambda o, w, nr, kat: zrobione.append(nr))
+    cfg = {"baza": str(tmp_path / "c.db"), "polecane": str(lista), "feedy": [{"sklep": "a"}],
+           "social": {"wlaczone": True, "instagram": "film", "facebook": "zdjecie"}, "analiza": {"wlaczona": False},
+           "strona": {"katalog": str(tmp_path / "docs")}, "okazje": {"max_postow_na_przebieg": 1, "max_postow_dziennie": 2}}
+    for godz, ile in ((4, 0), (5, 1), (8, 1), (14, 2), (17, 2)):  # UTC; w Polsce o godzinę później
+        main.uruchom(cfg, datetime(2026, 12, 22, godz, 17), na_sucho=True)
+        assert len(zrobione) == ile, godz
+    b = Baza(tmp_path / "c.db")
+    assert len(b.kolejka_do_publikacji("2027")) == 4
+    html_ = (tmp_path / "docs" / "index.html").read_text(encoding="utf-8")
+    assert "polecane</span>" in html_ and "Taniej o" not in html_ and "−0%" not in html_
+    assert "%)" not in (tmp_path / "docs" / "feed.xml").read_text(encoding="utf-8")
+    o = polecane.Okazja(Produkt("a", "1", "P1", "https://x/k", 199), 199, None, 0, "polecane")
+    opis = polecane.opis(o, {"haslo": "H", "nazwa": "N", "fakty": ["Fakt A"], "tagi": ["dom"]}, 7)
+    assert opis.startswith("[REKLAMA]") and "Link w bio, produkt nr 7." in opis and "#reklama" in opis
