@@ -233,7 +233,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
 
 {menu}
 <div class="w{' waskie' if malo else ''}">
-<p class="nota">Reklama: linki do sklepów są afiliacyjne. Gdy coś kupisz, sklep płaci nam prowizję, a cena dla Ciebie jest ta sama.</p>
+<p class="nota">Reklama. Linki do sklepów są <a href="informacje.html">afiliacyjne</a>.</p>
 <p id="brak" role="status" hidden></p>
 {top}{pasek}
 <main class="siatka">{''.join(karty) or '<p class="pusto biale">Na razie nic tu nie ma. Pierwsze produkty dodamy niedługo.</p>'}</main>
@@ -280,8 +280,8 @@ użytkowników i nie zbieramy formularzy.</p>
 połączenia, np. adres IP, w celu zapewnienia bezpieczeństwa i działania usługi. Zasady opisuje
 <a href="https://docs.github.com/pl/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">polityka prywatności GitHub</a>.</p>
 <h2>3. Linki do sklepów (afiliacyjne)</h2>
-<p>Przyciski „Zobacz w sklepie” prowadzą do sklepów przez sieć afiliacyjną. Dopiero po kliknięciu sieć afiliacyjna
-i sklep mogą zapisać ciasteczka, żeby przypisać nam ewentualną prowizję. Odpowiadają za to one jako osobni
+<p>Przyciski „Do sklepu” prowadzą do sklepów przez sieć afiliacyjną. Dopiero po kliknięciu sieć afiliacyjna
+i sklep mogą zapisać ciasteczka, żeby rozpoznać, że zakup był z naszego linku. Odpowiadają za to one jako osobni
 administratorzy. Zasady znajdziesz w ich politykach prywatności. Do nas trafia tylko zbiorcza informacja
 o liczbie i wartości zamówień, bez Twoich danych.</p>
 <h2>4. Kontakt mailowy</h2>
@@ -305,8 +305,8 @@ Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa). Napisz
 <p>{nazwa} to serwis informacyjny o obniżkach cen w sklepach internetowych. Nie sprzedajemy produktów.
 Umowę kupna zawierasz zawsze bezpośrednio ze sklepem, który odpowiada za produkt, dostawę, zwroty i reklamacje.</p>
 <h2>Linki afiliacyjne i oznaczenie reklamy</h2>
-<p>Linki do sklepów są linkami afiliacyjnymi. Jeśli po kliknięciu coś kupisz, sklep płaci nam prowizję. Cena dla Ciebie
-się nie zmienia. Dlatego wszystkie wpisy na stronie i w mediach społecznościowych oznaczamy jako reklamę (#reklama).</p>
+<p>Linki do sklepów są linkami afiliacyjnymi. Cena dla Ciebie
+się nie zmienia. Współpracujemy ze sklepami przez sieć afiliacyjną, dlatego wszystkie wpisy na stronie i w mediach społecznościowych oznaczamy jako reklamę (#reklama).</p>
 <h2>Jak wybieramy okazje i czym jest cena „zwykle”</h2>
 <p>Ceny sprawdzamy automatycznie kilka razy dziennie. Pokazujemy produkt, gdy jego cena jest wyraźnie niższa od ceny typowej,
 czyli mediany cen z naszego monitoringu z ostatnich 30 dni, i jest najniższa w tym okresie. Cena podana po słowie „zwykle” to właśnie ta
