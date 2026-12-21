@@ -1,5 +1,5 @@
 # Okazje Dnia – raport wyników
-Stan na 21.12.2026 12:54
+Stan na 21.12.2026 16:00
 
 Postów z wynikami (60 dni): **0**, średnio **0** pkt.
 Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/200. Mnożnik > 1 = lepiej od średniej; automat częściej wybiera takie okazje.
