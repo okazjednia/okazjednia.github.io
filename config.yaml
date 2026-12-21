@@ -8,9 +8,19 @@ baza: dane/ceny.db
 # format: google | ceneo | csv
 # szablon_linku: tylko jeśli feed NIE ma gotowych linków afiliacyjnych; {url} = adres produktu
 feedy:
-  - sklep: Sklep Demo
-    format: google
-    zrodlo: demo/sklep_demo.xml
+  # WebePartners: panel > Datafeeds > adres pliku + ?schema=6 (format Ceneo)
+  - sklep: elektroguru.com
+    format: ceneo
+    zrodlo: "https://xml.weben1.com/xml/afcb88fc-5029-4014-9d7f-6563b6b86efc.xml?schema=6"
+  - sklep: eta-sklep.pl
+    format: ceneo
+    zrodlo: "https://xml.weben1.com/xml/f3a67f93-3686-4a47-b99b-e0568b7472c0.xml?schema=6"
+  - sklep: domodes.pl
+    format: ceneo
+    zrodlo: "https://xml.weben1.com/xml/1079e98d-1e25-498d-893c-a49f7b11bb63.xml?schema=6"
+  - sklep: Leifheit
+    format: ceneo
+    zrodlo: "https://xml.weben1.com/xml/7cfc8faa-3ddc-484f-bcb0-390389c1f215.xml?schema=6"
     # zrodlo: https://feed.siec-afiliacyjna.example/twoj-feed.xml
     # szablon_linku: "https://siec.example/klik?aff=TWOJ_ID&url={url}"
 
@@ -24,7 +34,7 @@ okazje:
   filtry:
     min_cena: 30
     max_cena: 10000
-    wyklucz_slowa: [kabel, etui, folia ochronna]
+    wyklucz_slowa: [kabel, etui, folia ochronna, części zamienne]
     tylko_kategorie: []       # np. [AGD, Narzędzia] – puste = wszystkie
 
 claude:
@@ -67,7 +77,7 @@ strona:
     nazwa: "FB OKNA Fabian Brockmann"   # pełna nazwa z CEIDG, np. "Jan Kowalski FB Okna"
     nip: "8421798229"   # np. 8421234567
     adres: "ul. Pochyła 14A lok. 3, 77-100 Bytów"   # np. ul. Przykładowa 1, 77-100 Bytów
-    email: "okazjednia.kontakt@gmail.com"                 # mail marki, np. okazjednia.kontakt@gmail.com
+    email: "kontakt@okazje-dnia.pl"                 # mail marki, np. okazjednia.kontakt@gmail.com
   # >>> WPISZ: adresy profili po ich założeniu (puste = ikonka się nie pokaże)
   profile:
     instagram: "https://www.instagram.com/okazjednia"   # np. https://www.instagram.com/okazjednia
