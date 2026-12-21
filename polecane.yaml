@@ -1,0 +1,14 @@
+# Posty bez obniżki, zatwierdzone przez Fabiana. „od” = najwcześniejsza godzina przygotowania (czas polski);
+# na Facebooka i Instagram trafiają w następnym przebiegu, ok. 3 godziny później.
+- {od: "2026-12-22 06:00", sklep: eta-sklep.pl, id: "944", haslo: "Frytki bez głębokiego oleju",
+   nazwa: "Frytkownica beztłuszczowa ETA Fritta Opti Max",
+   fakty: ["Pojemnik 7,2 l", "8 programów automatycznych", "Przypomina o potrząśnięciu"], tagi: [kuchnia, dom]}
+- {od: "2026-12-22 14:00", sklep: elektroguru.com, id: "2127", haslo: "Odkurza i myje podłogę",
+   nazwa: "Robot sprzątający ETA Rover",
+   fakty: ["Pracuje do 110 minut", "Czujniki schodów", "Sterowanie w aplikacji"], tagi: [sprzątanie, dom]}
+- {od: "2026-12-23 06:00", sklep: eta-sklep.pl, id: "616", haslo: "Słoń, który nawilża powietrze",
+   nazwa: "Aromatyzer ETA Manny",
+   fakty: ["Zbiornik na 300 ml wody", "Do 10 godzin pracy", "Światło LED zmienia kolory"], tagi: [dom]}
+- {od: "2026-12-23 14:00", sklep: Leifheit, id: "87004", haslo: "Suszarka na pranie na kółkach",
+   nazwa: "Leifheit Pegasus Ultra Mobile",
+   fakty: ["23 metry suszenia", "Mieści dwa wsady pralki", "Kółka skręcają o 360°"], tagi: [pranie, dom]}
