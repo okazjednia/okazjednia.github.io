@@ -4,7 +4,8 @@ from __future__ import annotations
 import html
 import json
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 from .writer import proc, zl
 
@@ -68,7 +69,7 @@ footer p{margin:0 0 4px}footer b{display:block;margin-bottom:8px;color:#fff;font
 
 JS = """
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-function temu(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);if(m<60)return m<=1?'przed chwilą':m+' min temu';
+function temu(iso){const m=Math.round((Date.now()-new Date(iso+'Z'))/6e4);if(m<60)return m<=1?'przed chwilą':m+' min temu';
 const h=Math.round(m/60);if(h<24)return h+' godz. temu';const d=Math.round(h/24);return d==1?'wczoraj':d+' dni temu'}
 $$('[data-kiedy]').forEach(el=>el.textContent=temu(el.dataset.kiedy));
 const bez=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l');
@@ -123,7 +124,7 @@ def _stopka(cfg: dict, teraz: datetime) -> str:
     prof = _profile(cfg)
     return f"""<footer><div class="w"><div><b>{nazwa}</b>
 <p>Strona zawiera linki afiliacyjne (reklama). Ceny mogą się zmienić, obowiązuje cena w sklepie.</p>
-<p>Ostatnia aktualizacja: {teraz:%d.%m.%Y, %H:%M}</p>{f'<div class="prof">{prof}</div>' if prof else ''}</div>
+<p>Ostatnia aktualizacja: {teraz.replace(tzinfo=timezone.utc).astimezone(ZoneInfo("Europe/Warsaw")):%d.%m.%Y, %H:%M}</p>{f'<div class="prof">{prof}</div>' if prof else ''}</div>
 <div><b>Wydawca</b><p>{f['nazwa']}</p><p>NIP {f['nip']}</p><p>{f['adres']}</p><p>{f['mail_link']}</p></div>
 <div class="lk"><b>Informacje</b><a href="informacje.html">Informacje prawne</a><a href="polityka-prywatnosci.html">Polityka prywatności</a>
 <a href="index.html#jak">Skąd są ceny</a><a href="feed.xml">RSS</a></div></div></footer>"""

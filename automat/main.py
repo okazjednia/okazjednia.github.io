@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
@@ -15,7 +15,7 @@ from .writer import napisz_post
 
 
 def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) -> list:
-    teraz = teraz or datetime.now()
+    teraz = teraz or datetime.now(timezone.utc).replace(tzinfo=None)  # wszędzie UTC, strona przelicza na czas polski
     baza = Baza(cfg.get("baza", "dane/ceny.db"))
 
     produkty = []
