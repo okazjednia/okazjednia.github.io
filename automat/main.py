@@ -47,6 +47,11 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
         wybrane = analiza.dopasuj(okazje, rank, limit)
     else:
         wybrane = okazje[:limit]
+    # limit dzienny: nowe konto, które publikuje seriami, wygląda dla Instagrama i Facebooka jak spam
+    dziennie = cfg.get("okazje", {}).get("max_postow_dziennie")
+    if dziennie is not None:
+        dzis = len(baza.tytuly_od(teraz.replace(hour=0, minute=0, second=0, microsecond=0)))
+        wybrane = wybrane[:max(0, dziennie - dzis)]
     print(f"• znalezione okazje: {len(okazje)}, publikuję: {len(wybrane)}")
 
     kanaly = cfg.get("kanaly", {})
