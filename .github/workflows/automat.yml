@@ -22,7 +22,7 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-dejavu-core
       - run: pip install -r requirements.txt
       # Baza cen leży w Releases (wydanie "baza"), nie w historii repozytorium, żeby repo nie puchło.
       - name: Pobierz bazę cen
