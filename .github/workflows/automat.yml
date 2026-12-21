@@ -78,4 +78,9 @@ jobs:
           git rm --cached -q --ignore-unmatch dane/ceny.db
           git add dane/ docs/
           git diff --cached --quiet || git commit -m "Aktualizacja cen i okazji"
-          git push
+          # gdy w trakcie przebiegu ktoś wgrał pliki, dokładamy zmiany na wierzch i próbujemy jeszcze raz
+          for proba in 1 2 3; do
+            git push && exit 0
+            git pull --rebase -X theirs --quiet
+          done
+          exit 1
