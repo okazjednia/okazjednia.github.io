@@ -121,11 +121,13 @@ def test_post_z_claude_i_powrot_do_szablonu(tmp_path, monkeypatch):
     assert writer.napisz_post(o, {}).startswith("Lampa")
 
 
-def test_materialy_social(tmp_path):
+def test_materialy_social(tmp_path, monkeypatch):
     import shutil
+    from PIL import Image
     from automat import social
+    monkeypatch.setattr(social, "pobierz_zdjecie", lambda u: Image.new("RGBA", (800, 700), "white") if u else None)
     o = {"nr": 7, "tytul": "Lampa stojąca LED " * 4, "cena": 199.0, "cena_odniesienia": 259.0,
-         "rabat": 23.2, "zdjecie": "", "kategoria": "Dom > Oświetlenie", "marka": "Jasno"}
+         "rabat": 23.2, "zdjecie": "x", "wiecej_zdjec": ("y",), "sklep": "s", "kategoria": "Dom > Oświetlenie", "marka": "Jasno"}
     folder = social.przygotuj(o, "Lampa taniej!\n\n👉 https://aff/x\n#reklama", tmp_path)
     from PIL import Image
     assert Image.open(folder / "post.png").size == (1080, 1350)
@@ -135,6 +137,8 @@ def test_materialy_social(tmp_path):
     assert "https://aff/x" not in opis and "#oświetlenie" in opis
     if shutil.which("ffmpeg"):
         assert (folder / "film.mp4").stat().st_size > 10_000
+    bez = social.przygotuj(dict(o, nr=8, zdjecie=""), "a\n\nb", tmp_path)  # bez zdjęcia: sama grafika
+    assert (bez / "post.png").exists() and not (bez / "film.mp4").exists()
     social.sprzataj_media(tmp_path, set())
     assert not folder.exists()
 
@@ -276,7 +280,7 @@ def test_polecane(tmp_path, monkeypatch):
     assert "%)" not in (tmp_path / "docs" / "feed.xml").read_text(encoding="utf-8")
     o = polecane.Okazja(Produkt("a", "1", "P1", "https://x/k", 199), 199, None, 0, "polecane")
     opis = polecane.opis(o, {"haslo": "H", "nazwa": "N", "fakty": ["Fakt A"], "tagi": ["dom"]}, 7)
-    assert opis.startswith("[REKLAMA]") and "Link w bio, produkt nr 7." in opis and "#reklama" in opis
+    assert opis.startswith("[REKLAMA]") and "Link w bio: okazje-dnia.pl, produkt nr 7." in opis and "#reklama" in opis
 
 
 def test_nazwy_kategorii_na_stronie():
@@ -304,3 +308,75 @@ def test_strona_z_wykresem(tmp_path):
 def test_godzina_na_stronie_jest_polska():
     from automat import strona
     assert "Ostatnia aktualizacja: 22.12.2026, 00:32" in strona.generuj([], {}, datetime(2026, 12, 21, 23, 32))
+
+
+def test_facebook_dostaje_link_do_sklepu(monkeypatch):
+    from automat import social
+    wyslane = {}
+    monkeypatch.setenv("FB_PAGE_ID", "1"); monkeypatch.setenv("FB_PAGE_TOKEN", "t")
+    monkeypatch.setattr(social, "_graph", lambda m, s, **k: wyslane.update(k) or {"id": "5"})
+    podpis = social.opis({"nr": 3, "kategoria": "", "marka": ""}, "Tekst\n\nlink")
+    social.facebook_zdjecie("https://x/post.png", podpis, "https://sklep/p")
+    tresc = " ".join(map(str, wyslane.values()))
+    assert "Do sklepu: https://sklep/p" in tresc and "Link w bio" not in tresc and "produkt nr 3" in tresc
+
+
+def test_strona_ma_oznaczenie_reklamy_bez_prowizji():
+    from automat import strona
+    d = datetime(2026, 12, 22)
+    s = strona.generuj([], {}, d)
+    assert "Reklama. Linki do sklepów są" in s
+    assert "prowizj" not in (s + "".join(strona.podstrony({}, d).values())).lower()
+
+
+def test_zdjecie_na_instagram_po_filmie(tmp_path, monkeypatch):
+    from automat import social
+    from automat.deals import Okazja
+    b = Baza(tmp_path / "t.db")
+    p = Produkt("S", "a", "Lampa", "https://aff/x", 100.0)
+    nr = b.zapisz_publikacje(Okazja(p, 100.0, None, 0, "polecane"), "t", TERAZ)
+    folder = tmp_path / "docs" / "media" / f"nr{nr}"
+    folder.mkdir(parents=True)
+    for f in ("opis.txt", "film.mp4", "post.png"):
+        (folder / f).write_text("x")
+    wyslane = []
+    monkeypatch.setattr(social, "instagram", lambda u, o, film: wyslane.append((u.split("/")[-1], film)) or "id")
+    monkeypatch.setattr(social, "facebook_zdjecie", lambda u, o, l: wyslane.append(("fb", False)) or "id")
+    monkeypatch.setattr(social, "facebook_rolka", lambda f, o, l: wyslane.append(("rolka", f.exists())) or "id")
+    s = {"instagram": "film", "facebook": "zdjecie", "facebook_rolka": True, "zdjecie_po_godz": 5}
+    cfg = {"social": s, "strona": {"adres_strony": "https://x", "katalog": str(tmp_path / "docs")}}
+    social.zakolejkuj(b, s, nr, TERAZ)
+    social.opublikuj_kolejke(b, cfg, TERAZ + timedelta(hours=3))
+    assert sorted(wyslane) == [("film.mp4", True), ("rolka", True)]
+    social.opublikuj_kolejke(b, cfg, TERAZ + timedelta(hours=5, minutes=40))
+    social.opublikuj_kolejke(b, cfg, TERAZ + timedelta(hours=9))
+    assert sorted(wyslane[2:]) == [("fb", False), ("post.png", False)]
+
+
+def test_facebook_rolka(tmp_path, monkeypatch):
+    from automat import social
+    monkeypatch.setenv("FB_PAGE_ID", "1")
+    monkeypatch.setenv("FB_PAGE_TOKEN", "t")
+    monkeypatch.setattr(social, "_token", lambda: "t")
+    monkeypatch.setattr(social.time, "sleep", lambda s: None)
+    kroki, statusy, adres = [], ["processing", "ready"], ["https://rupload.facebook.com/video-upload/9"]
+
+    def graph(m, sciezka, **k):
+        if m == "GET":
+            return {"status": {"video_status": statusy.pop(0)}}
+        kroki.append((sciezka, k))
+        return {"video_id": "9", "upload_url": adres[0]}
+    monkeypatch.setattr(social, "_graph", graph)
+    monkeypatch.setattr(social.requests, "post", lambda u, **k: kroki.append((u, k)) or SimpleNamespace(ok=True))
+    f = tmp_path / "film.mp4"
+    f.write_bytes(b"12345")
+    podpis = social.opis({"nr": 3, "kategoria": "", "marka": ""}, "Tekst\n\nlink")
+    assert social.facebook_rolka(f, podpis, "https://sklep/p") == "9"
+    assert [k[1].get("upload_phase") for k in kroki] == ["start", None, "finish"]
+    assert kroki[1][1]["headers"]["file_size"] == "5" and kroki[1][1]["data"] == b"12345"
+    assert kroki[2][1]["video_state"] == "PUBLISHED" and "Do sklepu: https://sklep/p" in kroki[2][1]["description"]
+    statusy[:] = ["error"]
+    assert social.facebook_rolka(f, podpis, "l") is False
+    adres[0] = "https://inny.example/x"  # klucz nie może wyjść poza Facebooka
+    kroki.clear()
+    assert social.facebook_rolka(f, podpis, "l") is False and len(kroki) == 1
