@@ -1,79 +1,63 @@
 <!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Informacje prawne | Okazje Dnia</title><meta name="theme-color" content="#faf7f2"><link rel="icon" href="data:image/svg+xml,%3Csvg viewBox=%220 0 32 32%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%23d9412b%22/%3E%3Cpath d=%22M7 11l7 7 4-4 7 7%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M19 21h6v-6%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<title>Informacje prawne | Okazje Dnia</title><meta name="theme-color" content="#d9412b"><link rel="icon" href="data:image/svg+xml,%3Csvg viewBox=%220 0 32 32%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%229%22 fill=%22%23d9412b%22/%3E%3Cpath d=%22M7 11l7 7 4-4 7 7%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M19 21h6v-6%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
 <style>
-:root{--tlo:#faf7f2;--karta:#fff;--tusz:#1d1b18;--szary:#6f6a63;--linia:#ebe5dc;--akcent:#d9412b;--akcent-j:#fdeee9;
---zielony:#1f7a4d;--r:16px;--cien:0 1px 2px rgba(29,27,24,.06),0 6px 24px -12px rgba(29,27,24,.18)}
-*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--tlo);color:var(--tusz);font:16px/1.55 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",
-Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:inherit}.w{max-width:1120px;margin:0 auto;padding:0 20px}
-.gora{border-bottom:1px solid var(--linia);background:rgba(250,247,242,.92);backdrop-filter:saturate(1.4) blur(8px);
-position:sticky;top:0;z-index:10}.gora .w{display:flex;align-items:center;justify-content:space-between;height:62px;gap:12px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none}
-.logo i{width:30px;height:30px;border-radius:9px;background:var(--akcent);display:grid;place-items:center;color:#fff;
-font-style:normal;font-size:15px;transform:rotate(-6deg)}
-.nrbox{display:flex;align-items:center;gap:6px;background:var(--karta);border:1px solid var(--linia);border-radius:999px;padding:4px 4px 4px 14px}
-.nrbox label{font-size:13px;color:var(--szary);white-space:nowrap}
-.nrbox input{width:64px;border:0;background:transparent;font:inherit;font-weight:700;font-size:16px;outline:none}
-.nrbox button{border:0;background:var(--tusz);color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-.hero{padding:56px 0 30px}.hero h1{font-size:clamp(32px,5.2vw,54px);line-height:1.05;letter-spacing:-.035em;margin:0 0 16px;max-width:760px}
-.hero h1 em{font-style:normal;color:var(--akcent);background:linear-gradient(transparent 62%,var(--akcent-j) 62%)}
-.hero p{font-size:18px;color:var(--szary);max-width:620px;margin:0}
-.liczby{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px}.liczby div{font-size:14px;color:var(--szary)}
-.liczby b{display:block;font-size:26px;color:var(--tusz);letter-spacing:-.02em}
-.pasek{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:26px 0 16px}
-.chipy{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.chip{border:1px solid var(--linia);background:var(--karta);border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;
-cursor:pointer;white-space:nowrap;color:var(--tusz)}.chip[aria-pressed=true]{background:var(--tusz);color:#fff;border-color:var(--tusz)}
-select{font:inherit;font-size:14px;border:1px solid var(--linia);background:var(--karta);border-radius:10px;padding:7px 10px;color:var(--tusz)}
-.siatka{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(258px,1fr));margin-bottom:64px}
-.k{background:var(--karta);border-radius:var(--r);box-shadow:var(--cien);display:flex;flex-direction:column;overflow:hidden;
-scroll-margin-top:90px;transition:transform .15s ease,box-shadow .15s ease}
-.k:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(29,27,24,.06),0 14px 32px -14px rgba(29,27,24,.28)}
-.k:target{outline:3px solid var(--akcent);outline-offset:3px}
-.fot{position:relative;aspect-ratio:4/3;background:#fff;border-bottom:1px solid var(--linia)}
-.fot img{position:relative;width:100%;height:100%;object-fit:contain;padding:18px;background:#fff}
-.fot .brak{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;font-weight:800;color:var(--linia)}
-.nr{position:absolute;left:12px;top:12px;background:var(--tusz);color:#fff;font-size:12px;font-weight:700;border-radius:7px;padding:3px 8px}
-.rab{position:absolute;right:12px;top:12px;background:var(--akcent);color:#fff;font-size:14px;font-weight:800;border-radius:8px;padding:3px 9px}
-.tr{padding:16px 16px 18px;display:flex;flex-direction:column;gap:8px;flex:1}
-.sklep{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--szary)}
-.tr h3{font-size:16px;line-height:1.35;margin:0;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ceny{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:2px}
-.ceny b{font-size:24px;letter-spacing:-.02em}.ceny s{color:var(--szary);font-size:14px}
-.osz{font-size:13px;color:var(--zielony);font-weight:600}
-.kiedy{font-size:12px;color:var(--szary)}
-.kup{margin-top:auto;display:flex;justify-content:center;gap:8px;background:var(--tusz);color:#fff;text-decoration:none;
-border-radius:12px;padding:12px;font-weight:600;font-size:15px}.kup:hover{background:var(--akcent)}
-.kr{display:none}.pusto{grid-column:1/-1;text-align:center;color:var(--szary);padding:50px 0}
-.sekcja{border-top:1px solid var(--linia);padding:56px 0}.sekcja h2{font-size:28px;letter-spacing:-.025em;margin:0 0 26px}
-.kroki{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));counter-reset:k}
-.kroki div{background:var(--karta);border-radius:var(--r);padding:22px;box-shadow:var(--cien)}
-.kroki div:before{counter-increment:k;content:counter(k);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;
-background:var(--akcent-j);color:var(--akcent);font-weight:800;margin-bottom:12px}
-.kroki h3{margin:0 0 6px;font-size:17px}.kroki p{margin:0;color:var(--szary);font-size:15px}
-details{background:var(--karta);border-radius:12px;padding:16px 18px;margin-bottom:10px;box-shadow:var(--cien)}
-summary{font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--akcent);font-size:20px;line-height:1}
-details[open] summary:after{content:"–"}details p{margin:10px 0 0;color:var(--szary)}
-footer{background:var(--tusz);color:#cfc8bd;font-size:14px;padding:40px 0}footer .w{display:grid;gap:20px;grid-template-columns:2fr 1fr}
-footer b{color:#fff}footer p{margin:6px 0}footer a{color:#fff}
-.logo svg{width:32px;height:32px;flex:none}
-.prof{display:flex;gap:8px;flex-wrap:wrap}.prof a{border:1px solid #3a3631;border-radius:999px;padding:6px 12px;text-decoration:none;font-size:13px}
-.prof a:hover{border-color:#fff}footer .w{grid-template-columns:1.6fr 1fr 1fr}footer h4{color:#fff;margin:0 0 8px;font-size:14px}
-footer .lk a{display:block;margin:6px 0;text-decoration:none}footer .lk a:hover{text-decoration:underline}
-.brakdanych{background:#fff3b0;color:#5a4a00;border-radius:4px;padding:0 4px}
-.prawo{max-width:760px;padding:48px 0 72px}.prawo h1{font-size:clamp(28px,4vw,40px);letter-spacing:-.03em;margin:0 0 8px}
-.prawo .data{color:var(--szary);margin:0 0 32px}.prawo h2{font-size:20px;margin:32px 0 8px}.prawo p,.prawo li{color:#3d3934}
-.prawo a{color:var(--akcent)}.wroc{display:inline-block;margin-bottom:24px;color:var(--szary);text-decoration:none;font-size:14px}
-@media(max-width:640px){.gora .w{height:58px}.nrbox label{display:none}.hero{padding:34px 0 18px}.hero p{font-size:16px}
-.liczby{gap:20px}.siatka{grid-template-columns:1fr 1fr;gap:12px}.tr{padding:12px}.ceny b{font-size:19px}.tr h3{font-size:14px}
-.kup{font-size:14px;padding:10px}.dl{display:none}.kr{display:inline}.osz{display:none}footer .w{grid-template-columns:1fr!important}}
-@media(max-width:360px){.siatka{grid-template-columns:1fr}}
+:root{--tusz:#1c1c1e;--szary:#62656b;--linia:#dfe1e5;--tlo:#f0f1f3;--czerwony:#d23b26;--ciemny:#a92a18;--zolty:#ffd60a;--link:#0b4f9e}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
+body{margin:0;background:var(--tlo);color:var(--tusz);font:16px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+.w{max-width:1200px;margin:0 auto;padding:0 16px}a{color:var(--link)}[hidden]{display:none!important}h1,h2,h3,p{margin:0}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.gora{background:#fff}.gora .w{display:flex;align-items:center;gap:14px 36px;padding-top:14px;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:23px;color:var(--tusz);text-decoration:none;white-space:nowrap}.logo svg{width:38px;height:38px}
+.szukaj{display:flex;flex:1;max-width:640px}.szukaj input{flex:1;height:46px;border:2px solid var(--czerwony);border-right:0;border-radius:4px 0 0 4px;padding:0 14px;font:16px inherit;font-family:inherit;background:#fff;color:inherit;-webkit-appearance:none}
+.szukaj button,.kup{background:var(--czerwony);color:#fff;border:0;font:600 16px/1 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
+.szukaj button{height:46px;padding:0 24px;border-radius:0 4px 4px 0}.szukaj button:hover,.kup:hover{background:var(--ciemny)}
+.social{display:flex;gap:18px;margin-left:auto;font-size:15px}.social a{color:var(--tusz);text-decoration:none;padding:10px 0}.social a:hover{text-decoration:underline}
+.menu{background:var(--tusz)}.menu .w{display:flex;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none;border:0;background:none;color:#fff;font:600 15px inherit;font-family:inherit;height:46px;padding:0 16px;cursor:pointer;border-bottom:4px solid transparent;border-top:4px solid transparent}
+.chip:first-child{margin-left:-16px}.chip:hover{background:#3a3a3d}.chip[aria-pressed=true]{border-bottom-color:var(--zolty)}
+.nota{font-size:14px;color:var(--szary);padding:12px 0}
+#brak{background:#fff6cf;border:1px solid #e3c640;border-radius:4px;padding:12px 16px;margin:0 0 16px}
+.biale{background:#fff;border:1px solid var(--linia);border-radius:4px}
+.top{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px;margin-bottom:28px}
+.k.glowny{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;padding:24px}.glowny .fot{height:340px}
+.glowny h2,.szeroki h3{font-size:23px;line-height:1.25;font-weight:600}.glowny .tr{justify-content:center}
+.opis-p{color:#3b3d42;margin-top:10px}
+.bok{padding:18px 20px}.bok h2{font-size:18px;margin-bottom:6px}
+.bok a{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--linia);color:inherit;text-decoration:none}
+.bok a:hover span{text-decoration:underline}.bok img{width:64px;height:64px;object-fit:contain}.bok b{display:block}.bok em{font-style:normal;color:#b3200d;font-weight:600;margin-left:8px}
+.bok span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:15px;line-height:1.35}
+.bok p{font-size:15px;color:#3b3d42;margin:0 0 12px}.bok p b{display:inline}
+.pasek{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:12px}.pasek h2{font-size:22px}
+select{font:16px inherit;font-family:inherit;height:44px;border:1px solid #b9bcc2;background:#fff;color:inherit;border-radius:4px;padding:0 8px;margin-left:6px}
+.siatka{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.k{display:flex;flex-direction:column;padding:16px;position:relative}.k:hover{border-color:#a9adb5}.k:target{outline:4px solid var(--zolty);outline-offset:-1px}
+.fot{height:200px;display:flex;align-items:center;justify-content:center}.fot img{max-width:100%;max-height:100%;object-fit:contain}
+.tr{display:flex;flex-direction:column;align-items:flex-start;flex:1;margin-top:12px}
+.k h3{font-size:16px;line-height:1.35;font-weight:600}.meta{font-size:14px;color:var(--szary);margin-top:4px}
+.ceny{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:14px}.siatka .ceny{margin-top:auto;padding-top:14px}
+.cena{font-size:27px;font-weight:700;line-height:1;white-space:nowrap}.cena sup{font-size:.52em;vertical-align:top;position:relative;top:.1em;margin-left:2px}
+.obn .cena{background:var(--zolty);padding:7px 10px 6px;border-radius:3px}.glowny .cena,.szeroki .cena{font-size:40px}
+.ile{font-size:14px;color:var(--szary);line-height:1.35;margin-top:8px;min-height:19px}.ile strong{color:#b3200d}
+.wyk{margin-top:14px;width:100%;max-width:340px;font-size:13px;color:var(--szary)}.wyk svg{display:block;width:100%;height:58px;margin-top:4px}
+.kup{display:flex;align-items:center;justify-content:center;height:46px;padding:0 26px;border-radius:4px;text-decoration:none;margin-top:14px}.siatka .kup{width:100%}
+.waskie .siatka{grid-template-columns:1fr}.k.szeroki{flex-direction:row;gap:28px;padding:20px 24px}.szeroki .fot{width:260px;height:240px;flex:none}
+.szeroki .tr{margin:0;justify-content:center}.waskie .siatka .kup{width:auto}.waskie .siatka .ceny{margin-top:0}
+.pusto{grid-column:1/-1;padding:40px 24px}
+.opis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 28px;padding:24px;margin:32px 0}.opis h2{font-size:16px;margin-bottom:4px}.opis p{font-size:15px;color:#3b3d42}
+.prawo{max-width:820px;padding:20px 28px 32px;margin:24px 0 40px;background:#fff;border:1px solid var(--linia);border-radius:4px}.prawo h1{font-size:28px;margin:12px 0 4px}.prawo h2{font-size:18px;margin:26px 0 6px}.prawo p{margin:0 0 10px}
+.data{color:var(--szary);font-size:14px}.brakdanych{background:#ff0}
+footer{background:var(--tusz);color:#d3d5d9;font-size:15px;padding:32px 0 36px}footer a{color:#fff}footer .w{display:grid;grid-template-columns:2fr 1.5fr 1fr;gap:24px 48px}
+footer p{margin:0 0 4px}footer b{display:block;margin-bottom:8px;color:#fff;font-size:16px}.prof a{display:inline-block;margin-right:18px;padding:10px 0}.lk a{display:block;padding:4px 0}
+@media(max-width:1000px){.siatka{grid-template-columns:repeat(3,minmax(0,1fr))}.top{grid-template-columns:1fr}.opis{grid-template-columns:1fr 1fr}.social{display:none}}
+@media(max-width:700px){.gora .w{flex-direction:column;align-items:stretch}.szukaj button{padding:0 16px}.siatka{grid-template-columns:1fr;gap:10px}
+.k.glowny{grid-template-columns:1fr;gap:14px;padding:16px}.glowny .fot{height:230px}.glowny h2,.szeroki h3{font-size:20px}
+.siatka .k:not(.szeroki){display:grid;grid-template-columns:112px 1fr;gap:14px}.siatka .k:not(.szeroki) .fot{height:130px}.siatka .k:not(.szeroki) .tr{margin:0}
+.k.szeroki{flex-direction:column;gap:14px;padding:16px}.szeroki .fot{width:100%;height:220px}.waskie .siatka .kup,.glowny .kup{width:100%}
+.opis{grid-template-columns:1fr;padding:18px 16px}footer .w{grid-template-columns:1fr}.lk a{padding:9px 0}.prawo{padding:12px 16px 24px}}
 </style></head><body>
-<div class="gora"><div class="w"><a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#d9412b"/><path d="M7 11l7 7 4-4 7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 21h6v-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Okazje Dnia</a></div></div>
-<main class="w"><article class="prawo"><a class="wroc" href="index.html">← Wróć do okazji</a>
+<header class="gora"><div class="w"><a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#d9412b"/><path d="M7 11l7 7 4-4 7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 21h6v-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Okazje Dnia</a><div class="social"><a href="https://www.instagram.com/okazjednia" rel="me noopener" target="_blank">Instagram</a><a href="https://www.tiktok.com/@okazjednia.pl" rel="me noopener" target="_blank">TikTok</a><a href="https://www.facebook.com/profile.php?id=61597833751551" rel="me noopener" target="_blank">Facebook</a></div></div></header>
+<main class="w"><article class="prawo"><a class="wroc" href="index.html">Wróć na stronę główną</a>
 <h1>Informacje prawne</h1><p class="data">Obowiązuje od 21.12.2026</p>
 <h2>Wydawca serwisu</h2>
 <p>FB OKNA Fabian Brockmann<br>ul. Pochyła 14A lok. 3, 77-100 Bytów<br>NIP 8421798229<br>E-mail: <a href="mailto:kontakt@okazje-dnia.pl">kontakt@okazje-dnia.pl</a></p>
@@ -83,9 +67,9 @@ Umowę kupna zawierasz zawsze bezpośrednio ze sklepem, który odpowiada za prod
 <h2>Linki afiliacyjne i oznaczenie reklamy</h2>
 <p>Linki do sklepów są linkami afiliacyjnymi. Jeśli po kliknięciu coś kupisz, sklep płaci nam prowizję. Cena dla Ciebie
 się nie zmienia. Dlatego wszystkie wpisy na stronie i w mediach społecznościowych oznaczamy jako reklamę (#reklama).</p>
-<h2>Jak wybieramy okazje i czym jest przekreślona cena</h2>
+<h2>Jak wybieramy okazje i czym jest cena „zwykle”</h2>
 <p>Ceny sprawdzamy automatycznie kilka razy dziennie. Pokazujemy produkt, gdy jego cena jest wyraźnie niższa od ceny typowej,
-czyli mediany cen z naszego monitoringu z ostatnich 30 dni, i jest najniższa w tym okresie. Przekreślona cena to właśnie ta
+czyli mediany cen z naszego monitoringu z ostatnich 30 dni, i jest najniższa w tym okresie. Cena podana po słowie „zwykle” to właśnie ta
 cena typowa. Wyjątkowo, przy produktach bez historii, może to być cena sprzed obniżki ze sklepu.</p>
 <p>Produkty z napisem „polecane” wybieramy ręcznie. Nie mają obniżki, pokazujemy je z ceną ze sklepu z dnia publikacji.</p>
 <h2>Aktualność cen</h2>
@@ -98,7 +82,7 @@ na podstawie materiałów udostępnionych przez sklepy w programach partnerskich
 <p>Błąd w cenie, prośba o usunięcie materiału albo pytanie? Napisz: <a href="mailto:kontakt@okazje-dnia.pl">kontakt@okazje-dnia.pl</a>. Odpowiadamy zwykle w ciągu 2 dni roboczych.</p></article></main>
 <footer><div class="w"><div><b>Okazje Dnia</b>
 <p>Strona zawiera linki afiliacyjne (reklama). Ceny mogą się zmienić, obowiązuje cena w sklepie.</p>
-<p>Ostatnia aktualizacja: 21.12.2026, 23:21</p><div class="prof"><a href="https://www.instagram.com/okazjednia" rel="me noopener" target="_blank">Instagram</a><a href="https://www.tiktok.com/@okazjednia.pl" rel="me noopener" target="_blank">TikTok</a><a href="https://www.facebook.com/profile.php?id=61597833751551" rel="me noopener" target="_blank">Facebook</a></div></div>
-<div><h4>Wydawca</h4><p>FB OKNA Fabian Brockmann</p><p>NIP 8421798229</p><p>ul. Pochyła 14A lok. 3, 77-100 Bytów</p><p><a href="mailto:kontakt@okazje-dnia.pl">kontakt@okazje-dnia.pl</a></p></div>
-<div class="lk"><h4>Informacje</h4><a href="informacje.html">Informacje prawne</a><a href="polityka-prywatnosci.html">Polityka prywatności</a>
-<a href="index.html#jak">Jak to działa</a><a href="feed.xml">RSS</a></div></div></footer></body></html>
+<p>Ostatnia aktualizacja: 21.12.2026, 23:32</p><div class="prof"><a href="https://www.instagram.com/okazjednia" rel="me noopener" target="_blank">Instagram</a><a href="https://www.tiktok.com/@okazjednia.pl" rel="me noopener" target="_blank">TikTok</a><a href="https://www.facebook.com/profile.php?id=61597833751551" rel="me noopener" target="_blank">Facebook</a></div></div>
+<div><b>Wydawca</b><p>FB OKNA Fabian Brockmann</p><p>NIP 8421798229</p><p>ul. Pochyła 14A lok. 3, 77-100 Bytów</p><p><a href="mailto:kontakt@okazje-dnia.pl">kontakt@okazje-dnia.pl</a></p></div>
+<div class="lk"><b>Informacje</b><a href="informacje.html">Informacje prawne</a><a href="polityka-prywatnosci.html">Polityka prywatności</a>
+<a href="index.html#jak">Skąd są ceny</a><a href="feed.xml">RSS</a></div></div></footer></body></html>
