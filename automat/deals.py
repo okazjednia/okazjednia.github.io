@@ -43,6 +43,10 @@ def _pasuje_do_filtrow(p: Produkt, f: dict) -> bool:
     return True
 
 
+def _nazwa(tytul: str) -> str:
+    return "".join(z for z in tytul.lower() if z.isalnum())
+
+
 def znajdz_okazje(baza: Baza, produkty: list[Produkt], cfg: dict, teraz: datetime) -> list[Okazja]:
     dni = cfg.get("dni_historii", 30)
     min_dni = cfg.get("min_dni_historii", 7)
@@ -78,4 +82,14 @@ def znajdz_okazje(baza: Baza, produkty: list[Produkt], cfg: dict, teraz: datetim
         okazje.append(okazja)
 
     okazje.sort(key=lambda o: (o.rabat, o.oszczednosc), reverse=True)
-    return okazje
+
+    # ten sam produkt bywa w kilku sklepach: zostaje najtańsza oferta i nie powtarzamy jej po innym sklepie
+    najtansze: dict[str, Okazja] = {}
+    for o in okazje:
+        n = _nazwa(o.produkt.tytul)
+        if n not in najtansze or o.produkt.cena < najtansze[n].produkt.cena:
+            najtansze[n] = o
+    byly = [(_nazwa(r["tytul"]), r["klucz"], r["cena"]) for r in baza.tytuly_od(teraz - przerwa)]
+    return [o for o in okazje if najtansze[_nazwa(o.produkt.tytul)] is o
+            and not any(n == _nazwa(o.produkt.tytul) and k != o.produkt.klucz and o.produkt.cena >= c * 0.97
+                        for n, k, c in byly)]

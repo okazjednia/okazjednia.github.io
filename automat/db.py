@@ -75,6 +75,11 @@ class Baza:
             "SELECT * FROM publikacje WHERE klucz=? ORDER BY kiedy DESC LIMIT 1", (klucz,)
         ).fetchone()
 
+    def tytuly_od(self, od: datetime) -> list[sqlite3.Row]:
+        """Co ostatnio publikowaliśmy, także z innych sklepów."""
+        return self.c.execute(
+            "SELECT klucz, tytul, cena FROM publikacje WHERE kiedy>=?", (od.isoformat(),)).fetchall()
+
     def zapisz_publikacje(self, okazja, tekst: str, teraz: datetime) -> int:
         """Zwraca numer publikacji (nr produktu w filmach i na stronie)."""
         p = okazja.produkt
@@ -132,7 +137,7 @@ class Baza:
             "JOIN publikacje p ON p.rowid=w.nr LEFT JOIN produkty pr ON pr.klucz=p.klucz "
             "WHERE s.opublikowano>=?", (od.isoformat(),)).fetchall()
 
-    def sprzataj(self, teraz: datetime, dni: int = 120) -> None:
+    def sprzataj(self, teraz: datetime, dni: int = 35) -> None:
         granica = (teraz - timedelta(days=dni)).date().isoformat()
         self.c.execute("DELETE FROM ceny WHERE dzien<?", (granica,))
         self.c.execute(

@@ -8,6 +8,7 @@ Obsługiwane formaty (to, co zwykle dają sieci typu Convertiser, WebePartners, 
 from __future__ import annotations
 
 import csv
+import html
 import io
 import re
 import xml.etree.ElementTree as ET
@@ -73,6 +74,15 @@ def _tekst(el: ET.Element, *nazwy: str) -> str:
         if x is not None and x.text and x.text.strip():
             return x.text.strip()
     return ""
+
+
+def porzadkuj_kategorie(kat: str, sklep: str = "") -> str:
+    """'Sprzęt AGD\\Małe AGD' i 'Dom &gt; Lampy' -> 'Sprzęt AGD > Małe AGD', 'Dom > Lampy'.
+    Pomija pierwszy poziom, jeśli to tylko nazwa sklepu (np. 'Leifheit > Czysty dom')."""
+    czesci = [c.strip() for c in re.split(r"[>\\]", html.unescape(kat or "")) if c.strip()]
+    if len(czesci) > 1 and czesci[0].lower() == sklep.lower():
+        czesci = czesci[1:]
+    return " > ".join(czesci)
 
 
 def parsuj_google(dane: bytes, sklep: str) -> list[Produkt]:
@@ -155,5 +165,7 @@ def wczytaj_feed(cfg: dict) -> list[Produkt]:
     parser = PARSERY[cfg.get("format", "google")]
     produkty = parser(pobierz_tresc(cfg["zrodlo"]), cfg["sklep"])
     for p in produkty:
+        p.tytul = html.unescape(p.tytul)
+        p.kategoria = porzadkuj_kategorie(p.kategoria, p.sklep)
         p.url = link_afiliacyjny(p.url, cfg.get("szablon_linku"))
     return [p for p in produkty if p.id and p.tytul and p.url]
