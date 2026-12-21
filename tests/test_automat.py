@@ -272,8 +272,30 @@ def test_polecane(tmp_path, monkeypatch):
     b = Baza(tmp_path / "c.db")
     assert len(b.kolejka_do_publikacji("2027")) == 4
     html_ = (tmp_path / "docs" / "index.html").read_text(encoding="utf-8")
-    assert "polecane</span>" in html_ and "Taniej o" not in html_ and "−0%" not in html_
+    assert "polecane</span>" in html_ and "taniej</strong>" not in html_ and "zwykle ok." not in html_
     assert "%)" not in (tmp_path / "docs" / "feed.xml").read_text(encoding="utf-8")
     o = polecane.Okazja(Produkt("a", "1", "P1", "https://x/k", 199), 199, None, 0, "polecane")
     opis = polecane.opis(o, {"haslo": "H", "nazwa": "N", "fakty": ["Fakt A"], "tagi": ["dom"]}, 7)
     assert opis.startswith("[REKLAMA]") and "Link w bio, produkt nr 7." in opis and "#reklama" in opis
+
+
+def test_nazwy_kategorii_na_stronie():
+    from automat.strona import _kategoria
+    assert _kategoria("Dom i ogród > Oświetlenie > Lampy") == _kategoria("Style oświetlenia > X") == "Lampy"
+    assert _kategoria("Inteligentna kuchnia > Kubki") == "Kuchnia"
+    assert _kategoria("Narzędzia > Wiertarki") == "Narzędzia" and _kategoria(None) == "Inne"
+
+
+def test_strona_z_wykresem(tmp_path):
+    from automat import strona
+    b = _baza_z_historia(tmp_path, {"a": 200.0})
+    klucz = b.c.execute("SELECT klucz FROM ceny LIMIT 1").fetchone()[0]
+    ostatni = datetime.fromisoformat(b.c.execute("SELECT MAX(dzien) FROM ceny").fetchone()[0])
+    h = b.wykres(klucz, ostatni)
+    assert len(h) >= 7 and strona._wykres(h[:3]) == ""
+    w = dict(nr=1, klucz=klucz, kiedy="2026-07-01T10:00:00", cena=150.0, tytul="A <b>", tekst="t", url="https://x",
+             zdjecie="", cena_odniesienia=200.0, rabat=25.0, sklep="s", kategoria="AGD")
+    for ile in (0, 1, 3, 4, 9):
+        h_ = strona.generuj([dict(w, nr=n + 1) for n in range(ile)], {"historia": {klucz: h}}, ostatni)
+        assert all(h_.count(f'id="p{n + 1}"') == 1 for n in range(ile)) and "A <b>" not in h_
+        assert ("<svg viewBox=\"0 0 300 58\"" in h_) == (ile > 0) and ('class="top"' in h_) == (ile >= 4)
