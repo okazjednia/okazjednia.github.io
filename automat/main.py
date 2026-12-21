@@ -67,9 +67,7 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
             except Exception as e:  # bez materiałów nic nie publikujemy na socialach
                 print(f"  ! polecane: {e}")
                 continue
-            for kanal in ("instagram", "facebook"):
-                if s_cfg.get(kanal):
-                    baza.dodaj_do_kolejki(nr, kanal, teraz)
+            social.zakolejkuj(baza, s_cfg, nr, teraz)
 
     kanaly = cfg.get("kanaly", {})
     for o in wybrane:
@@ -80,12 +78,11 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
         if s_cfg.get("wlaczone", True):
             folder = social.przygotuj(
                 {"nr": nr, "tytul": p.tytul, "cena": p.cena, "cena_odniesienia": o.cena_odniesienia,
-                 "rabat": o.rabat, "zdjecie": p.zdjecie, "kategoria": p.kategoria, "marka": p.marka},
+                 "rabat": o.rabat, "zdjecie": p.zdjecie, "kategoria": p.kategoria, "marka": p.marka,
+                 "wiecej_zdjec": p.wiecej_zdjec, "sklep": p.sklep},
                 tekst, katalog, cfg.get("strona", {}).get("nazwa", "Okazje Dnia"))
             print(f"  materiały na social media: {folder}")
-            for kanal in ("instagram", "facebook"):
-                if s_cfg.get(kanal):
-                    baza.dodaj_do_kolejki(nr, kanal, teraz)
+            social.zakolejkuj(baza, s_cfg, nr, teraz)
         if not na_sucho:
             if kanaly.get("telegram", True):
                 publishers.telegram(tekst, p.zdjecie)

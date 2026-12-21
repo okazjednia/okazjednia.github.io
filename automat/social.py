@@ -3,7 +3,7 @@
 Dla każdej okazji powstaje folder docs/media/nr<N>/ z plikami:
   post.png   1080x1350  (post na Instagram / Facebook)
   story.png  1080x1920  (relacja / story)
-  film.mp4   1080x1920, ok. 8 s  (Reels / TikTok / Shorts)
+  film.mp4   1080x1920, ok. 13 s  (Reels / TikTok / Shorts)
   opis.txt   gotowy opis z hashtagami i oznaczeniem reklamy
 
 Pliki leżą w docs/, więc GitHub Pages wystawia je pod publicznym adresem.
@@ -16,7 +16,6 @@ import io
 import os
 import re
 import shutil
-import subprocess
 import time
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -128,8 +127,8 @@ def rysuj_cene(d: ImageDraw.ImageDraw, x: int, y: int, cena: float, r: int, zolt
 
 def pasek_linku(d: ImageDraw.ImageDraw, y0: int, y1: int, nr: int) -> None:
     d.rectangle((0, y0, 1080, y1), fill=CZARNY)
-    d.text((540, y0 + 58), f"Link w bio, produkt nr {nr}", font=font(54), fill=BIALY, anchor="mm")
-    d.text((540, y0 + 114), "link afiliacyjny, cena z dnia publikacji", font=font(30, False), fill=(211, 213, 217), anchor="mm")
+    d.text((540, y0 + 58), f"okazje-dnia.pl, produkt nr {nr}", font=font(54), fill=BIALY, anchor="mm")
+    d.text((540, y0 + 114), "link w bio (afiliacyjny), cena z dnia publikacji", font=font(30, False), fill=(211, 213, 217), anchor="mm")
 
 
 def grafika(okazja: dict, zdj: Image.Image | None, wysokosc: int, marka: str = "Okazje Dnia") -> Image.Image:
@@ -156,44 +155,42 @@ def grafika(okazja: dict, zdj: Image.Image | None, wysokosc: int, marka: str = "
     return img
 
 
-def plansza_startowa(okazja: dict, marka: str = "Okazje Dnia") -> Image.Image:
-    img = Image.new("RGB", (1080, 1920), ZOLTY)
-    d = ImageDraw.Draw(img)
-    rysuj_logo(d, 60, 150, 64)
-    d.text((144, 182), marka, font=font(46), fill=CZARNY, anchor="lm")
-    d.text((1020, 182), "#reklama", font=font(34, False), fill=CZARNY, anchor="rm")
-    d.text((540, 740), f"{proc(round(okazja['rabat']))}%", font=font(400), fill=CZARNY, anchor="mm")
-    d.text((540, 1010), "taniej niż zwykle", font=font(96), fill=CZARNY, anchor="mm")
-    for i, l in enumerate(_zawijaj(d, okazja["tytul"], font(52, False), 900, 2)):
-        d.text((540, 1180 + i * 64), l, font=font(52, False), fill=CZARNY, anchor="mm")
-    return img
-
-
 # ---------- film ----------
 
-def film(intro: Path, story: Path, wyjscie: Path) -> bool:
-    """Ok. 8 s: plansza z rabatem -> przejście -> produkt z lekkim zbliżeniem. Cicha ścieżka audio
-    (muzykę z biblioteki TikToka/Instagrama najlepiej dodać przy publikacji w aplikacji)."""
-    if not shutil.which("ffmpeg"):
-        print("  ! brak ffmpeg – pomijam film")
-        return False
-    filtr = ("[0]scale=1080:1920,setsar=1,fps=30[a];"
-             "[1]scale=1188:2112,zoompan=z='1+0.025*on/195':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-             ":d=1:s=1080x1920:fps=30,setsar=1[b];"
-             "[a][b]xfade=transition=slideup:duration=0.4:offset=1.6,format=yuv420p[v]")
-    cmd = ["ffmpeg", "-y", "-loglevel", "error",
-           "-framerate", "30", "-loop", "1", "-t", "2", "-i", str(intro),
-           "-framerate", "30", "-loop", "1", "-t", "6.5", "-i", str(story),
-           "-f", "lavfi", "-t", "8.1", "-i", "anullsrc=r=44100:cl=stereo",
-           "-filter_complex", filtr, "-map", "[v]", "-map", "2:a",
-           "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-r", "30",
-           "-c:a", "aac", "-b:a", "96k", "-shortest", "-movflags", "+faststart", str(wyjscie)]
-    try:
-        subprocess.run(cmd, check=True, timeout=300)
-        return True
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
-        print(f"  ! film nie powstał: {e}")
-        return False
+def adres_sklepu(sklep: str) -> str:
+    return {"Leifheit": "leifheitsklep.pl"}.get(sklep, sklep)
+
+
+def podpis_ceny(cena: float, sklep: str, nr: int, zolta: bool):
+    """Ostatnie ujęcie filmu: cena, sklep i pasek z numerem produktu."""
+    def rysuj(d: ImageDraw.ImageDraw) -> None:
+        rysuj_cene(d, 60, 1358, cena, 104, zolta)
+        d.text((1020, 1402), "sklep internetowy", font=font(34, False), fill=SZARY, anchor="rs")
+        d.text((1020, 1452), adres_sklepu(sklep), font=font(44), fill=CZARNY, anchor="rs")
+        pasek_linku(d, 1488, 1920, nr)
+    return rysuj
+
+
+def film_obnizki(okazja: dict, zdj: Image.Image | None, wyjscie: Path, marka: str) -> None:
+    """Obniżka: o ile taniej, nazwa, zwykła cena, cena z numerem. Do trzech zdjęć ze sklepu, a jak jest jedno, zbliżenia."""
+    from .film import Ujecie, calosc, na_bialym, napis, packshot, zmontuj
+    if zdj is None:
+        print("  ! brak zdjęcia – pomijam film")
+        return
+    glowne = na_bialym(zdj)
+    inne = [na_bialym(z) for z in map(pobierz_zdjecie, okazja.get("wiecej_zdjec", ())[:4]) if z and min(z.size) >= 600]
+    inne = [z for z in inne if not packshot(z)][:2]  # bierzemy zdjęcia z wnętrz, packshot już mamy
+    a, b = calosc(glowne)
+    blizej = ((.5, .42, a[2] * .62), (.5, .58, a[2] * .62))
+    kadry = [(z, *calosc(z)) for z in inne] + [(glowne, *blizej), (glowne, *blizej[::-1])]
+    nad = f"sklep internetowy {adres_sklepu(okazja.get('sklep', ''))}"
+    zmontuj([
+        Ujecie(glowne, a, b, 1, napis(f"{proc(round(okazja['rabat']))}% taniej niż zwykle", 92)),
+        Ujecie(*kadry[0], 1, napis(okazja["tytul"], 60, nad)),
+        Ujecie(*kadry[1], 1, napis(okazja["tytul"], 60, nad)),
+        Ujecie(glowne, b, a, 1, napis(f"Zwykle ok. {zl(okazja['cena_odniesienia'])}", 84)),
+        Ujecie(glowne, a, b, 2, podpis_ceny(okazja["cena"], okazja.get("sklep", ""), okazja["nr"], True)),
+    ], wyjscie, marka, okazja["nr"])
 
 
 # ---------- opis ----------
@@ -211,10 +208,13 @@ def _hashtagi(kategoria: str, marka: str, nazwa_strony: str = "Okazje Dnia") -> 
     return tagi + ["#reklama", "#linkafiliacyjny"]
 
 
+LINIA_LINKU = "Link w bio: okazje-dnia.pl, produkt nr "  # na Facebooku zamieniana na bezpośredni link
+
+
 def opis(okazja: dict, tekst_posta: str, marka: str = "Okazje Dnia") -> str:
     glowny = tekst_posta.rsplit("\n\n", 1)[0].strip()  # bez ostatniego akapitu (link i oznaczenie)
     return (f"[REKLAMA] {glowny}\n\n"
-            f"Link w bio, produkt nr {okazja['nr']}.\n"
+            f"{LINIA_LINKU}{okazja['nr']}.\n"
             f"Cena z chwili publikacji. Aktualną sprawdzisz w sklepie.\n\n"
             + " ".join(_hashtagi(okazja.get("kategoria", ""), okazja.get("marka", ""), marka)))
 
@@ -225,9 +225,7 @@ def przygotuj(okazja: dict, tekst_posta: str, katalog_strony: str | Path, marka:
     zdj = pobierz_zdjecie(okazja.get("zdjecie", ""))
     grafika(okazja, zdj, 1350, marka).save(folder / "post.png", optimize=True)
     grafika(okazja, zdj, 1920, marka).save(folder / "story.png", optimize=True)
-    plansza_startowa(okazja, marka).save(folder / "intro.png")
-    film(folder / "intro.png", folder / "story.png", folder / "film.mp4")
-    (folder / "intro.png").unlink(missing_ok=True)
+    film_obnizki(okazja, zdj, folder / "film.mp4", marka)
     (folder / "opis.txt").write_text(opis(okazja, tekst_posta, marka), encoding="utf-8")
     return folder
 
@@ -322,17 +320,63 @@ def instagram(adres_pliku: str, podpis: str, film_: bool) -> str | bool:
         return False
 
 
+def _podpis_fb(podpis: str, link: str) -> str:
+    return podpis.replace(LINIA_LINKU, f"Do sklepu: {link}\nNa stronie okazje-dnia.pl: produkt nr ")
+
+
 def facebook_zdjecie(adres_obrazka: str, podpis: str, link: str) -> str | bool:
     strona = os.environ.get("FB_PAGE_ID")
     if not (strona and os.environ.get("FB_PAGE_TOKEN")):
         return False
     try:
-        odp = _graph("POST", f"{strona}/photos", url=adres_obrazka,
-                     message=podpis.replace("Link w bio, produkt nr", f"Do sklepu: {link}\nNa stronie z bio: produkt nr"))
+        odp = _graph("POST", f"{strona}/photos", url=adres_obrazka, message=_podpis_fb(podpis, link))
         return odp.get("post_id") or odp.get("id") or True
     except Exception as e:
         print(f"  ! Facebook: {e}")
         return False
+
+
+def facebook_rolka(plik: Path, podpis: str, link: str) -> str | bool:
+    """Rolka na fanpage'u (Reels Publishing API): start, wysłanie pliku, publikacja, sprawdzenie statusu."""
+    strona = os.environ.get("FB_PAGE_ID")
+    if not (strona and os.environ.get("FB_PAGE_TOKEN")):
+        return False
+    try:
+        start = _graph("POST", f"{strona}/video_reels", upload_phase="start")
+        film, adres = start["video_id"], start["upload_url"]
+        if not adres.startswith("https://rupload.facebook.com/"):  # klucz wysyłamy tylko do Facebooka
+            raise RuntimeError("nieoczekiwany adres wysyłki")
+        dane = Path(plik).read_bytes()
+        r = requests.post(adres, data=dane, timeout=180, headers={
+            "Authorization": f"OAuth {_token()}", "offset": "0", "file_size": str(len(dane))})
+        if not r.ok:
+            raise RuntimeError(f"{r.status_code} {r.text[:300]}")
+        _graph("POST", f"{strona}/video_reels", upload_phase="finish", video_id=film,
+               video_state="PUBLISHED", description=_podpis_fb(podpis, link))
+        for _ in range(18):  # do 3 minut; dłuższe przetwarzanie kończy się już samo po stronie Facebooka
+            status = _graph("GET", film, fields="status").get("status", {})
+            if status.get("video_status") == "error":
+                raise RuntimeError(f"Facebook odrzucił film: {str(status)[:300]}")
+            if status.get("video_status") == "ready":
+                break
+            time.sleep(10)
+        return film
+    except Exception as e:
+        print(f"  ! Facebook, rolka: {e}")
+        return False
+
+
+def zakolejkuj(baza, s: dict, nr: int, teraz: datetime) -> None:
+    """Filmy (Instagram i rolka na Facebooku) idą w następnym przebiegu, zdjęcia kilka godzin po nich."""
+    pozniej = teraz + timedelta(hours=s.get("zdjecie_po_godz") or 0)
+    if s.get("instagram"):
+        baza.dodaj_do_kolejki(nr, "instagram", teraz)
+        if s["instagram"] == "film" and s.get("zdjecie_po_godz"):
+            baza.dodaj_do_kolejki(nr, "instagram_zdjecie", pozniej)
+    if s.get("facebook_rolka"):
+        baza.dodaj_do_kolejki(nr, "facebook_rolka", teraz)
+    if s.get("facebook"):
+        baza.dodaj_do_kolejki(nr, "facebook", pozniej if s.get("facebook_rolka") else teraz)
 
 
 def opublikuj_kolejke(baza, cfg: dict, teraz: datetime) -> None:
@@ -350,9 +394,16 @@ def opublikuj_kolejke(baza, cfg: dict, teraz: datetime) -> None:
             continue
         podpis = (folder / "opis.txt").read_text(encoding="utf-8")
         url = f"{adres}/media/nr{r['nr']}"
-        if r["kanal"] == "instagram":
+        if r["kanal"] == "instagram_zdjecie":
+            ok = instagram(f"{url}/post.png", podpis, False)
+        elif r["kanal"] == "instagram":
             jako_film = s.get("instagram") == "film" and (folder / "film.mp4").exists()
             ok = instagram(f"{url}/{'film.mp4' if jako_film else 'post.png'}", podpis, jako_film)
+        elif r["kanal"] == "facebook_rolka":
+            if not (folder / "film.mp4").exists():
+                baza.oznacz_social(r["nr"], r["kanal"], "brak filmu")
+                continue
+            ok = facebook_rolka(folder / "film.mp4", podpis, r["url"])
         else:
             ok = facebook_zdjecie(f"{url}/post.png", podpis, r["url"])
         baza.oznacz_social(r["nr"], r["kanal"], "opublikowano" if ok else "błąd",

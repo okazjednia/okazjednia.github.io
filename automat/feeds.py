@@ -32,6 +32,7 @@ class Produkt:
     zdjecie: str = ""
     kategoria: str = ""
     marka: str = ""
+    wiecej_zdjec: tuple[str, ...] = ()
 
     @property
     def klucz(self) -> str:
@@ -128,6 +129,7 @@ def parsuj_ceneo(dane: bytes, sklep: str) -> list[Produkt]:
             zdjecie=img.get("url", "") if img is not None else "",
             kategoria=_tekst(o, "cat"),
             marka=next((a.text or "" for a in o.iter("a") if (a.get("name") or "").lower() in ("producent", "marka")), ""),
+            wiecej_zdjec=tuple(i.get("url") for i in o.findall("imgs/i") if i.get("url")),
         ))
     return wynik
 

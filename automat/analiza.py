@@ -66,6 +66,12 @@ def _wyniki_facebook(graph, post_id: str) -> dict:
     return {k: _liczba(v) for k, v in w.items()}
 
 
+def _wyniki_rolka(graph, film_id: str) -> dict:
+    d = graph("GET", film_id, fields="likes.summary(true).limit(0),comments.summary(true).limit(0)")
+    return {k: _liczba(d.get(pole, {}).get("summary", {}).get("total_count"))
+            for k, pole in (("polubienia", "likes"), ("komentarze", "comments"))}
+
+
 def zbierz_wyniki(baza, teraz: datetime, dni: int = 14, graph=None) -> int:
     """Aktualizuje wyniki postów z ostatnich `dni`. Zwraca liczbę zmierzonych postów."""
     if graph is None:
@@ -75,7 +81,9 @@ def zbierz_wyniki(baza, teraz: datetime, dni: int = 14, graph=None) -> int:
     ile = 0
     for r in baza.posty_do_pomiaru(teraz - timedelta(days=dni)):
         try:
-            w = (_wyniki_instagram if r["kanal"] == "instagram" else _wyniki_facebook)(graph, r["post_id"])
+            pomiar = (_wyniki_instagram if r["kanal"].startswith("instagram")
+                      else _wyniki_rolka if r["kanal"] == "facebook_rolka" else _wyniki_facebook)
+            w = pomiar(graph, r["post_id"])
         except Exception as e:
             print(f"  ! wyniki {r['kanal']} nr{r['nr']}: {e}")
             continue

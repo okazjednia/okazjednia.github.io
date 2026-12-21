@@ -5,8 +5,6 @@ i tylko jeśli produkt jest w feedzie. Nigdzie nie piszemy, że cena spadła.
 """
 from __future__ import annotations
 
-import shutil
-import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -15,8 +13,9 @@ import yaml
 from PIL import Image, ImageDraw
 
 from .deals import Okazja
-from .social import (BIALY, CZARNY, LINIA, SZARY, _tag, _wklej_zdjecie, _zawijaj, font, naglowek,
-                     pasek_linku, pobierz_zdjecie, rysuj_cene)
+from .film import Ujecie, calosc, na_bialym, napis, zmontuj
+from .social import (BIALY, CZARNY, LINIA, LINIA_LINKU, SZARY, _tag, adres_sklepu, _wklej_zdjecie, _zawijaj, font, naglowek,
+                     pasek_linku, pobierz_zdjecie, podpis_ceny, rysuj_cene)
 from .writer import OZNACZENIE, zl
 
 PL = ZoneInfo("Europe/Warsaw")
@@ -49,7 +48,7 @@ def tekst(o: Okazja, w: dict) -> str:
 def opis(o: Okazja, w: dict, nr: int) -> str:
     tresc = tekst(o, w).rsplit("\n\n", 1)[0]
     tagi = " ".join(f"#{_tag(t)}" for t in ["okazjednia", *w.get("tagi", []), "reklama", "linkafiliacyjny"])
-    return (f"[REKLAMA] {tresc}\n\nLink w bio, produkt nr {nr}.\n"
+    return (f"[REKLAMA] {tresc}\n\n{LINIA_LINKU}{nr}.\n"
             f"Cena z dnia publikacji. Aktualną sprawdzisz w sklepie.\n\n{tagi}")
 
 
@@ -80,52 +79,29 @@ def post(o: Okazja, w: dict, nr: int, zdj) -> Image.Image:
     _fakty(d, w["fakty"], 864, 40, 62)
     d.line((60, 1050, 1020, 1050), fill=LINIA, width=3)
     rysuj_cene(d, 60, 1074, o.produkt.cena, 108, False)
-    d.text((1020, 1172), f"w sklepie {o.produkt.sklep}", font=font(36, False), fill=SZARY, anchor="rs")
+    d.text((1020, 1172), f"w sklepie {adres_sklepu(o.produkt.sklep)}", font=font(36, False), fill=SZARY, anchor="rs")
     pasek_linku(d, 1200, 1350, nr)
     return im
 
 
-def scena(o: Okazja, w: dict, nr: int, zdj, ktora: int) -> Image.Image:
-    im = Image.new("RGB", (1080, 1920), BIALY)
-    d = ImageDraw.Draw(im)
-    naglowek(d, 150)
-    if ktora == 0:
-        y = _linie(d, w["haslo"], 280, 108) + 20
-        _wklej_zdjecie(im, zdj, (60, y, 960, 1500 - y), w["nazwa"])
-        return im
-    _wklej_zdjecie(im, zdj, (60, 265, 960, 640), w["nazwa"])
-    _linie(d, w["nazwa"], 935, 48, False, SZARY, 2)
-    if ktora == 1:
-        _fakty(d, w["fakty"], 1070, 60, 120)
-    else:
-        rysuj_cene(d, 60, 1080, o.produkt.cena, 190, False)
-        d.text((60, 1300), f"w sklepie {o.produkt.sklep}", font=font(46, False), fill=SZARY)
-        pasek_linku(d, 1420, 1920, nr)
-    return im
-
-
-def film(sceny: list[Path], wyjscie: Path) -> bool:
-    """Ok. 9 s: hasło z produktem, trzy fakty, cena z numerem. Bez muzyki (cicha ścieżka)."""
-    if not shutil.which("ffmpeg"):
-        print("  ! brak ffmpeg – pomijam film")
-        return False
-    filtr = "".join(
-        f"[{i}]scale=1188:2112,zoompan=z='1+0.0003*on':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
-        f":d=1:s=1080x1920:fps=30,setsar=1[v{i}];" for i in range(3))
-    filtr += ("[v0][v1]xfade=transition=slideleft:duration=0.4:offset=2.4[x];"
-              "[x][v2]xfade=transition=slideleft:duration=0.4:offset=6.0,format=yuv420p[v]")
-    we = []
-    for plik, t in zip(sceny, ("2.8", "4.0", "3.4")):
-        we += ["-framerate", "30", "-loop", "1", "-t", t, "-i", str(plik)]
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", *we, "-f", "lavfi", "-t", "9.4", "-i", "anullsrc=r=44100:cl=stereo",
-           "-filter_complex", filtr, "-map", "[v]", "-map", "3:a", "-c:v", "libx264", "-preset", "veryfast",
-           "-crf", "22", "-r", "30", "-c:a", "aac", "-b:a", "96k", "-shortest", "-movflags", "+faststart", str(wyjscie)]
-    try:
-        subprocess.run(cmd, check=True, timeout=300)
-        return True
-    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
-        print(f"  ! film nie powstał: {e}")
-        return False
+def film(o: Okazja, w: dict, nr: int, zdj, wyjscie: Path) -> Image.Image:
+    """Hasło, trzy cechy, cena. `ujecia` z polecane.yaml: 5 kadrów [nr zdjęcia, x, y, szerokość, x2, y2, szerokość2]
+    (ułamki zdjęcia, 0 = główne); null oznacza cały produkt."""
+    zdjecia = {0: na_bialym(zdj)}
+    ujecia = []
+    nad = f"{w['nazwa']}, {adres_sklepu(o.produkt.sklep)}"
+    podpisy = [napis(w["haslo"], 88), *(napis(f, 74, nad) for f in w["fakty"]), podpis_ceny(o.produkt.cena, o.produkt.sklep, nr, False)]
+    for k, podpis, takty in zip(w.get("ujecia") or [None] * 5, podpisy, (1, 1, 1, 1, 2)):
+        n, od, do = (k[0], tuple(k[1:4]), tuple(k[4:7])) if k else (0, None, None)
+        if n not in zdjecia:
+            z = pobierz_zdjecie(o.produkt.wiecej_zdjec[n - 1]) if n <= len(o.produkt.wiecej_zdjec) else None
+            zdjecia[n] = na_bialym(z) if z else None
+        if not zdjecia[n]:  # sklep usunął zdjęcie: pokazujemy główne
+            n, od = 0, None
+        if od is None:
+            od, do = calosc(zdjecia[n])
+        ujecia.append(Ujecie(zdjecia[n], od, do, takty, podpis))
+    return zmontuj(ujecia, wyjscie, nr=nr)
 
 
 def przygotuj(o: Okazja, w: dict, nr: int, katalog: str | Path) -> Path:
@@ -135,12 +111,6 @@ def przygotuj(o: Okazja, w: dict, nr: int, katalog: str | Path) -> Path:
     if zdj is None:
         raise RuntimeError(f"brak zdjęcia produktu {o.produkt.klucz}")
     post(o, w, nr, zdj).save(folder / "post.png", optimize=True)
-    pliki = [folder / f"scena{i}.png" for i in range(3)]
-    for i, f in enumerate(pliki):
-        scena(o, w, nr, zdj, i).save(f)
-    film(pliki, folder / "film.mp4")
-    pliki[2].replace(folder / "story.png")
-    for f in pliki[:2]:
-        f.unlink()
+    film(o, w, nr, zdj, folder / "film.mp4").save(folder / "story.png", optimize=True)
     (folder / "opis.txt").write_text(opis(o, w, nr), encoding="utf-8")
     return folder
