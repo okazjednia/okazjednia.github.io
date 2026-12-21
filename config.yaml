@@ -52,6 +52,8 @@ kanaly:
 social:
   wlaczone: true
   instagram: film             # film = Reels, zdjecie = post, false = nie publikuj automatycznie
+  facebook_rolka: true        # ten sam film jako rolka na fanpage'u
+  zdjecie_po_godz: 5          # zdjęcia (IG i FB) idą ok. 3 h po filmach; 0 = na Instagram tylko film
   facebook: zdjecie           # zdjecie = post z grafiką i linkiem, false = zwykły post z linkiem
   czekaj_minut: 15            # publikacja w kolejnym przebiegu, gdy pliki są już na stronie
   trzymaj_media_dla: 60       # pliki tylko dla 60 ostatnich produktów (żeby repozytorium nie puchło)
