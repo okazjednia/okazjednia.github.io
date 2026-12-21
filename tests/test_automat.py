@@ -299,3 +299,8 @@ def test_strona_z_wykresem(tmp_path):
         h_ = strona.generuj([dict(w, nr=n + 1) for n in range(ile)], {"historia": {klucz: h}}, ostatni)
         assert all(h_.count(f'id="p{n + 1}"') == 1 for n in range(ile)) and "A <b>" not in h_
         assert ("<svg viewBox=\"0 0 300 58\"" in h_) == (ile > 0) and ('class="top"' in h_) == (ile >= 4)
+
+
+def test_godzina_na_stronie_jest_polska():
+    from automat import strona
+    assert "Ostatnia aktualizacja: 22.12.2026, 00:32" in strona.generuj([], {}, datetime(2026, 12, 21, 23, 32))
