@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from . import analiza, publishers, social
+from . import analiza, polecane, publishers, social
 from .db import Baza
 from .deals import znajdz_okazje
 from .feeds import wczytaj_feed
@@ -47,12 +47,29 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
         wybrane = analiza.dopasuj(okazje, rank, limit)
     else:
         wybrane = okazje[:limit]
+    # zatwierdzone posty bez obniżki (polecane.yaml) mają pierwszeństwo i liczą się do tych samych limitów
+    polec = polecane.wybierz(cfg.get("polecane", "polecane.yaml"), baza, produkty, teraz)
+    wybrane = wybrane[:max(0, limit - len(polec))]
     # limit dzienny: nowe konto, które publikuje seriami, wygląda dla Instagrama i Facebooka jak spam
     dziennie = cfg.get("okazje", {}).get("max_postow_dziennie")
     if dziennie is not None:
         dzis = len(baza.tytuly_od(teraz.replace(hour=0, minute=0, second=0, microsecond=0)))
-        wybrane = wybrane[:max(0, dziennie - dzis)]
+        polec = polec[:max(0, dziennie - dzis)]
+        wybrane = wybrane[:max(0, dziennie - dzis - len(polec))]
     print(f"• znalezione okazje: {len(okazje)}, publikuję: {len(wybrane)}")
+
+    for o, w in polec:
+        nr = baza.zapisz_publikacje(o, polecane.tekst(o, w), teraz)
+        print(f"• polecane: nr {nr} {o.produkt.tytul}, {o.produkt.cena} zł")
+        if s_cfg.get("wlaczone", True):
+            try:
+                polecane.przygotuj(o, w, nr, katalog)
+            except Exception as e:  # bez materiałów nic nie publikujemy na socialach
+                print(f"  ! polecane: {e}")
+                continue
+            for kanal in ("instagram", "facebook"):
+                if s_cfg.get(kanal):
+                    baza.dodaj_do_kolejki(nr, kanal, teraz)
 
     kanaly = cfg.get("kanaly", {})
     for o in wybrane:

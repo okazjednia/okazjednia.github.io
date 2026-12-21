@@ -70,7 +70,7 @@ def strona(publikacje, cfg: dict, katalog: str | Path, teraz: datetime) -> None:
     # RSS – przydatny do podpięcia newslettera albo innych kanałów
     adres = cfg.get("adres_strony", "")
     elementy = "".join(
-        f"<item><title>{html.escape(r['tytul'])}: {zl(r['cena'])} (−{proc(r['rabat'])}%)</title>"
+        f"<item><title>{html.escape(r['tytul'])}: {zl(r['cena'])}{f" (−{proc(r['rabat'])}%)" if r['rabat'] else ""}</title>"
         f"<link>{html.escape(r['url'])}</link><guid isPermaLink=\"false\">{html.escape(r['klucz'] + r['kiedy'])}</guid>"
         f"<pubDate>{format_datetime(datetime.fromisoformat(r['kiedy']).astimezone())}</pubDate>"
         f"<description>{html.escape(r['tekst'])}</description></item>"

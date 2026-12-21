@@ -155,8 +155,9 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
     rows = list(publikacje)
 
     tydzien = (teraz - timedelta(days=7)).isoformat()
-    w_tygodniu = sum(1 for r in rows if r["kiedy"] >= tydzien)
-    sredni = statistics.mean(r["rabat"] for r in rows) if rows else 0
+    okazje = [r for r in rows if r["rabat"]]  # bez „polecanych”, które nie mają obniżki
+    w_tygodniu = sum(1 for r in okazje if r["kiedy"] >= tydzien)
+    sredni = statistics.mean(r["rabat"] for r in okazje) if okazje else 0
     zaoszczedzone = sum(r["cena_odniesienia"] - r["cena"] for r in rows if r["kiedy"] >= tydzien)
 
     licznik = Counter(_kategoria(r["kategoria"]) for r in rows)
@@ -166,16 +167,25 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
     chipy = '<button class="chip" data-kat="" aria-pressed="true">Wszystko</button>' + "".join(
         f'<button class="chip" data-kat="{e(k)}" aria-pressed="false">{e(k)}</button>' for k in kategorie)
 
+    liczby = f"""<div class="liczby"><div><b>{w_tygodniu}</b>okazji w tym tygodniu</div><div><b>−{proc(round(sredni))}%</b>średnia obniżka</div>
+<div><b>{zl(zaoszczedzone).replace(',00', '')}</b>różnicy w cenach w 7 dni</div></div>""" if okazje else ""
+
     karty = []
     for r in rows:
         litera = e((r["tytul"] or "?")[0].upper())
         zdj = (f'<img src="{e(r["zdjecie"])}" alt="{e(r["tytul"])}" loading="lazy" '
                f'onerror="this.remove()">' if r["zdjecie"] else "")
+        if r["rabat"]:
+            znaczek = f'<span class="rab">−{proc(round(r["rabat"]))}%</span>'
+            ceny = (f'<div class="ceny"><b>{zl(r["cena"])}</b><s>{zl(r["cena_odniesienia"])}</s></div>\n'
+                    f'<span class="osz">Taniej o {zl(r["cena_odniesienia"] - r["cena"])}</span>')
+        else:
+            znaczek = '<span class="rab" style="background:var(--szary)">polecane</span>'
+            ceny = f'<div class="ceny"><b>{zl(r["cena"])}</b></div>'
         karty.append(f"""<article class="k" id="p{r['nr']}" data-kat="{e(_kategoria(r['kategoria']))}" data-rabat="{r['rabat']}" data-cena="{r['cena']}" data-nr="{r['nr']}">
-<div class="fot"><span class="brak">{litera}</span>{zdj}<span class="nr">nr {r['nr']}</span><span class="rab">−{proc(round(r['rabat']))}%</span></div>
+<div class="fot"><span class="brak">{litera}</span>{zdj}<span class="nr">nr {r['nr']}</span>{znaczek}</div>
 <div class="tr"><span class="sklep">{e(r['sklep'] or '')}</span><h3>{e(r['tytul'])}</h3>
-<div class="ceny"><b>{zl(r['cena'])}</b><s>{zl(r['cena_odniesienia'])}</s></div>
-<span class="osz">Taniej o {zl(r['cena_odniesienia'] - r['cena'])}</span>
+{ceny}
 <span class="kiedy" data-kiedy="{e(r['kiedy'])}"></span>
 <a class="kup" href="{e(r['url'])}" rel="sponsored nofollow noopener" target="_blank"><span class="dl">Zobacz w sklepie</span><span class="kr">Do sklepu</span> <span aria-hidden="true">→</span></a></div></article>""")
 
@@ -196,9 +206,9 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
 <div class="w">
 <section class="hero"><h1>Ceny, które naprawdę <em>spadły</em>.</h1>
 <p>Kilka razy dziennie sprawdzamy ceny w sklepach internetowych. Produkt trafia tutaj, gdy kosztuje wyraźnie mniej
-niż zwykle w ostatnich 30 dniach. Zwykłą cenę liczymy z własnych pomiarów.</p>
-<div class="liczby"><div><b>{w_tygodniu}</b>okazji w tym tygodniu</div><div><b>−{proc(round(sredni))}%</b>średnia obniżka</div>
-<div><b>{zl(zaoszczedzone).replace(',00', '')}</b>różnicy w cenach w 7 dni</div></div></section>
+niż zwykle w ostatnich 30 dniach. Zwykłą cenę liczymy z własnych pomiarów.
+Produkty z napisem „polecane” pokazujemy bez obniżki, w aktualnej cenie sklepu.</p>
+{liczby}</section>
 
 <div class="pasek"><div class="chipy">{chipy}</div>
 <label>Sortuj: <select id="sort"><option value="nowe">najnowsze</option><option value="rabat">największy rabat</option>
@@ -209,7 +219,7 @@ niż zwykle w ostatnich 30 dniach. Zwykłą cenę liczymy z własnych pomiarów.
 
 <section class="sekcja" id="jak"><div class="w"><h2>Jak to działa</h2><div class="kroki">
 <div><h3>Śledzimy ceny</h3><p>Co kilka godzin zapisujemy ceny produktów z wybranych sklepów.</p></div>
-<div><h3>Sprawdzamy obniżkę</h3><p>Pokazujemy produkt tylko wtedy, gdy kosztuje wyraźnie mniej niż zwykle w ostatnich tygodniach.</p></div>
+<div><h3>Sprawdzamy obniżkę</h3><p>Obniżkę pokazujemy tylko wtedy, gdy produkt kosztuje wyraźnie mniej niż zwykle w ostatnich tygodniach.</p></div>
 <div><h3>Kupujesz w sklepie</h3><p>Przycisk prowadzi prosto do sklepu. Płacisz tyle samo, a my dostajemy niewielką prowizję.</p></div>
 </div></div></section>
 
@@ -287,6 +297,7 @@ się nie zmienia. Dlatego wszystkie wpisy na stronie i w mediach społecznościo
 <p>Ceny sprawdzamy automatycznie kilka razy dziennie. Pokazujemy produkt, gdy jego cena jest wyraźnie niższa od ceny typowej,
 czyli mediany cen z naszego monitoringu z ostatnich 30 dni, i jest najniższa w tym okresie. Przekreślona cena to właśnie ta
 cena typowa. Wyjątkowo, przy produktach bez historii, może to być cena sprzed obniżki ze sklepu.</p>
+<p>Produkty z napisem „polecane” wybieramy ręcznie. Nie mają obniżki, pokazujemy je z ceną ze sklepu z dnia publikacji.</p>
 <h2>Aktualność cen</h2>
 <p>Ceny i dostępność mogą się zmienić w każdej chwili. Wiążąca jest zawsze cena w sklepie w momencie zakupu.
 Dokładamy starań, żeby informacje były aktualne, ale nie gwarantujemy, że promocja nadal trwa.</p>

@@ -119,7 +119,7 @@ def ranking(baza, teraz: datetime, dni: int = 60, k: float = 3) -> dict:
         kat[_kategoria(r["kategoria"])].append(p)
         godz[_godzina_pl(r["opublikowano"])].append(p)
         sklep[r["sklep"] or "?"].append(p)
-        rab["15–25%" if (r["rabat"] or 0) < 25 else "25–40%" if r["rabat"] < 40 else "40%+"].append(p)
+        rab["bez obniżki" if not r["rabat"] else "15–25%" if r["rabat"] < 25 else "25–40%" if r["rabat"] < 40 else "40%+"].append(p)
     top = sorted(zip(pkt, rows), key=lambda x: x[0], reverse=True)[:5]
     return {"postow": len(rows), "srednia": round(srednia, 1),
             "kategorie": _mnozniki(kat, srednia, k), "godziny": _mnozniki(godz, srednia, k),
