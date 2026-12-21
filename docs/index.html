@@ -79,13 +79,13 @@ footer p{margin:0 0 4px}footer b{display:block;margin-bottom:8px;color:#fff;font
 
 <footer><div class="w"><div><b>Okazje Dnia</b>
 <p>Strona zawiera linki afiliacyjne (reklama). Ceny mogą się zmienić, obowiązuje cena w sklepie.</p>
-<p>Ostatnia aktualizacja: 21.12.2026, 23:32</p><div class="prof"><a href="https://www.instagram.com/okazjednia" rel="me noopener" target="_blank">Instagram</a><a href="https://www.tiktok.com/@okazjednia.pl" rel="me noopener" target="_blank">TikTok</a><a href="https://www.facebook.com/profile.php?id=61597833751551" rel="me noopener" target="_blank">Facebook</a></div></div>
+<p>Ostatnia aktualizacja: 22.12.2026, 00:35</p><div class="prof"><a href="https://www.instagram.com/okazjednia" rel="me noopener" target="_blank">Instagram</a><a href="https://www.tiktok.com/@okazjednia.pl" rel="me noopener" target="_blank">TikTok</a><a href="https://www.facebook.com/profile.php?id=61597833751551" rel="me noopener" target="_blank">Facebook</a></div></div>
 <div><b>Wydawca</b><p>FB OKNA Fabian Brockmann</p><p>NIP 8421798229</p><p>ul. Pochyła 14A lok. 3, 77-100 Bytów</p><p><a href="mailto:kontakt@okazje-dnia.pl">kontakt@okazje-dnia.pl</a></p></div>
 <div class="lk"><b>Informacje</b><a href="informacje.html">Informacje prawne</a><a href="polityka-prywatnosci.html">Polityka prywatności</a>
 <a href="index.html#jak">Skąd są ceny</a><a href="feed.xml">RSS</a></div></div></footer>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-function temu(iso){const m=Math.round((Date.now()-new Date(iso))/6e4);if(m<60)return m<=1?'przed chwilą':m+' min temu';
+function temu(iso){const m=Math.round((Date.now()-new Date(iso+'Z'))/6e4);if(m<60)return m<=1?'przed chwilą':m+' min temu';
 const h=Math.round(m/60);if(h<24)return h+' godz. temu';const d=Math.round(h/24);return d==1?'wczoraj':d+' dni temu'}
 $$('[data-kiedy]').forEach(el=>el.textContent=temu(el.dataset.kiedy));
 const bez=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ł/g,'l');
