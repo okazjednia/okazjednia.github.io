@@ -230,3 +230,23 @@ def test_ten_sam_produkt_w_dwoch_sklepach(tmp_path):
     assert [o.produkt.sklep for o in ok] == ["b"]
     b.zapisz_publikacje(ok[0], "t", teraz)
     assert znajdz_okazje(b, [pr("a", 140)], cfg, teraz + timedelta(days=1)) == []
+
+
+def test_limit_dzienny(tmp_path, monkeypatch):
+    from automat import main
+    monkeypatch.setattr(main, "napisz_post", lambda o, cfg: "tekst")
+    b = Baza(tmp_path / "c.db")
+    teraz = datetime(2026, 7, 10, 8)
+    stare = [Produkt("a", str(n), f"Produkt {n}", "https://x", 200) for n in range(5)]
+    for i in range(1, 11):
+        b.zapisz_ceny(stare, teraz - timedelta(days=i))
+    tanie = [Produkt("a", str(n), f"Produkt {n}", "https://x", 100) for n in range(5)]
+    monkeypatch.setattr(main, "wczytaj_feed", lambda f: tanie)
+    cfg = {"baza": str(tmp_path / "c.db"), "feedy": [{"sklep": "a"}], "social": {"wlaczone": False},
+           "analiza": {"wlaczona": False}, "strona": {"katalog": str(tmp_path / "docs")}, "kanaly": {"strona": False},
+           "okazje": {"max_postow_na_przebieg": 1, "max_postow_dziennie": 2}}
+    ile = [len(main.uruchom(cfg, teraz + timedelta(hours=h), na_sucho=True)) for h in (0, 3, 6)]
+    assert ile == [1, 1, 0]
+    for p in tanie:  # następnego dnia limit liczy się od nowa (nowa, niższa cena)
+        p.cena = 80
+    assert len(main.uruchom(cfg, teraz + timedelta(hours=24), na_sucho=True)) == 1
