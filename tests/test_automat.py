@@ -189,22 +189,22 @@ def test_ranking_wybor_i_eksploracja(tmp_path):
     from automat.deals import Okazja
     b = Baza(tmp_path / "t.db")
     for i in range(4):
-        _post(b, f"agd{i}", "AGD > Kuchnia", 70, {"polubienia": 50, "zapisy": 10}, TERAZ - timedelta(days=i + 1))
+        _post(b, f"agd{i}", "Małe AGD do kuchni", 70, {"polubienia": 50, "zapisy": 10}, TERAZ - timedelta(days=i + 1))
         _post(b, f"nar{i}", "Narzędzia", 70, {"polubienia": 2}, TERAZ - timedelta(days=i + 1))
     rank = analiza.ranking(b, TERAZ)
     assert rank["postow"] == 8
-    assert rank["kategorie"]["AGD"]["mnoznik"] > 1 > rank["kategorie"]["Narzędzia"]["mnoznik"]
-    assert analiza.kolejnosc_kategorii(rank)[0] == "AGD"
+    assert rank["kategorie"]["Kuchnia"]["mnoznik"] > 1 > rank["kategorie"]["Narzędzia"]["mnoznik"]
+    assert analiza.kolejnosc_kategorii(rank)[0] == "Kuchnia"
 
     def ok(klucz, kat, cena):
         return Okazja(Produkt("S", klucz, klucz, "u", cena, kategoria=kat), 100.0, None, 10, "monitoring")
 
-    okazje = [ok("n1", "Narzędzia", 60), ok("a1", "AGD", 75), ok("a2", "AGD", 76), ok("z1", "Zabawki", 80)]
+    okazje = [ok("n1", "Narzędzia", 60), ok("a1", "Kuchnia", 75), ok("a2", "Kuchnia", 76), ok("z1", "Zabawki", 80)]
     wybrane = [o.produkt.id for o in analiza.dopasuj(okazje, rank, 3)]
     # AGD wygrywa mimo mniejszego rabatu, a ostatnie miejsce dostaje nieznana kategoria (test)
     assert wybrane[:2] == ["a1", "a2"] and wybrane[2] == "z1"
     tekst = analiza.raport(rank, TERAZ)
-    assert "AGD" in tekst and "Najlepiej działają" in tekst
+    assert "Kuchnia" in tekst and "Najlepiej działają" in tekst
 
 
 def test_bez_wynikow_dziala_jak_wczesniej(tmp_path):
@@ -287,6 +287,7 @@ def test_nazwy_kategorii_na_stronie():
     from automat.strona import _kategoria
     assert _kategoria("Dom i ogród > Oświetlenie > Lampy") == _kategoria("Style oświetlenia > X") == "Lampy"
     assert _kategoria("Inteligentna kuchnia > Kubki") == "Kuchnia"
+    assert _kategoria("Sprzęt AGD > Małe AGD do kuchni > Frytownice") == "Kuchnia"
     assert _kategoria("Narzędzia > Wiertarki") == "Narzędzia" and _kategoria(None) == "Inne"
 
 
@@ -380,3 +381,21 @@ def test_facebook_rolka(tmp_path, monkeypatch):
     adres[0] = "https://inny.example/x"  # klucz nie może wyjść poza Facebooka
     kroki.clear()
     assert social.facebook_rolka(f, podpis, "l") is False and len(kroki) == 1
+
+
+def test_katalog_na_stronie(tmp_path, monkeypatch):
+    from PIL import Image
+    from automat import katalog, strona
+    monkeypatch.setattr(katalog, "pobierz_zdjecie", lambda u: Image.new("RGBA", (1200, 900)) if "ok" in u else None)
+    P = [Produkt("S", str(n), f"Rzecz {n}***DOPISEK", f"https://aff/{n}", 50.0 + n, zdjecie=f"https://ok/{n}") for n in range(6)]
+    P[5].zdjecie = "https://zle/5"
+    (tmp_path / "k.yaml").write_text("- S:0\n- S:1\n- S:2\n- S:3\n- S:5\n- S:nieistnieje\n")
+    k = katalog.wybierz(tmp_path / "k.yaml", P, {"S:1"}, TERAZ)
+    assert [w["klucz"] for w in k] == ["S:0", "S:2", "S:3", "S:5"] and k[0]["tytul"] == "Rzecz 0"
+    (tmp_path / "mini").mkdir()
+    (tmp_path / "mini" / "stare.jpg").write_text("x")
+    m = katalog.miniatury(k, tmp_path)
+    assert len(m) == 3 and len(list((tmp_path / "mini").glob("*"))) == 3
+    assert Image.open(tmp_path / m["https://ok/0"]).size == (480, 360)
+    h = strona.generuj([], {"katalog_produktow": k, "miniatury": m}, TERAZ)
+    assert "mini/" in h and "https://zle/5" in h and "nr 0" not in h and 'id="p0"' not in h and "polecane</span>" not in h
