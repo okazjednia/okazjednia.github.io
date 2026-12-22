@@ -54,7 +54,7 @@ select{font:16px inherit;font-family:inherit;height:44px;border:1px solid #b9bcc
 .waskie .siatka{grid-template-columns:1fr}.k.szeroki{flex-direction:row;gap:28px;padding:20px 24px}.szeroki .fot{width:260px;height:240px;flex:none}
 .szeroki .tr{margin:0;justify-content:center}.waskie .siatka .kup{width:auto}.waskie .siatka .ceny{margin-top:0}
 .pusto{grid-column:1/-1;padding:40px 24px}
-.opis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 28px;padding:24px;margin:32px 0}.opis h2{font-size:16px;margin-bottom:4px}.opis p{font-size:15px;color:#3b3d42}
+.fot img{mix-blend-mode:multiply}.opis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 28px;padding:24px;margin:32px 0}.opis h2{font-size:16px;margin-bottom:4px}.opis p{font-size:15px;color:#3b3d42}
 .prawo{max-width:820px;padding:20px 28px 32px;margin:24px 0 40px;background:#fff;border:1px solid var(--linia);border-radius:4px}.prawo h1{font-size:28px;margin:12px 0 4px}.prawo h2{font-size:18px;margin:26px 0 6px}.prawo p{margin:0 0 10px}
 .data{color:var(--szary);font-size:14px}.brakdanych{background:#ff0}
 footer{background:var(--tusz);color:#d3d5d9;font-size:15px;padding:32px 0 36px}footer a{color:#fff}footer .w{display:grid;grid-template-columns:2fr 1.5fr 1fr;gap:24px 48px}
@@ -136,17 +136,22 @@ def _weryfikacja(cfg: dict) -> str:
                    for k, v in (cfg.get("weryfikacja") or {}).items())
 
 
-# nazwy ze sklepów bywają reklamowe („Inteligentna kuchnia”), na stronie używamy zwykłych słów
-KATEGORIE = {"Sprzęt AGD": "AGD", "Sprzęt RTV": "RTV", "Telefony i akcesoria": "Telefony", "Świeże pranie": "Pranie",
-             "Czysty dom": "Sprzątanie", "Inteligentna kuchnia": "Kuchnia", "Wagi Soehnle": "Wagi", "Oświetlenie": "Lampy",
-             "Style oświetlenia": "Lampy", "Lampy wiszące": "Lampy"}
+# nazwy ze sklepów bywają reklamowe („Inteligentna kuchnia”) albo zbyt ogólne („Sprzęt AGD”),
+# więc na stronie używamy zwykłych działów; pierwszy pasujący fragment wygrywa
+DZIALY = [("oświetleni", "Lampy"), ("lampy", "Lampy"), ("świeże pranie", "Pranie"), ("żelazka", "Pranie"),
+          ("parownic", "Pranie"), ("pielęgnacji ciała", "Uroda i zdrowie"), ("wagi", "Uroda i zdrowie"),
+          ("czysty dom", "Sprzątanie"), ("odkurzacz", "Sprzątanie"), ("mopy", "Sprzątanie"),
+          ("kuchni", "Kuchnia"), ("agd wolnostojące", "Kuchnia"), ("do zabudowy", "Kuchnia"),
+          ("dla dziecka", "Dla dzieci"), ("rtv", "Elektronika"), ("telefon", "Elektronika"), ("stacje pogody", "Elektronika"),
+          ("sprzęt agd", "Dom")]
 
 
 def _kategoria(kat: str | None) -> str:
-    if (kat or "").startswith("Dom i ogród > Oświetlenie"):
-        return "Lampy"
-    k = (kat or "").split(">")[0].split("/")[0].strip()
-    return KATEGORIE.get(k, k) or "Inne"
+    male = (kat or "").lower()
+    for fragment, dzial in DZIALY:
+        if fragment in male:
+            return dzial
+    return (kat or "").split(">")[0].split("/")[0].strip() or "Inne"
 
 
 def _wykres(punkty: list) -> str:
@@ -164,28 +169,34 @@ def _wykres(punkty: list) -> str:
             f'<path d="M{x(len(ceny) - 1.6):.1f} {y(ceny[-1]):.1f}H300" stroke="#d23b26" stroke-width="5" vector-effect="non-scaling-stroke"/></svg></div>')
 
 
-def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "h3") -> str:
-    zdj = (f'<img src="{e(r["zdjecie"])}" alt="" loading="lazy" onerror="this.remove()">' if r["zdjecie"] else "")
+def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "h3", mini: dict = {}, kolej: int = 0) -> str:
+    duze = klasa.startswith(("k glowny", "k biale szeroki"))
+    adres = r["zdjecie"] if duze else mini.get(r["zdjecie"], r["zdjecie"])
+    zdj = (f'<img src="{e(adres)}" alt="" loading="lazy" onerror="this.remove()">' if r["zdjecie"] else "")
     zlote, grosze = f"{r['cena']:.2f}".split(".")
     zlote = f"{int(zlote):,}".replace(",", "&nbsp;")
     if r["rabat"]:
         ile = f'zwykle ok. {zl(r["cena_odniesienia"])}, <strong>{proc(round(r["rabat"]))}% taniej</strong>'
     else:
-        ile = "<span>polecane</span>, bez obniżki"
+        ile = "<span>polecane</span>, bez obniżki" if r["nr"] else "aktualna cena w sklepie"
+    czas = f'<span data-kiedy="{e(r["kiedy"])}">{e(r["kiedy"][:10])}</span>'
+    # produkty z katalogu nie mają numeru, bo nie miały posta
+    meta = f"nr {r['nr']}, {e(r['sklep'] or '')}, {czas}" if r["nr"] else f"{e(r['sklep'] or '')}, cena sprawdzona {czas}"
     # opis tylko przy polecanych (bez obniżki); przy obniżkach mówi za nas wykres
     opis = "" if not pelna or r["rabat"] else (r["tekst"] or "").split("\n\n")[0].split(" Kosztuje ")[0]
     opis = f'<p class="opis-p">{e(opis)}</p>' if len(opis) > 20 else ""
     wykres = _wykres(historia.get(r["klucz"], [])) if pelna and r["rabat"] else ""
-    return f"""<article class="{klasa}{' obn' if r['rabat'] else ''}"{id_} data-kat="{e(_kategoria(r['kategoria']))}" data-rabat="{r['rabat']}" data-cena="{r['cena']}" data-nr="{r['nr']}">
+    return f"""<article class="{klasa}{' obn' if r['rabat'] else ''}"{id_} data-kat="{e(_kategoria(r['kategoria']))}" data-rabat="{r['rabat']}" data-cena="{r['cena']}" data-nr="{r['nr'] or -kolej}">
 <div class="fot">{zdj}</div><div class="tr"><{h}>{e(r['tytul'])}</{h}>
-<p class="meta">nr {r['nr']}, {e(r['sklep'] or '')}, <span data-kiedy="{e(r['kiedy'])}">{e(r['kiedy'][:10])}</span></p>{opis}
+<p class="meta">{meta}</p>{opis}
 <div class="ceny"><div class="cena">{zlote}<sup>{grosze} zł</sup></div></div><p class="ile">{ile}</p>{wykres}
 <a class="kup" href="{e(r['url'])}" rel="sponsored nofollow noopener" target="_blank" aria-label="Do sklepu: {e(r['tytul'])}">Do sklepu</a></div></article>"""
 
 
 def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
     nazwa = cfg.get("nazwa", "Okazje Dnia")
-    rows = list(publikacje)
+    rows = [*publikacje, *cfg.get("katalog_produktow", [])]
+    mini = cfg.get("miniatury", {})
 
     licznik = Counter(_kategoria(r["kategoria"]) for r in rows)
     # najpierw kategorie, które najlepiej działają na social media (analiza), potem najliczniejsze
@@ -196,7 +207,8 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
 
     historia = cfg.get("historia", {})
     malo = len(rows) < 4  # przy kilku produktach szerokie kafle z opisem zamiast pustej siatki
-    karty = [_karta(r, "k biale szeroki" if malo else "k biale", historia, malo, f' id="p{r["nr"]}"') for r in rows]
+    karty = [_karta(r, "k biale szeroki" if malo else "k biale", historia, malo,
+                    f' id="p{r["nr"]}"' if r["nr"] else "", mini=mini, kolej=n) for n, r in enumerate(rows)]
     obnizki = sorted((r for r in rows if r["rabat"]), key=lambda r: r["rabat"], reverse=True)
     top = ""
     if not malo:
@@ -204,7 +216,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
         lista = [r for r in obnizki if r is not glowny][:4]
         if len(lista) >= 3:
             bok = "<h2>Największe obniżki</h2>" + "".join(
-                f'<a href="#p{r["nr"]}"><img src="{e(r["zdjecie"] or "")}" alt="" loading="lazy"><div><span>{e(r["tytul"])}</span>'
+                f'<a href="#p{r["nr"]}"><img src="{e(mini.get(r["zdjecie"], r["zdjecie"] or ""))}" alt="" loading="lazy"><div><span>{e(r["tytul"])}</span>'
                 f'<b>{zl(r["cena"])}<em>−{proc(round(r["rabat"]))}%</em></b></div></a>' for r in lista)
         else:
             bok = ("<h2>Jak czytać ceny</h2><p><b>Cena na żółtym tle</b> to obniżka. Sprawdziliśmy ją we własnych zapisach cen.</p>"
@@ -222,9 +234,9 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
 
     return f"""<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(nazwa)}: produkty z naszych postów</title>
-<meta name="description" content="Produkty z postów i filmów Okazje Dnia, z numerami, cenami i linkami do sklepów.">
-<meta property="og:title" content="{e(nazwa)}"><meta property="og:description" content="Produkty z naszych postów i filmów, z numerami i cenami.">
+<title>{e(nazwa)}: rzeczy do domu z cenami ze sklepów</title>
+<meta name="description" content="Kuchnia, sprzątanie, pranie, lampy i elektronika. Ceny ze sklepów i obniżki, które sami sprawdzamy.">
+<meta property="og:title" content="{e(nazwa)}"><meta property="og:description" content="Rzeczy do domu z cenami ze sklepów i sprawdzone obniżki.">
 <meta name="theme-color" content="#d9412b"><link rel="alternate" type="application/rss+xml" href="feed.xml">{_weryfikacja(cfg)}
 <link rel="icon" href="{FAVICON}">
 <script type="application/ld+json">{schema}</script><style>{CSS}</style></head>
@@ -240,7 +252,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
 
 <section class="opis biale" id="jak">
 <div><h2>Skąd wiemy, że coś potaniało</h2><p>Kilka razy dziennie zapisujemy ceny ze sklepów. Żółte tło ceny oznacza, że dzisiejsza cena jest najniższa z ostatnich 30 dni naszych zapisów (na początku z krótszego okresu, co najmniej tygodnia) i dużo niższa od tej, którą produkt miał zwykle.</p></div>
-<div><h2>Co znaczy „polecane”</h2><p>Produkt wybraliśmy ręcznie i nie ma na niego obniżki. Podajemy zwykłą cenę ze sklepu z dnia, w którym go dodaliśmy.</p></div>
+<div><h2>Co znaczy „polecane”</h2><p>Produkt wybraliśmy ręcznie i nie ma na niego obniżki. Podajemy zwykłą cenę ze sklepu z dnia, w którym go dodaliśmy. Produkty bez numeru nie miały jeszcze posta, a ich ceny odświeżamy kilka razy dziennie.</p></div>
 <div><h2>Cena w sklepie jest inna</h2><p>Tak bywa, promocje kończą się bez zapowiedzi. Liczy się cena, którą widzisz w sklepie.</p></div>
 <div><h2>Zakupy i zwroty</h2><p>Niczego sami nie sprzedajemy. Zamówienie, dostawę i zwrot załatwiasz ze sklepem, do którego prowadzi link.</p></div>
 </section></div>

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from . import analiza, polecane, publishers, social
+from . import analiza, katalog as kat, polecane, publishers, social
 from .db import Baza
 from .deals import znajdz_okazje
 from .feeds import wczytaj_feed
@@ -94,6 +94,9 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
     if kanaly.get("strona", True):
         strona_cfg = dict(cfg.get("strona", {}), ranking_kategorii=analiza.kolejnosc_kategorii(rank),
                           historia={r["klucz"]: baza.wykres(r["klucz"], teraz) for r in publikacje if r["rabat"]})
+        strona_cfg["katalog_produktow"] = kat.wybierz(cfg.get("katalog", "katalog.yaml"), produkty,
+                                                      {r["klucz"] for r in publikacje}, teraz)
+        strona_cfg["miniatury"] = kat.miniatury([*publikacje, *strona_cfg["katalog_produktow"]], katalog)
         publishers.strona(publikacje, strona_cfg, katalog, teraz)
     # pliki graficzne/filmy trzymamy tylko dla produktów widocznych na stronie
     social.sprzataj_media(katalog, {r["nr"] for r in publikacje[: s_cfg.get("trzymaj_media_dla", 60)]})
