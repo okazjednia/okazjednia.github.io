@@ -399,3 +399,66 @@ def test_katalog_na_stronie(tmp_path, monkeypatch):
     assert Image.open(tmp_path / m["https://ok/0"]).size == (480, 360)
     h = strona.generuj([], {"katalog_produktow": k, "miniatury": m}, TERAZ)
     assert "mini/" in h and "https://zle/5" in h and "nr 0" not in h and 'id="p0"' not in h and "polecane</span>" not in h
+
+
+def test_posty_z_listy(tmp_path):
+    from automat import polecane
+    b = Baza(tmp_path / "t.db")
+    K = {"a": "Małe AGD do kuchni", "b": "Małe AGD do kuchni", "c": "Lampy", "d": "Świeże pranie"}
+    P = [Produkt("S", i, i, "u", 50.0, kategoria=k) for i, k in K.items()]
+    b.zapisz_ceny(P, datetime(2026, 12, 24, 5))
+    f = tmp_path / "p.yaml"
+    f.write_text('start: "2026-12-24"\nposty:\n' + "".join(f'- {{sklep: S, id: "{i}"}}\n' for i in K))
+    rank = {"kategorie": {"Pranie": {"mnoznik": 1.8}}}
+
+    def krok(dzien, godz):  # godziny w UTC, zimą w Polsce jest o jedną więcej
+        t = datetime(2026, 12, dzien, godz)
+        w = polecane.z_listy(f, b, P, rank, t)
+        for o, _ in w:
+            b.zapisz_publikacje(o, "", t)
+        return [o.produkt.id for o, _ in w]
+
+    assert krok(23, 9) == []            # przed startem
+    assert krok(24, 4) == []            # przed 6:00
+    assert krok(24, 6) == ["a"]         # rano pierwszy z listy
+    assert krok(24, 9) == []            # drugi dopiero po 14:00
+    assert krok(24, 15) == ["d"]        # po południu najlepszy dział
+    assert krok(24, 18) == []           # najwyżej dwa dziennie
+    assert krok(25, 6) == ["b"]
+    assert krok(25, 15) == ["c"]
+    assert krok(26, 6) == []            # lista się skończyła
+
+
+def test_relacje(tmp_path, monkeypatch):
+    from automat import social
+    monkeypatch.setenv("FB_PAGE_TOKEN", "t"); monkeypatch.setenv("FB_PAGE_ID", "S"); monkeypatch.setenv("IG_USER_ID", "I")
+    monkeypatch.setattr(social, "_token", lambda: "t")
+    wywolania = []
+
+    def graph(metoda, sciezka, **d):
+        wywolania.append((sciezka, d.get("media_type") or d.get("upload_phase")))
+        if d.get("upload_phase") == "start":
+            return {"video_id": "V", "upload_url": "https://rupload.facebook.com/x"}
+        return {"id": "K", "status_code": "FINISHED", "post_id": "P"}
+
+    class Odp:
+        ok = True
+
+    wyslane = []
+    monkeypatch.setattr(social, "_graph", graph)
+    monkeypatch.setattr(social.requests, "post", lambda u, **k: wyslane.append((u, k["headers"]["file_size"])) or Odp())
+    f = tmp_path / "film.mp4"
+    f.write_bytes(b"12345")
+    assert social.instagram_relacja("https://x/film.mp4") == "K"
+    assert ("I/media", "STORIES") in wywolania and ("I/media_publish", None) in wywolania
+    assert social.facebook_relacja(f) == "P" and wyslane == [("https://rupload.facebook.com/x", "5")]
+    assert wywolania[-1] == ("S/video_stories", "finish")
+
+    b = Baza(tmp_path / "t.db")
+    nr = _post(b, "a", "AGD", 70, {}, TERAZ)
+    social.zakolejkuj(b, {"instagram": "film", "facebook_rolka": True, "facebook": "zdjecie", "zdjecie_po_godz": 5, "relacje": True}, nr, TERAZ)
+    kanaly = lambda t: {r["kanal"] for r in b.kolejka_do_publikacji(t.isoformat())}
+    assert not any(k.startswith("relacja") for k in kanaly(TERAZ + timedelta(hours=1)))
+    assert {"relacja_instagram", "relacja_facebook"} <= kanaly(TERAZ + timedelta(hours=6))
+    b.oznacz_social(nr, "relacja_instagram", "opublikowano", "K", TERAZ)
+    assert all(r["kanal"] != "relacja_instagram" for r in b.posty_do_pomiaru(TERAZ - timedelta(days=1)))
