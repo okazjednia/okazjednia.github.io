@@ -462,3 +462,37 @@ def test_relacje(tmp_path, monkeypatch):
     assert {"relacja_instagram", "relacja_facebook"} <= kanaly(TERAZ + timedelta(hours=6))
     b.oznacz_social(nr, "relacja_instagram", "opublikowano", "K", TERAZ)
     assert all(r["kanal"] != "relacja_instagram" for r in b.posty_do_pomiaru(TERAZ - timedelta(days=1)))
+
+
+def test_podstrony_produktow(tmp_path):
+    from types import SimpleNamespace as P
+    from automat import produkty as k
+    eta = P(klucz="a:1", sklep="a", tytul="Robot żółty ETA124890000", cena=499.0, url="https://x/1", marka="ETA")
+    eta2 = P(klucz="b:9", sklep="b", tytul="Robot ETA Rover 124890000", cena=450.0, url="https://x/9", marka="ETA")
+    lampa = P(klucz="a:2", sklep="a", tytul="Lampa <Dori> 123456789", cena=110.4, url="https://x/2", marka="")
+    assert [p.sklep for p in k.w_sklepach(eta.tytul, [eta, eta2, lampa])] == ["b", "a"]
+    assert k.w_sklepach(lampa.tytul, [lampa]) == []  # kod liczy się tylko przy marce ETA
+    wiersz = lambda p, nr=0: {"nr": nr, "klucz": p.klucz, "kiedy": "2026-12-22T06:00:00", "cena": p.cena, "url": p.url, "tytul": p.tytul,
+                              "tekst": "", "zdjecie": "https://x/z.jpg", "cena_odniesienia": None, "rabat": 0, "sklep": p.sklep, "kategoria": "Lampy"}
+    cfg = {"adres_strony": "https://okazje-dnia.pl", "katalog_produktow": [wiersz(lampa)]}
+    hist = {"a:1": [("2026-12-20", 520.0), ("2026-12-21", 520.0), ("2026-12-22", 499.0)], "a:2": [("2026-12-20", 110.4)]}
+    (tmp_path / "produkt").mkdir()
+    (tmp_path / "produkt" / "stary.html").write_text("x")
+    adr = k.zapisz([wiersz(eta, 7)], cfg, tmp_path, datetime(2026, 12, 23), lambda q: hist[q], [eta, eta2, lampa],
+                   {"a:1": {"haslo": "Myje podłogę", "fakty": ["Cicho"]}})
+    assert adr["a:1"] == "produkt/robot-zolty-eta124890000-1.html" and not (tmp_path / "produkt" / "stary.html").exists()
+    r = (tmp_path / adr["a:1"]).read_text(encoding="utf-8")
+    assert "Taniej jest teraz w b, różnica to 49,00" in r and "od 22.12.2026" in r and "<li>Cicho</li>" in r and "prowizj" not in r
+    l = (tmp_path / adr["a:2"]).read_text(encoding="utf-8")
+    assert "<Dori>" not in l and "nie zmieniła" in l and "Ceny w sklepach" not in l
+    mapa = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
+    assert mapa.count("<loc>") == 3 and "sitemap.xml" in (tmp_path / "robots.txt").read_text()
+
+
+def test_dluzsza_historia_na_stronie(tmp_path):
+    b = Baza(tmp_path / "h.db")
+    for k in ("x:1", "x:2"):
+        for dni in (400, 100, 1):
+            b.c.execute("INSERT INTO ceny VALUES (?,?,?,?)", (k, (TERAZ - timedelta(days=dni)).date().isoformat(), 10.0, None))
+    b.sprzataj(TERAZ, zostaw={"x:1"})
+    assert len(b.wykres("x:1", TERAZ, 999)) == 2 and len(b.wykres("x:2", TERAZ, 999)) == 1
