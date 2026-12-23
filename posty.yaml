@@ -1,0 +1,83 @@
+# Posty, które automat bierze sam, gdy nie ma obniżki ani wpisu z polecane.yaml: ok. 7:00 i 16:00, razem najwyżej 2 dziennie.
+# Rano idzie następny z listy, po południu dział z najlepszymi wynikami (nigdy ten sam dział dwa razy z rzędu).
+# Cechy są z opisów sklepów. Pola jak w polecane.yaml. `start` = pierwszy dzień (czas polski).
+start: "2026-12-24"
+posty:
+- {sklep: elektroguru.com, id: "2017", haslo: "Espresso w domowej kuchni", nazwa: "Ekspres ETA Coffito",
+   fakty: ["Tylko 15,5 cm szerokości", "Dysza parowa do mleka", "Jedna lub dwie filiżanki"], tagi: [kawa, kuchnia],
+   ujecia: [null, [0, .5, .42, .8, .5, .42, .68], [0, .55, .55, .62, .55, .57, .5], [0, .42, .5, .66, .4, .52, .54], null]}
+- {sklep: domodes.pl, id: "2638", haslo: "Lampa z mlecznego szkła", nazwa: "Lampa wisząca Venesia",
+   fakty: ["Ryflowany szklany klosz", "Klosz ma 35 cm wysokości", "Metal w kolorze złotym"], tagi: [lampy, wnętrza],
+   ujecia: [[2, .5, .5, 1, .4, .5, .8], [1, .5, .45, .9, .49, .42, .65], [7, .55, .5, .95, .6, .52, .75], [0, .49, .62, .7, .49, .65, .55], null]}
+- {sklep: eta-sklep.pl, id: "538", haslo: "Odkurzacz bez kabla", nazwa: "Odkurzacz ETA Fenix",
+   fakty: ["Pionowy i ręczny w jednym", "Do 40 minut pracy", "Waży około 3 kg"], tagi: [sprzątanie, dom],
+   ujecia: [null, [0, .62, .2, .42, .62, .19, .32], [0, .4, .84, .5, .42, .84, .4], [0, .55, .4, .75, .52, .55, .75], null]}
+- {sklep: Leifheit, id: "03272", haslo: "Kubek, który nie przecieka", nazwa: "Kubek termiczny Leifheit Flip",
+   fakty: ["Pojemność 600 ml", "Ciepłe napoje do 6 godzin", "Otwierasz jedną ręką"], tagi: [kawa, kuchnia],
+   ujecia: [[4, .5, .5, .75, .58, .45, .6], null, [7, .5, .5, .75, .42, .45, .62], [1, .6, .5, .75, .62, .42, .55], null]}
+- {sklep: elektroguru.com, id: "1991", haslo: "Zapas prądu do telefonu", nazwa: "Powerbank GoGEN 20 W",
+   fakty: ["Pojemność 20 000 mAh", "Porty USB-A i USB-C", "Wyświetlacz z poziomem baterii"], tagi: [elektronika, podróże],
+   ujecia: [null, [0, .4, .4, .7, .45, .45, .6], [0, .8, .82, .5, .82, .82, .38], [0, .62, .68, .5, .64, .7, .36], null]}
+- {sklep: eta-sklep.pl, id: "311", haslo: "Dużo pary do prasowania", nazwa: "Generator pary ETA Steamio",
+   fakty: ["Gotowe w 40 sekund", "Zbiornik na 1,5 l wody", "Prasuje też na sucho"], tagi: [pranie, dom],
+   ujecia: [null, [0, .5, .42, .6, .5, .4, .48], [0, .3, .55, .5, .28, .55, .4], [0, .55, .66, .6, .6, .66, .48], null]}
+- {sklep: elektroguru.com, id: "2374", haslo: "Ciasto wyrabia się samo", nazwa: "Robot planetarny ETA Gratussino III",
+   fakty: ["Misa 4,5 l ze stali", "Silnik 1200 W", "Hak i dwie trzepaczki"], tagi: [pieczenie, kuchnia],
+   ujecia: [null, [0, .4, .66, .72, .38, .66, .6], [0, .55, .4, .76, .55, .4, .64], [0, .4, .5, .7, .38, .55, .6], null]}
+- {sklep: Leifheit, id: "87020", haslo: "Mycie podłogi bez schylania", nazwa: "Mop obrotowy Leifheit Clean Twist",
+   fakty: ["Odwirowujesz bez moczenia rąk", "Wiadro 6 l w zestawie", "Dosięga pod meble"], tagi: [sprzątanie, dom],
+   ujecia: [[2, .5, .5, .667, .5, .55, .55], [5, .5, .5, .667, .5, .55, .55], null, [8, .6, .5, .667, .52, .5, .6], null]}
+- {sklep: eta-sklep.pl, id: "557", haslo: "Szczoteczka z pięcioma trybami", nazwa: "Szczoteczka soniczna ETA Sonetic II",
+   fakty: ["Do 40 000 ruchów na minutę", "Minutnik pilnuje czasu", "Ładowanie przez USB"], tagi: [łazienka, dom],
+   ujecia: [null, [0, .42, .2, .5, .42, .18, .38], [0, .42, .55, .5, .42, .55, .42], [0, .5, .8, .6, .48, .82, .48], null]}
+- {sklep: domodes.pl, id: "2599", haslo: "Lampa z prawdziwego kamienia", nazwa: "Lampa wisząca Natural",
+   fakty: ["Klosz z trawertynu", "Każda sztuka trochę inna", "Złote elementy z metalu"], tagi: [lampy, wnętrza],
+   ujecia: [[3, .5, .5, 1, .55, .45, .8], [1, .6, .45, .85, .62, .45, .7], [1, .5, .5, .8, .6, .4, .5], [3, .62, .4, .75, .62, .4, .62], null]}
+- {sklep: elektroguru.com, id: "2447", haslo: "Pogoda na jednym ekranie", nazwa: "Stacja pogody Hyundai WS5110",
+   fakty: ["Temperatura w domu i na dworze", "Prognoza z animacją", "Budzik i kalendarz"], tagi: [dom, elektronika],
+   ujecia: [null, [0, .57, .5, .55, .57, .5, .45], [0, .58, .24, .5, .58, .22, .4], [0, .55, .7, .5, .55, .7, .4], null]}
+- {sklep: eta-sklep.pl, id: "929", haslo: "Robot, który myje okna", nazwa: "Robot ETA Finestro Smart",
+   fakty: ["Do 30 m² na jednym zbiorniku", "Wykrywa krawędź okna", "Sterujesz pilotem lub aplikacją"], tagi: [sprzątanie, okna],
+   ujecia: [null, [0, .5, .3, .6, .5, .25, .48], [0, .5, .7, .55, .5, .72, .45], [0, .2, .76, .5, .2, .76, .4], null]}
+- {sklep: eta-sklep.pl, id: "872", haslo: "Do piany i do ciasta", nazwa: "Mikser ręczny ETA Lento II",
+   fakty: ["Silnik 500 W", "4 prędkości", "Trzepaczki i haki w zestawie"], tagi: [pieczenie, kuchnia],
+   ujecia: [null, [0, .65, .5, .65, .67, .5, .56], [0, .72, .42, .62, .72, .4, .54], [0, .3, .65, .62, .27, .68, .54], null]}
+- {sklep: Leifheit, id: "81696", haslo: "Czarna suszarka na pranie", nazwa: "Leifheit Classic 200 Easy Black",
+   fakty: ["20 metrów suszenia", "Mieści dwa wsady prania", "Uchwyty na skarpetki"], tagi: [pranie, dom],
+   ujecia: [[3, .6, .5, .75, .64, .58, .62], [0, .5, .35, .62, .5, .32, .5], [3, .64, .65, .6, .66, .66, .48], [0, .6, .38, .5, .62, .38, .42], null]}
+- {sklep: elektroguru.com, id: "2444", haslo: "Domowe karaoke dla dzieci", nazwa: "Głośnik GoGEN z mikrofonami",
+   fakty: ["Dwa mikrofony bez kabli", "Świeci jak kula dyskotekowa", "Muzyka przez Bluetooth"], tagi: [dzieci, zabawa],
+   ujecia: [null, [0, .3, .52, .7, .28, .5, .58], [0, .5, .32, .68, .5, .3, .56], [0, .5, .65, .68, .5, .62, .56], null]}
+- {sklep: eta-sklep.pl, id: "657", haslo: "Obiad gotuje się sam", nazwa: "Wolnowar ETA Largo",
+   fakty: ["Pojemność 6 litrów", "Podtrzymuje ciepło", "Trzy ustawienia mocy"], tagi: [gotowanie, kuchnia],
+   ujecia: [null, [0, .5, .42, .85, .5, .42, .72], [0, .5, .5, .55, .5, .5, .42], [0, .6, .55, .66, .56, .52, .54], null]}
+- {sklep: Leifheit, id: "51000", haslo: "Szyby bez zacieków", nazwa: "Odkurzacz do szyb Leifheit",
+   fakty: ["Zbiera wodę ze szkła", "Do 38 minut pracy", "Także do luster i płytek"], tagi: [okna, sprzątanie],
+   ujecia: [[8, .5, .5, .75, .55, .5, .6], [4, .5, .5, .75, .5, .52, .58], null, [1, .55, .5, .75, .55, .55, .6], null]}
+- {sklep: elektroguru.com, id: "2456", haslo: "Ładujesz raz na długo", nazwa: "Słuchawki Hyundai HBTM50BT",
+   fakty: ["Do 65 godzin na baterii", "Mikrofon do rozmów", "Ładowanie przez USB-C"], tagi: [muzyka, elektronika],
+   ujecia: [null, [0, .5, .3, .85, .5, .28, .7], [0, .5, .76, .8, .5, .78, .65], [0, .6, .72, .66, .62, .74, .54], null]}
+- {sklep: eta-sklep.pl, id: "774", haslo: "Suszarka, która waży 370 g", nazwa: "Suszarka ETA Fenite Exclusive",
+   fakty: ["Trzy temperatury i zimny nawiew", "4 prędkości nawiewu", "Trzy końcówki na magnes"], tagi: [włosy, uroda],
+   ujecia: [null, [0, .6, .3, .6, .62, .28, .5], [0, .8, .27, .42, .82, .27, .34], [0, .38, .65, .55, .38, .66, .44], null]}
+- {sklep: Leifheit, id: "76204", haslo: "Lekka deska do prasowania", nazwa: "Leifheit Air Board M Compact",
+   fakty: ["Waży 4,9 kg", "Pokrowiec odbija parę", "Prasujesz też na siedząco"], tagi: [pranie, dom],
+   ujecia: [[1, .55, .5, .667, .6, .52, .55], null, [0, .48, .28, .5, .48, .28, .4], [1, .6, .55, .55, .62, .55, .45], null]}
+- {sklep: eta-sklep.pl, id: "384", haslo: "Pianka jak w kawiarni", nazwa: "Spieniacz ETA Latteo",
+   fakty: ["Spienia na ciepło i na zimno", "Pojemność 0,3 l", "Powłoka nieprzywierająca"], tagi: [kawa, kuchnia],
+   ujecia: [null, [0, .42, .75, .55, .4, .74, .42], [0, .52, .35, .7, .52, .33, .58], [0, .47, .25, .55, .47, .22, .46], null]}
+- {sklep: eta-sklep.pl, id: "718", haslo: "Suche powietrze w sypialni?", nazwa: "Nawilżacz ETA Moisty",
+   fakty: ["Do 30 godzin bez dolewania", "Zbiornik na 5 litrów", "7 kolorów światła"], tagi: [sypialnia, dom],
+   ujecia: [null, [0, .5, .45, .85, .5, .45, .72], [0, .5, .76, .66, .5, .78, .55], [0, .5, .4, .66, .5, .38, .56], null]}
+- {sklep: domodes.pl, id: "2592", haslo: "Szklana kula nad stolikiem", nazwa: "Lampa wisząca Dori",
+   fakty: ["Klosz z grafitowego szkła", "Średnica 12 cm", "Do salonu i sypialni"], tagi: [lampy, wnętrza],
+   ujecia: [[1, .5, .45, 1, .5, .42, .8], [0, .49, .8, .45, .49, .82, .32], [0, .49, .6, .85, .49, .65, .72], [1, .5, .6, 1, .5, .5, .85], null]}
+- {sklep: eta-sklep.pl, id: "935", haslo: "Grill na blat kuchenny", nazwa: "Grill ETA DeliChef",
+   fakty: ["Płyty wyjmiesz do mycia", "Rozkłada się na płasko", "Regulacja temperatury"], tagi: [gotowanie, kuchnia],
+   ujecia: [null, [0, .5, .45, .6, .5, .43, .5], [0, .35, .5, .55, .33, .5, .44], [0, .6, .62, .45, .6, .62, .34], null]}
+- {sklep: eta-sklep.pl, id: "894", haslo: "Irygator do kosmetyczki", nazwa: "Irygator ETA Aqua Care Compact",
+   fakty: ["4 tryby pracy", "Do 50 minut na baterii", "Trzy dysze w zestawie"], tagi: [łazienka, podróże],
+   ujecia: [null, [0, .46, .42, .45, .46, .4, .36], [0, .46, .7, .5, .46, .72, .4], [0, .62, .7, .45, .64, .7, .36], null]}
+- {sklep: eta-sklep.pl, id: "939", haslo: "Gofry na leniwy poranek", nazwa: "Gofrownica ETA Barres",
+   fakty: ["Płyty z powłoką nieprzywierającą", "Lampka mówi, kiedy gotowa", "Schowasz ją na stojąco"], tagi: [śniadanie, kuchnia],
+   ujecia: [null, [0, .5, .42, .75, .5, .42, .64], [0, .5, .66, .72, .5, .64, .6], [0, .5, .5, .82, .5, .5, .7], null]}
