@@ -143,9 +143,14 @@ class Baza:
             "JOIN publikacje p ON p.rowid=w.nr LEFT JOIN produkty pr ON pr.klucz=p.klucz "
             "WHERE s.opublikowano>=?", (od.isoformat(),)).fetchall()
 
-    def sprzataj(self, teraz: datetime, dni: int = 35) -> None:
+    def sprzataj(self, teraz: datetime, dni: int = 35, zostaw: set[str] = frozenset()) -> None:
+        """Stare ceny usuwamy, poza produktami ze strony (`zostaw`): ich historia to nasza przewaga, trzymamy rok."""
         granica = (teraz - timedelta(days=dni)).date().isoformat()
-        self.c.execute("DELETE FROM ceny WHERE dzien<?", (granica,))
+        rok = (teraz - timedelta(days=365)).date().isoformat()
+        self.c.execute("CREATE TEMP TABLE IF NOT EXISTS zostaw (klucz TEXT PRIMARY KEY)")
+        self.c.execute("DELETE FROM zostaw")
+        self.c.executemany("INSERT INTO zostaw VALUES (?)", [(k,) for k in zostaw])
+        self.c.execute("DELETE FROM ceny WHERE dzien<? OR (dzien<? AND klucz NOT IN (SELECT klucz FROM zostaw))", (rok, granica))
         self.c.execute(
             "DELETE FROM produkty WHERE ostatnio_widziany<? AND klucz NOT IN (SELECT klucz FROM publikacje)",
             (granica,),

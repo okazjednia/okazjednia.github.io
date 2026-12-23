@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from . import analiza, katalog as kat, polecane, publishers, social
+from . import analiza, katalog as kat, polecane, produkty as karty, publishers, social
 from .db import Baza
 from .deals import znajdz_okazje
 from .feeds import wczytaj_feed
@@ -92,6 +92,7 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
             if kanaly.get("facebook", True) and not s_cfg.get("facebook"):
                 publishers.facebook(tekst, p.url)
 
+    na_stronie: set[str] = set()
     publikacje = baza.ostatnie_publikacje(cfg.get("strona", {}).get("ile_na_stronie", 120))
     if kanaly.get("strona", True):
         strona_cfg = dict(cfg.get("strona", {}), ranking_kategorii=analiza.kolejnosc_kategorii(rank),
@@ -100,10 +101,17 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
                                                       {r["klucz"] for r in publikacje}, teraz)
         strona_cfg["miniatury"] = kat.miniatury([*publikacje, *strona_cfg["katalog_produktow"]], katalog)
         strona_cfg["filmy"] = kat.filmy(publikacje, katalog)
+        na_stronie = {r["klucz"] for r in [*publikacje, *strona_cfg["katalog_produktow"]]}
+        try:
+            strona_cfg["adresy_produktow"] = karty.zapisz(
+                publikacje, strona_cfg, katalog, teraz, lambda k: baza.wykres(k, teraz, 365), produkty,
+                karty.opisy(cfg.get("posty", "posty.yaml"), cfg.get("polecane", "polecane.yaml")))
+        except Exception as e:  # przerwany przebieg nie zapisałby, co już wyszło na socialach
+            print(f"! podstrony produktów: {e}")
         publishers.strona(publikacje, strona_cfg, katalog, teraz)
     # pliki graficzne/filmy trzymamy tylko dla produktów widocznych na stronie
     social.sprzataj_media(katalog, {r["nr"] for r in publikacje[: s_cfg.get("trzymaj_media_dla", 60)]})
-    baza.sprzataj(teraz)
+    baza.sprzataj(teraz, zostaw=na_stronie)
     if analiza_wl and not na_sucho:
         tekst = analiza.zapisz_raport(rank, teraz, cfg)
         analiza.wyslij_tygodniowy(tekst, teraz, cfg)

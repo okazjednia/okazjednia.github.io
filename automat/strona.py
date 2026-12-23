@@ -26,7 +26,7 @@ body{margin:0;background:var(--tlo);color:var(--tusz);font:16px/1.5 "Segoe UI",R
 .menu{background:var(--tusz)}.menu .w{display:flex;overflow-x:auto;scrollbar-width:none}
 .chip{flex:none;border:0;background:none;color:#fff;font:600 15px inherit;font-family:inherit;height:46px;padding:0 16px;cursor:pointer;border-bottom:4px solid transparent;border-top:4px solid transparent}
 .chip:first-child{margin-left:-16px}.chip:hover{background:#3a3a3d}.chip[aria-pressed=true]{border-bottom-color:var(--zolty)}
-.nota{font-size:14px;color:var(--szary);padding:12px 0}
+.tyt{font-size:22px;padding-top:16px}.nota{font-size:14px;color:var(--szary);padding:4px 0 12px}h2>a,h3>a{color:inherit;text-decoration:none}h2>a:hover,h3>a:hover{text-decoration:underline}
 #brak{background:#fff6cf;border:1px solid #e3c640;border-radius:4px;padding:12px 16px;margin:0 0 16px}
 .biale{background:#fff;border:1px solid var(--linia);border-radius:4px}
 .top{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px;margin-bottom:28px}
@@ -136,6 +136,12 @@ def _weryfikacja(cfg: dict) -> str:
                    for k, v in (cfg.get("weryfikacja") or {}).items())
 
 
+def _udostepnianie(cfg: dict) -> str:
+    adres = e(cfg.get("adres_strony", "").rstrip("/"))
+    return (f'<link rel="canonical" href="{adres}/"><meta property="og:type" content="website"><meta property="og:url" content="{adres}/">'
+            f'<meta property="og:image" content="{adres}/og.png">') if adres else ""
+
+
 # nazwy ze sklepów bywają reklamowe („Inteligentna kuchnia”) albo zbyt ogólne („Sprzęt AGD”),
 # więc na stronie używamy zwykłych działów; pierwszy pasujący fragment wygrywa
 DZIALY = [("oświetleni", "Lampy"), ("lampy", "Lampy"), ("świeże pranie", "Pranie"), ("żelazka", "Pranie"),
@@ -169,7 +175,7 @@ def _wykres(punkty: list) -> str:
             f'<path d="M{x(len(ceny) - 1.6):.1f} {y(ceny[-1]):.1f}H300" stroke="#d23b26" stroke-width="5" vector-effect="non-scaling-stroke"/></svg></div>')
 
 
-def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "h3", mini: dict = {}, kolej: int = 0) -> str:
+def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "h3", mini: dict = {}, kolej: int = 0, podstr: dict = {}) -> str:
     duze = klasa.startswith(("k glowny", "k biale szeroki"))
     adres = r["zdjecie"] if duze else mini.get(r["zdjecie"], r["zdjecie"])
     zdj = (f'<img src="{e(adres)}" alt="" loading="lazy" onerror="this.remove()">' if r["zdjecie"] else "")
@@ -186,8 +192,9 @@ def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "
     opis = "" if not pelna or r["rabat"] else (r["tekst"] or "").split("\n\n")[0].split(" Kosztuje ")[0]
     opis = f'<p class="opis-p">{e(opis)}</p>' if len(opis) > 20 else ""
     wykres = _wykres(historia.get(r["klucz"], [])) if pelna and r["rabat"] else ""
+    tytul = f'<a href="{podstr[r["klucz"]]}">{e(r["tytul"])}</a>' if r["klucz"] in podstr else e(r["tytul"])
     return f"""<article class="{klasa}{' obn' if r['rabat'] else ''}"{id_} data-kat="{e(_kategoria(r['kategoria']))}" data-rabat="{r['rabat']}" data-cena="{r['cena']}" data-nr="{r['nr'] or -kolej}">
-<div class="fot">{zdj}</div><div class="tr"><{h}>{e(r['tytul'])}</{h}>
+<div class="fot">{zdj}</div><div class="tr"><{h}>{tytul}</{h}>
 <p class="meta">{meta}</p>{opis}
 <div class="ceny"><div class="cena">{zlote}<sup>{grosze} zł</sup></div></div><p class="ile">{ile}</p>{wykres}
 <a class="kup" href="{e(r['url'])}" rel="sponsored nofollow noopener" target="_blank" aria-label="Do sklepu: {e(r['tytul'])}">Do sklepu</a></div></article>"""
@@ -205,10 +212,10 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
     chipy = '<button class="chip" data-kat="" aria-pressed="true">Wszystkie</button>' + "".join(
         f'<button class="chip" data-kat="{e(k)}" aria-pressed="false">{e(k)}</button>' for k in kategorie)
 
-    historia = cfg.get("historia", {})
+    historia, podstr = cfg.get("historia", {}), cfg.get("adresy_produktow", {})
     malo = len(rows) < 4  # przy kilku produktach szerokie kafle z opisem zamiast pustej siatki
     karty = [_karta(r, "k biale szeroki" if malo else "k biale", historia, malo,
-                    f' id="p{r["nr"]}"' if r["nr"] else "", mini=mini, kolej=n) for n, r in enumerate(rows)]
+                    f' id="p{r["nr"]}"' if r["nr"] else "", mini=mini, kolej=n, podstr=podstr) for n, r in enumerate(rows)]
     obnizki = sorted((r for r in rows if r["rabat"]), key=lambda r: r["rabat"], reverse=True)
     top = ""
     if not malo:
@@ -222,7 +229,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
             bok = ("<h2>Jak czytać ceny</h2><p><b>Cena na żółtym tle</b> to obniżka. Sprawdziliśmy ją we własnych zapisach cen.</p>"
                    "<p><b>Polecane</b> to produkty bez obniżki, w zwykłej cenie sklepu.</p>"
                    "<p><b>Numer</b> przy produkcie jest taki sam jak w naszym poście. Możesz go wpisać w wyszukiwarkę.</p>")
-        top = f'<div class="top">{_karta(glowny, "k glowny biale", historia, True, "", "h2")}<aside class="bok biale">{bok}</aside></div>'
+        top = f'<div class="top">{_karta(glowny, "k glowny biale", historia, True, "", "h2", podstr=podstr)}<aside class="bok biale">{bok}</aside></div>'
 
     filmy = "".join(
         f'<figure><video controls preload="none" playsinline poster="media/nr{r["nr"]}/okladka.jpg" src="media/nr{r["nr"]}/film.mp4" '
@@ -243,7 +250,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(nazwa)}: rzeczy do domu z cenami ze sklepów</title>
 <meta name="description" content="Kuchnia, sprzątanie, pranie, lampy i elektronika. Ceny ze sklepów i obniżki, które sami sprawdzamy.">
-<meta property="og:title" content="{e(nazwa)}"><meta property="og:description" content="Rzeczy do domu z cenami ze sklepów i sprawdzone obniżki.">
+{_udostepnianie(cfg)}<meta property="og:title" content="{e(nazwa)}"><meta property="og:description" content="Rzeczy do domu z cenami ze sklepów i sprawdzone obniżki.">
 <meta name="theme-color" content="#d9412b"><link rel="alternate" type="application/rss+xml" href="feed.xml">{_weryfikacja(cfg)}
 <link rel="icon" href="{FAVICON}">
 <script type="application/ld+json">{schema}</script><style>{CSS}</style></head>
@@ -252,6 +259,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
 
 {menu}
 <div class="w{' waskie' if malo else ''}">
+<h1 class="tyt">Rzeczy do domu z cenami ze sklepów</h1>
 <p class="nota">Reklama. Linki do sklepów są <a href="informacje.html">afiliacyjne</a>.</p>
 <p id="brak" role="status" hidden></p>
 {top}{filmy}{pasek}
