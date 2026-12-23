@@ -125,7 +125,7 @@ class Baza:
 
     def posty_do_pomiaru(self, od: datetime) -> list[sqlite3.Row]:
         return self.c.execute(
-            "SELECT nr, kanal, post_id FROM social WHERE post_id IS NOT NULL AND opublikowano>=?",
+            "SELECT nr, kanal, post_id FROM social WHERE post_id IS NOT NULL AND opublikowano>=? AND kanal NOT LIKE 'relacja%'",
             (od.isoformat(),)).fetchall()
 
     def zapisz_wynik(self, nr: int, kanal: str, w: dict, teraz: datetime) -> None:

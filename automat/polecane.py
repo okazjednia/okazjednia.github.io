@@ -13,9 +13,10 @@ import yaml
 from PIL import Image, ImageDraw
 
 from .deals import Okazja
-from .film import Ujecie, calosc, na_bialym, napis, zmontuj
-from .social import (BIALY, CZARNY, LINIA, LINIA_LINKU, SZARY, _tag, adres_sklepu, _wklej_zdjecie, _zawijaj, font, naglowek,
+from .film import DOMYSLNE, KOLORY, Ujecie, calosc, na_bialym, napis, zmontuj
+from .social import (BIALY, CZARNY, LINIA, LINIA_LINKU, SZARY, _tag, adres_sklepu, _wklej_zdjecie, _zawijaj, font, rysuj_logo,
                      pasek_linku, pobierz_zdjecie, podpis_ceny, rysuj_cene)
+from .strona import _kategoria
 from .writer import OZNACZENIE, zl
 
 PL = ZoneInfo("Europe/Warsaw")
@@ -37,6 +38,37 @@ def wybierz(plik: str | Path, baza, produkty: list, teraz: datetime) -> list[tup
         p = feed[klucz]
         return [(Okazja(p, p.cena, None, 0, "polecane"), w)]
     return []
+
+
+GODZINY = (6, 14)  # czas polski: od której wolno przygotować pierwszy i drugi post dnia
+
+
+def z_listy(plik: str | Path, baza, produkty: list, rank: dict, teraz: datetime) -> list[tuple[Okazja, dict]]:
+    """Następny post z posty.yaml (0 albo 1 element). Rano według listy, po południu z działu z najlepszymi
+    wynikami. Nie bierze działu, który był w poprzednim poście, chyba że nic innego nie zostało."""
+    if not Path(plik).exists():
+        return []
+    dane = yaml.safe_load(Path(plik).read_text(encoding="utf-8")) or {}
+    lokalnie = teraz.replace(tzinfo=timezone.utc).astimezone(PL)
+    if lokalnie.date().isoformat() < str(dane.get("start", "")):
+        return []
+    polnoc = lokalnie.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).replace(tzinfo=None)
+    if len(baza.tytuly_od(polnoc)) >= sum(lokalnie.hour >= g for g in GODZINY):
+        return []
+    feed = {p.klucz: p for p in produkty}
+    wolne = [(feed[k], w) for w in dane.get("posty") or []
+             if (k := f"{w['sklep']}:{w['id']}") in feed and not baza.ostatnia_publikacja(k)]
+    if len(wolne) < 6:
+        print(f"! posty.yaml: zostało {len(wolne)} postów, trzeba dopisać nowe")
+    ostatni = next((_kategoria(r["kategoria"]) for r in baza.ostatnie_publikacje(1)), None)
+    wolne = [x for x in wolne if _kategoria(x[0].kategoria) != ostatni] or wolne
+    if not wolne:
+        return []
+    if lokalnie.hour >= GODZINY[1]:
+        kat = rank.get("kategorie", {})
+        wolne.sort(key=lambda x: -kat.get(_kategoria(x[0].kategoria), {}).get("mnoznik", 1.0))
+    p, w = wolne[0]
+    return [(Okazja(p, p.cena, None, 0, "polecane"), w)]
 
 
 def tekst(o: Okazja, w: dict) -> str:
@@ -70,9 +102,12 @@ def _fakty(d, fakty: list[str], y: int, r: int, odstep: int) -> None:
 
 
 def post(o: Okazja, w: dict, nr: int, zdj) -> Image.Image:
-    im = Image.new("RGB", (1080, 1350), BIALY)
+    im = Image.new("RGB", (1080, 1350), KOLORY.get(_kategoria(o.produkt.kategoria), DOMYSLNE)[0])
     d = ImageDraw.Draw(im)
-    naglowek(d, 44)
+    rysuj_logo(d, 60, 36, 60)
+    d.text((138, 66), "Okazje Dnia", font=font(44), fill=CZARNY, anchor="lm")
+    d.text((1020, 66), "#reklama", font=font(34, False), fill=CZARNY, anchor="rm")
+    d.rounded_rectangle((28, 128, 1052, 1186), 32, fill=BIALY)
     y = _linie(d, w["haslo"], 164, 72) + 10
     _wklej_zdjecie(im, zdj, (60, y, 960, 790 - y), w["nazwa"])
     _linie(d, w["nazwa"], 800, 38, False, SZARY, 1)
@@ -90,7 +125,7 @@ def film(o: Okazja, w: dict, nr: int, zdj, wyjscie: Path) -> Image.Image:
     zdjecia = {0: na_bialym(zdj)}
     ujecia = []
     nad = f"{w['nazwa']}, {adres_sklepu(o.produkt.sklep)}"
-    podpisy = [napis(w["haslo"], 88), *(napis(f, 74, nad) for f in w["fakty"]), podpis_ceny(o.produkt.cena, o.produkt.sklep, nr, False)]
+    podpisy = [napis(w["haslo"], 104), *(napis(f, 84, nad) for f in w["fakty"]), podpis_ceny(o.produkt.cena, o.produkt.sklep, nr, False)]
     for k, podpis, takty in zip(w.get("ujecia") or [None] * 5, podpisy, (1, 1, 1, 1, 2)):
         n, od, do = (k[0], tuple(k[1:4]), tuple(k[4:7])) if k else (0, None, None)
         if n not in zdjecia:
@@ -101,7 +136,7 @@ def film(o: Okazja, w: dict, nr: int, zdj, wyjscie: Path) -> Image.Image:
         if od is None:
             od, do = calosc(zdjecia[n])
         ujecia.append(Ujecie(zdjecia[n], od, do, takty, podpis))
-    return zmontuj(ujecia, wyjscie, nr=nr)
+    return zmontuj(ujecia, wyjscie, nr=nr, dzial=_kategoria(o.produkt.kategoria))
 
 
 def przygotuj(o: Okazja, w: dict, nr: int, katalog: str | Path) -> Path:

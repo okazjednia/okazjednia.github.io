@@ -56,6 +56,8 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
         dzis = len(baza.tytuly_od(teraz.replace(hour=0, minute=0, second=0, microsecond=0)))
         polec = polec[:max(0, dziennie - dzis)]
         wybrane = wybrane[:max(0, dziennie - dzis - len(polec))]
+    if not polec and not wybrane:  # sprawdzona obniżka ma pierwszeństwo przed zwykłym produktem
+        polec = polecane.z_listy(cfg.get("posty", "posty.yaml"), baza, produkty, rank, teraz)
     print(f"• znalezione okazje: {len(okazje)}, publikuję: {len(wybrane)}")
 
     for o, w in polec:
@@ -97,6 +99,7 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
         strona_cfg["katalog_produktow"] = kat.wybierz(cfg.get("katalog", "katalog.yaml"), produkty,
                                                       {r["klucz"] for r in publikacje}, teraz)
         strona_cfg["miniatury"] = kat.miniatury([*publikacje, *strona_cfg["katalog_produktow"]], katalog)
+        strona_cfg["filmy"] = kat.filmy(publikacje, katalog)
         publishers.strona(publikacje, strona_cfg, katalog, teraz)
     # pliki graficzne/filmy trzymamy tylko dla produktów widocznych na stronie
     social.sprzataj_media(katalog, {r["nr"] for r in publikacje[: s_cfg.get("trzymaj_media_dla", 60)]})

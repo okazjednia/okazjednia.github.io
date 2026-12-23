@@ -54,7 +54,7 @@ select{font:16px inherit;font-family:inherit;height:44px;border:1px solid #b9bcc
 .waskie .siatka{grid-template-columns:1fr}.k.szeroki{flex-direction:row;gap:28px;padding:20px 24px}.szeroki .fot{width:260px;height:240px;flex:none}
 .szeroki .tr{margin:0;justify-content:center}.waskie .siatka .kup{width:auto}.waskie .siatka .ceny{margin-top:0}
 .pusto{grid-column:1/-1;padding:40px 24px}
-.fot img{mix-blend-mode:multiply}.opis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 28px;padding:24px;margin:32px 0}.opis h2{font-size:16px;margin-bottom:4px}.opis p{font-size:15px;color:#3b3d42}
+.fot img{mix-blend-mode:multiply}.filmy{margin:0 0 24px;padding:18px 20px}.filmy h2{margin:0 0 12px;font-size:20px}.filmy>div{display:flex;gap:14px;overflow-x:auto;padding-bottom:6px}.filmy figure{margin:0;flex:0 0 172px}.filmy video{width:172px;height:306px;border-radius:8px;background:#1c1c1e;object-fit:cover;display:block}.filmy figcaption{margin-top:6px;font-size:15px}.opis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 28px;padding:24px;margin:32px 0}.opis h2{font-size:16px;margin-bottom:4px}.opis p{font-size:15px;color:#3b3d42}
 .prawo{max-width:820px;padding:20px 28px 32px;margin:24px 0 40px;background:#fff;border:1px solid var(--linia);border-radius:4px}.prawo h1{font-size:28px;margin:12px 0 4px}.prawo h2{font-size:18px;margin:26px 0 6px}.prawo p{margin:0 0 10px}
 .data{color:var(--szary);font-size:14px}.brakdanych{background:#ff0}
 footer{background:var(--tusz);color:#d3d5d9;font-size:15px;padding:32px 0 36px}footer a{color:#fff}footer .w{display:grid;grid-template-columns:2fr 1.5fr 1fr;gap:24px 48px}
@@ -224,6 +224,13 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
                    "<p><b>Numer</b> przy produkcie jest taki sam jak w naszym poście. Możesz go wpisać w wyszukiwarkę.</p>")
         top = f'<div class="top">{_karta(glowny, "k glowny biale", historia, True, "", "h2")}<aside class="bok biale">{bok}</aside></div>'
 
+    filmy = "".join(
+        f'<figure><video controls preload="none" playsinline poster="media/nr{r["nr"]}/okladka.jpg" src="media/nr{r["nr"]}/film.mp4" '
+        f'aria-label="Film: {e(r["tytul"])}"></video><figcaption><a href="#p{r["nr"]}">nr {r["nr"]}, {zl(r["cena"])}</a></figcaption></figure>'
+        for r in rows if r["nr"] in cfg.get("filmy", ()))
+    if filmy:
+        filmy = f'<section class="filmy biale" aria-label="Filmy"><h2>Ostatnie filmy</h2><div>{filmy}</div></section>'
+
     sort = ("""<label>Sortuj<select id="sort"><option value="nowe">od najnowszych</option><option value="rabat">od największej obniżki</option>
 <option value="cena">od najtańszych</option></select></label>""" if not malo else "")
     pasek = f'<div class="pasek" id="lista"><h2>{"Ostatnio dodane" if malo else "Wszystkie produkty"}</h2>{sort}</div>'
@@ -247,7 +254,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
 <div class="w{' waskie' if malo else ''}">
 <p class="nota">Reklama. Linki do sklepów są <a href="informacje.html">afiliacyjne</a>.</p>
 <p id="brak" role="status" hidden></p>
-{top}{pasek}
+{top}{filmy}{pasek}
 <main class="siatka">{''.join(karty) or '<p class="pusto biale">Na razie nic tu nie ma. Pierwsze produkty dodamy niedługo.</p>'}</main>
 
 <section class="opis biale" id="jak">

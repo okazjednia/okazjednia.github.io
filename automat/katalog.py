@@ -51,3 +51,17 @@ def miniatury(wpisy: list, katalog_strony: str | Path) -> dict[str, str]:
         if f.name not in zostaw:
             f.unlink()
     return gotowe
+
+
+def filmy(publikacje: list, katalog_strony: str | Path, ile: int = 6) -> list[int]:
+    """Numery najnowszych produktów z filmem; przy okazji robi lekką okładkę (story.png waży ok. 0,5 MB)."""
+    wynik = []
+    for r in publikacje:
+        folder = Path(katalog_strony) / "media" / f"nr{r['nr']}"
+        if len(wynik) < ile and (folder / "film.mp4").exists() and (folder / "story.png").exists():
+            if not (folder / "okladka.jpg").exists():
+                z = Image.open(folder / "story.png").convert("RGB")
+                z.thumbnail((400, 720), Image.LANCZOS)
+                z.save(folder / "okladka.jpg", quality=82, optimize=True)
+            wynik.append(r["nr"])
+    return wynik

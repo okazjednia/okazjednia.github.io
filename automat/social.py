@@ -165,7 +165,7 @@ def podpis_ceny(cena: float, sklep: str, nr: int, zolta: bool):
     """Ostatnie ujęcie filmu: cena, sklep i pasek z numerem produktu."""
     def rysuj(d: ImageDraw.ImageDraw) -> None:
         rysuj_cene(d, 60, 1358, cena, 104, zolta)
-        d.text((1020, 1402), "sklep internetowy", font=font(34, False), fill=SZARY, anchor="rs")
+        d.text((1020, 1402), "sklep internetowy", font=font(34, False), fill=CZARNY, anchor="rs")
         d.text((1020, 1452), adres_sklepu(sklep), font=font(44), fill=CZARNY, anchor="rs")
         pasek_linku(d, 1488, 1920, nr)
     return rysuj
@@ -174,6 +174,7 @@ def podpis_ceny(cena: float, sklep: str, nr: int, zolta: bool):
 def film_obnizki(okazja: dict, zdj: Image.Image | None, wyjscie: Path, marka: str) -> None:
     """Obniżka: o ile taniej, nazwa, zwykła cena, cena z numerem. Do trzech zdjęć ze sklepu, a jak jest jedno, zbliżenia."""
     from .film import Ujecie, calosc, na_bialym, napis, packshot, zmontuj
+    from .strona import _kategoria
     if zdj is None:
         print("  ! brak zdjęcia – pomijam film")
         return
@@ -190,7 +191,7 @@ def film_obnizki(okazja: dict, zdj: Image.Image | None, wyjscie: Path, marka: st
         Ujecie(*kadry[1], 1, napis(okazja["tytul"], 60, nad)),
         Ujecie(glowne, b, a, 1, napis(f"Zwykle ok. {zl(okazja['cena_odniesienia'])}", 84)),
         Ujecie(glowne, a, b, 2, podpis_ceny(okazja["cena"], okazja.get("sklep", ""), okazja["nr"], True)),
-    ], wyjscie, marka, okazja["nr"])
+    ], wyjscie, marka, okazja["nr"], _kategoria(okazja.get("kategoria", "")))
 
 
 # ---------- opis ----------
@@ -344,13 +345,7 @@ def facebook_rolka(plik: Path, podpis: str, link: str) -> str | bool:
     try:
         start = _graph("POST", f"{strona}/video_reels", upload_phase="start")
         film, adres = start["video_id"], start["upload_url"]
-        if not adres.startswith("https://rupload.facebook.com/"):  # klucz wysyłamy tylko do Facebooka
-            raise RuntimeError("nieoczekiwany adres wysyłki")
-        dane = Path(plik).read_bytes()
-        r = requests.post(adres, data=dane, timeout=180, headers={
-            "Authorization": f"OAuth {_token()}", "offset": "0", "file_size": str(len(dane))})
-        if not r.ok:
-            raise RuntimeError(f"{r.status_code} {r.text[:300]}")
+        _wyslij_plik(adres, plik)
         _graph("POST", f"{strona}/video_reels", upload_phase="finish", video_id=film,
                video_state="PUBLISHED", description=_podpis_fb(podpis, link))
         for _ in range(18):  # do 3 minut; dłuższe przetwarzanie kończy się już samo po stronie Facebooka
@@ -366,6 +361,51 @@ def facebook_rolka(plik: Path, podpis: str, link: str) -> str | bool:
         return False
 
 
+def instagram_relacja(adres_filmu: str) -> str | bool:
+    """Film w relacji (znika po 24 h). API nie pozwala dodać naklejki z linkiem, adres jest w samym filmie."""
+    ig = os.environ.get("IG_USER_ID")
+    if not (ig and os.environ.get("FB_PAGE_TOKEN")):
+        return False
+    try:
+        kontener = _graph("POST", f"{ig}/media", media_type="STORIES", video_url=adres_filmu)["id"]
+        for _ in range(30):
+            status = _graph("GET", kontener, fields="status_code").get("status_code")
+            if status == "FINISHED":
+                return _graph("POST", f"{ig}/media_publish", creation_id=kontener).get("id") or True
+            if status == "ERROR":
+                raise RuntimeError("Instagram odrzucił film")
+            time.sleep(10)
+        raise RuntimeError("Instagram zbyt długo przetwarza film")
+    except Exception as e:
+        print(f"  ! Instagram, relacja: {e}")
+        return False
+
+
+def _wyslij_plik(adres: str, plik: Path) -> None:
+    if not adres.startswith("https://rupload.facebook.com/"):  # klucz wysyłamy tylko do Facebooka
+        raise RuntimeError("nieoczekiwany adres wysyłki")
+    dane = Path(plik).read_bytes()
+    r = requests.post(adres, data=dane, timeout=180, headers={
+        "Authorization": f"OAuth {_token()}", "offset": "0", "file_size": str(len(dane))})
+    if not r.ok:
+        raise RuntimeError(f"{r.status_code} {r.text[:300]}")
+
+
+def facebook_relacja(plik: Path) -> str | bool:
+    """Film w relacji fanpage'a (Page Stories API): start, wysłanie pliku, publikacja."""
+    strona = os.environ.get("FB_PAGE_ID")
+    if not (strona and os.environ.get("FB_PAGE_TOKEN")):
+        return False
+    try:
+        start = _graph("POST", f"{strona}/video_stories", upload_phase="start")
+        _wyslij_plik(start["upload_url"], plik)
+        odp = _graph("POST", f"{strona}/video_stories", upload_phase="finish", video_id=start["video_id"])
+        return str(odp.get("post_id") or start["video_id"])
+    except Exception as e:
+        print(f"  ! Facebook, relacja: {e}")
+        return False
+
+
 def zakolejkuj(baza, s: dict, nr: int, teraz: datetime) -> None:
     """Filmy (Instagram i rolka na Facebooku) idą w następnym przebiegu, zdjęcia kilka godzin po nich."""
     pozniej = teraz + timedelta(hours=s.get("zdjecie_po_godz") or 0)
@@ -377,6 +417,9 @@ def zakolejkuj(baza, s: dict, nr: int, teraz: datetime) -> None:
         baza.dodaj_do_kolejki(nr, "facebook_rolka", teraz)
     if s.get("facebook"):
         baza.dodaj_do_kolejki(nr, "facebook", pozniej if s.get("facebook_rolka") else teraz)
+    if s.get("relacje"):
+        baza.dodaj_do_kolejki(nr, "relacja_instagram", pozniej)
+        baza.dodaj_do_kolejki(nr, "relacja_facebook", pozniej)
 
 
 def opublikuj_kolejke(baza, cfg: dict, teraz: datetime) -> None:
@@ -394,7 +437,13 @@ def opublikuj_kolejke(baza, cfg: dict, teraz: datetime) -> None:
             continue
         podpis = (folder / "opis.txt").read_text(encoding="utf-8")
         url = f"{adres}/media/nr{r['nr']}"
-        if r["kanal"] == "instagram_zdjecie":
+        if r["kanal"].startswith("relacja_"):
+            if not (folder / "film.mp4").exists():
+                baza.oznacz_social(r["nr"], r["kanal"], "brak filmu")
+                continue
+            ok = (instagram_relacja(f"{url}/film.mp4") if r["kanal"] == "relacja_instagram"
+                  else facebook_relacja(folder / "film.mp4"))
+        elif r["kanal"] == "instagram_zdjecie":
             ok = instagram(f"{url}/post.png", podpis, False)
         elif r["kanal"] == "instagram":
             jako_film = s.get("instagram") == "film" and (folder / "film.mp4").exists()
