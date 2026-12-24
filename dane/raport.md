@@ -1,40 +1,41 @@
 # Okazje Dnia – raport wyników
-Stan na 24.12.2026 15:52
+Stan na 24.12.2026 15:57
 
-Postów z wynikami (60 dni): **12**, średnio **0.7** pkt.
+Postów z wynikami (60 dni): **14**, średnio **0.6** pkt.
 Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/200. Mnożnik > 1 = lepiej od średniej; automat częściej wybiera takie okazje.
 
 ### Kategorie
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| Dom | 1.33 | 6 | 1.0 |
-| Kuchnia | 0.86 | 4 | 0.5 |
+| Dom | 1.22 | 8 | 0.8 |
+| Kuchnia | 0.93 | 4 | 0.5 |
 | Pranie | 0.61 | 2 | 0.0 |
 
 ### Godziny publikacji (czas polski)
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| 12:00 | 1.19 | 2 | 1.0 |
-| 22:00 | 1.12 | 1 | 1.0 |
-| 18:00 | 1.01 | 3 | 0.7 |
-| 9:00 | 0.94 | 5 | 0.6 |
+| 12:00 | 1.29 | 2 | 1.0 |
+| 22:00 | 1.18 | 1 | 1.0 |
+| 18:00 | 1.09 | 3 | 0.7 |
+| 9:00 | 1.03 | 5 | 0.6 |
 | 21:00 | 0.75 | 1 | 0.0 |
+| 15:00 | 0.6 | 2 | 0.0 |
 
 ### Sklepy
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| eta-sklep.pl | 1.31 | 5 | 1.0 |
-| elektroguru.com | 0.94 | 5 | 0.6 |
+| eta-sklep.pl | 1.17 | 7 | 0.7 |
+| elektroguru.com | 1.03 | 5 | 0.6 |
 | Leifheit | 0.61 | 2 | 0.0 |
 
 ### Wielkość rabatu
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| bez obniżki | 1.0 | 12 | 0.7 |
+| bez obniżki | 1.0 | 14 | 0.6 |
 
 ### Najlepsze posty
 
