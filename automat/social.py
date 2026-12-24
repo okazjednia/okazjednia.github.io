@@ -304,17 +304,17 @@ def instagram(adres_pliku: str, podpis: str, film_: bool) -> str | bool:
         if film_:
             kontener = _graph("POST", f"{ig}/media", media_type="REELS", video_url=adres_pliku,
                               caption=podpis, share_to_feed="true")["id"]
-            for _ in range(36):  # Instagram przetwarza film – czekamy do 6 minut
-                status = _graph("GET", kontener, fields="status_code").get("status_code")
-                if status == "FINISHED":
-                    break
-                if status == "ERROR":
-                    raise RuntimeError("Instagram odrzucił film")
-                time.sleep(10)
-            else:
-                raise RuntimeError("Instagram zbyt długo przetwarza film")
         else:
             kontener = _graph("POST", f"{ig}/media", image_url=adres_pliku, caption=podpis)["id"]
+        for _ in range(36):  # do 6 minut; zdjęcie też bywa gotowe dopiero po chwili (błąd 9007)
+            status = _graph("GET", kontener, fields="status_code").get("status_code")
+            if status == "FINISHED":
+                break
+            if status == "ERROR":
+                raise RuntimeError("Instagram odrzucił plik")
+            time.sleep(10 if film_ else 3)
+        else:
+            raise RuntimeError("Instagram zbyt długo przetwarza plik")
         return _graph("POST", f"{ig}/media_publish", creation_id=kontener).get("id") or True
     except Exception as e:
         print(f"  ! Instagram: {e}")
@@ -349,7 +349,11 @@ def facebook_rolka(plik: Path, podpis: str, link: str) -> str | bool:
         _graph("POST", f"{strona}/video_reels", upload_phase="finish", video_id=film,
                video_state="PUBLISHED", description=_podpis_fb(podpis, link))
         for _ in range(18):  # do 3 minut; dłuższe przetwarzanie kończy się już samo po stronie Facebooka
-            status = _graph("GET", film, fields="status").get("status", {})
+            try:
+                status = _graph("GET", film, fields="status").get("status", {})
+            except Exception as e:  # rolka jest już wysłana, Facebook czasem jeszcze nie zna jej numeru
+                print(f"  • Facebook, rolka: statusu jeszcze nie ma ({str(e)[:80]})")
+                status = {}
             if status.get("video_status") == "error":
                 raise RuntimeError(f"Facebook odrzucił film: {str(status)[:300]}")
             if status.get("video_status") == "ready":
