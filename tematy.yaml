@@ -1,0 +1,48 @@
+# Strony tematyczne dla ludzi, którzy szukają w Google np. „ekspres do kawy do 500 zł”.
+# Produkty dobierają się same z plików sklepów: tytul (wyrażenie regularne), kategoria, cena_do. Albo ręczna lista: produkty.
+- adres: ekspresy-do-kawy-do-500-zl
+  nazwa: Ekspresy do kawy do 500 zł
+  tytul: '^ekspres'
+  cena_do: 500
+  opis: Ekspres przelewowy zaparza od razu cały dzbanek i jest najtańszy. Kolbowy robi espresso pod ciśnieniem, ale kawę trzeba samemu nasypać i ubić. Kapsułkowy jest najwygodniejszy, za to kapsułki kosztują więcej niż zwykła kawa.
+- adres: frytkownice-beztluszczowe-do-300-zl
+  nazwa: Frytkownice beztłuszczowe do 300 zł
+  tytul: '^frytkownica beztłuszczowa'
+  cena_do: 300
+  opis: Dla jednej lub dwóch osób zwykle wystarcza kosz około 4 litrów. Dla rodziny lepszy będzie taki od 6 litrów w górę, bo jedzenie dobrze się piecze tylko wtedy, gdy leży w miarę luźno.
+- adres: roboty-sprzatajace-do-1000-zl
+  nazwa: Roboty sprzątające do 1000 zł
+  tytul: '^robot sprz[ąa]taj'
+  cena_do: 1000
+  opis: Przed zakupem sprawdź w sklepie, jak robot orientuje się w mieszkaniu i czy tylko odkurza, czy też mopuje. Zmierz też wysokość pod łóżkiem i kanapą, bo nie każdy model tam wjedzie.
+- adres: odkurzacze-pionowe-do-500-zl
+  nazwa: Odkurzacze pionowe do 500 zł
+  tytul: '^odkurzacz pionowy'
+  cena_do: 500
+  opis: Są tu modele z przewodem i na baterię. W bateryjnych sprawdź czas pracy na mocniejszym biegu, bo sklepy często podają ten najdłuższy, na najsłabszym.
+- adres: suszarki-na-pranie-do-200-zl
+  nazwa: Suszarki na pranie do 200 zł
+  tytul: '^suszarka (na pranie|pegasus)'
+  kategoria: suszarki stojące
+  cena_do: 200
+  opis: Liczba metrów to łączna długość linek. Jedno pranie z pralki na 7 kg zajmuje zwykle od 15 do 20 metrów. Przed zakupem zmierz miejsce, w którym suszarka ma stać po rozłożeniu.
+- adres: deski-do-prasowania-do-300-zl
+  nazwa: Deski do prasowania do 300 zł
+  tytul: '^deska do prasowania'
+  cena_do: 300
+  opis: Do zwykłego żelazka wystarczy deska z siatkowym blatem, który przepuszcza parę. Jeśli masz stację parową, sprawdź, czy podstawka na żelazko jest dość duża i wytrzyma jej ciężar.
+- adres: czajniki-elektryczne-do-100-zl
+  nazwa: Czajniki elektryczne do 100 zł
+  tytul: '^czajnik'
+  cena_do: 100
+  opis: Dla dwóch osób wystarczy litr, dla rodziny wygodniejszy jest czajnik 1,7 litra. W szklanym widać poziom wody, ale widać też kamień, więc trzeba go częściej odkamieniać.
+- adres: nawilzacze-powietrza-do-500-zl
+  nazwa: Nawilżacze powietrza do 500 zł
+  tytul: '^nawilżacz'
+  cena_do: 500
+  opis: Zimą przy włączonych kaloryferach powietrze w mieszkaniu robi się suche. Dobierz nawilżacz do wielkości pokoju i sprawdź, czy łatwo umyć zbiornik, bo wodę trzeba często wymieniać.
+- adres: lampy-wiszace-do-150-zl
+  nazwa: Lampy wiszące do 150 zł
+  cena_do: 150
+  opis: Nad stołem lampa zwykle wisi 60 do 80 cm nad blatem. Przed zakupem sprawdź w sklepie, czy przewód da się skrócić i czy żarówka jest w zestawie.
+  produkty: ['domodes.pl:2574', 'domodes.pl:2576', 'domodes.pl:2592', 'domodes.pl:2593', 'domodes.pl:2591', 'domodes.pl:2221', 'domodes.pl:2220', 'domodes.pl:2429', 'domodes.pl:2433', 'domodes.pl:2291', 'domodes.pl:2796', 'domodes.pl:2814', 'domodes.pl:2102', 'domodes.pl:1863']
