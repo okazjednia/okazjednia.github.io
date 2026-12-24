@@ -16,16 +16,16 @@ CSS = """
 *{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
 body{margin:0;background:var(--tlo);color:var(--tusz);font:16px/1.5 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 .w{max-width:1200px;margin:0 auto;padding:0 16px}a{color:var(--link)}[hidden]{display:none!important}h1,h2,h3,p{margin:0}
-:focus-visible{outline:3px solid var(--link);outline-offset:2px}
-.gora{background:#fff}.gora .w{display:flex;align-items:center;gap:14px 36px;padding-top:14px;padding-bottom:14px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:23px;color:var(--tusz);text-decoration:none;white-space:nowrap}.logo svg{width:38px;height:38px}
-.szukaj{display:flex;flex:1;max-width:640px}.szukaj input{flex:1;height:46px;border:2px solid var(--czerwony);border-right:0;border-radius:4px 0 0 4px;padding:0 14px;font:16px inherit;font-family:inherit;background:#fff;color:inherit;-webkit-appearance:none}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}.gora :focus-visible,.menu :focus-visible,footer :focus-visible{outline-color:var(--zolty)}
+.gora{background:var(--tusz)}.gora .w{display:flex;align-items:center;gap:14px 36px;padding-top:14px;padding-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:23px;color:#fff;text-decoration:none;white-space:nowrap}.logo svg{width:38px;height:38px}
+.szukaj{display:flex;flex:1;max-width:640px}.szukaj input{flex:1;height:46px;border:2px solid var(--czerwony);border-right:0;border-radius:4px 0 0 4px;padding:0 14px;font:16px inherit;font-family:inherit;background:#fff;color:var(--tusz);-webkit-appearance:none}
 .szukaj button,.kup{background:var(--czerwony);color:#fff;border:0;font:600 16px/1 "Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;cursor:pointer}
 .szukaj button{height:46px;padding:0 24px;border-radius:0 4px 4px 0}.szukaj button:hover,.kup:hover{background:var(--ciemny)}
-.social{display:flex;gap:18px;margin-left:auto;font-size:15px}.social a{color:var(--tusz);text-decoration:none;padding:10px 0}.social a:hover{text-decoration:underline}
-.menu{background:var(--tusz)}.menu .w{display:flex;overflow-x:auto;scrollbar-width:none}
+.social{display:flex;gap:18px;margin-left:auto;font-size:15px}.social a{color:#fff;text-decoration:none;padding:10px 0}.social a:hover{text-decoration:underline}
+.menu{background:#2b2b2e}.menu .w{display:flex;overflow-x:auto;scrollbar-width:none}
 .chip{flex:none;border:0;background:none;color:#fff;font:600 15px inherit;font-family:inherit;height:46px;padding:0 16px;cursor:pointer;border-bottom:4px solid transparent;border-top:4px solid transparent}
-.chip:first-child{margin-left:-16px}.chip:hover{background:#3a3a3d}.chip[aria-pressed=true]{border-bottom-color:var(--zolty)}
+.chip:first-child{margin-left:-16px}.chip:hover{background:#3d3d41}.chip[aria-pressed=true]{border-bottom-color:var(--zolty)}
 .tyt{font-size:22px;padding-top:16px}.nota{font-size:14px;color:var(--szary);padding:4px 0 12px}h2>a,h3>a{color:inherit;text-decoration:none}h2>a:hover,h3>a:hover{text-decoration:underline}
 #brak{background:#fff6cf;border:1px solid #e3c640;border-radius:4px;padding:12px 16px;margin:0 0 16px}
 .biale{background:#fff;border:1px solid var(--linia);border-radius:4px}
@@ -190,7 +190,7 @@ def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "
     # produkty z katalogu nie mają numeru, bo nie miały posta
     meta = f"nr {r['nr']}, {e(r['sklep'] or '')}, {czas}" if r["nr"] else f"{e(r['sklep'] or '')}, cena sprawdzona {czas}"
     # opis tylko przy polecanych (bez obniżki); przy obniżkach mówi za nas wykres
-    opis = "" if not pelna or r["rabat"] else (r["tekst"] or "").split("\n\n")[0].split(" Kosztuje ")[0]
+    opis = "" if not pelna or r["rabat"] else (r["tekst"] or "").split("\n\n")[0].split(" Kosztuje ")[0].replace("?.", "?")
     opis = f'<p class="opis-p">{e(opis)}</p>' if len(opis) > 20 else ""
     wykres = _wykres(historia.get(r["klucz"], [])) if pelna and r["rabat"] else ""
     tytul = f'<a href="{podstr[r["klucz"]]}">{e(r["tytul"])}</a>' if r["klucz"] in podstr else e(r["tytul"])
@@ -256,7 +256,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
 <title>{e(nazwa)}: rzeczy do domu z cenami ze sklepów</title>
 <meta name="description" content="Kuchnia, sprzątanie, pranie, lampy i elektronika. Ceny ze sklepów i obniżki, które sami sprawdzamy.">
 {_udostepnianie(cfg)}<meta property="og:title" content="{e(nazwa)}"><meta property="og:description" content="Rzeczy do domu z cenami ze sklepów i sprawdzone obniżki.">
-<meta name="theme-color" content="#d9412b"><link rel="alternate" type="application/rss+xml" href="feed.xml">{_weryfikacja(cfg)}
+<meta name="theme-color" content="#1c1c1e"><link rel="alternate" type="application/rss+xml" href="feed.xml">{_weryfikacja(cfg)}
 <link rel="icon" href="{FAVICON}">
 <script type="application/ld+json">{schema}</script><style>{CSS}</style></head>
 <body>
@@ -287,7 +287,7 @@ def _podstrona(cfg: dict, teraz: datetime, tytul: str, tresc: str) -> str:
     nazwa = e(cfg.get("nazwa", "Okazje Dnia"))
     return f"""<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{tytul} | {nazwa}</title><meta name="theme-color" content="#d9412b"><link rel="icon" href="{FAVICON}">
+<title>{tytul} | {nazwa}</title><meta name="theme-color" content="#1c1c1e"><link rel="icon" href="{FAVICON}">
 <style>{CSS}</style></head><body>
 {_naglowek(cfg, False)}
 <main class="w"><article class="prawo"><a class="wroc" href="index.html">Wróć na stronę główną</a>

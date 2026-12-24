@@ -78,7 +78,7 @@ def zapisz(tematy: list[dict], cfg: dict, katalog: str | Path, teraz: datetime, 
 <meta name="description" content="{e(opis)}"><link rel="canonical" href="{e(url)}">
 <meta property="og:type" content="website"><meta property="og:title" content="{e(t['nazwa'])}"><meta property="og:description" content="{e(opis)}">
 <meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(baza)}/og.png">
-<meta name="theme-color" content="#d9412b"><link rel="icon" href="{s.FAVICON}">
+<meta name="theme-color" content="#1c1c1e"><link rel="icon" href="{s.FAVICON}">
 <script type="application/ld+json">{ld}</script><style>{s.CSS}{STYL}</style></head><body>
 {s._naglowek(cfg, False)}
 <main class="w"><p class="sciezka"><a href="index.html">{e(nazwa)}</a> / Zestawienia. Reklama, linki do sklepów są <a href="informacje.html">afiliacyjne</a>.</p>
