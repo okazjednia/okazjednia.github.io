@@ -40,7 +40,7 @@ def adres(r) -> str:
 
 def model(tytul: str) -> str | None:
     """Kod modelu ETA (9 cyfr, czasem z literą), taki sam w różnych sklepach."""
-    m = re.search(r"(?<!\d)(\d{9}[A-Z]?)(?![A-Z\d])", tytul) if re.search(r"\bETA", tytul) else None
+    m = re.search(r"(?<!\d)(\d{9}[A-Z]?)(?![A-Z\d])", tytul) if re.search(r"\bETA(?![a-z])", tytul, re.I) else None
     return m[1] if m else None
 
 
@@ -191,6 +191,7 @@ def zapisz(publikacje: list, cfg: dict, katalog: str | Path, teraz: datetime, hi
         tresc, zmiana = _strona(r, cfg, teraz, historia(r["klucz"]), w_sklepach(r["tytul"], produkty), wpisy.get(r["klucz"], {}), inne)
         (katalog / adresy[r["klucz"]]).write_text(tresc, encoding="utf-8")
         mapa.append((f"{baza}/{adresy[r['klucz']]}", max(zmiana, r["kiedy"][:10] if r["nr"] else "") or teraz.date().isoformat()))
+    mapa += [(f"{baza}/{a}", "") for a, _ in cfg.get("tematy", [])]
     zostaw = {Path(a).name for a in adresy.values()}
     for f in (katalog / "produkt").glob("*.html"):
         if f.name not in zostaw:
@@ -198,7 +199,7 @@ def zapisz(publikacje: list, cfg: dict, katalog: str | Path, teraz: datetime, hi
     if baza:
         (katalog / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + "".join(f"<url><loc>{e(u)}</loc><lastmod>{d}</lastmod></url>\n" for u, d in mapa) + "</urlset>\n", encoding="utf-8")
+            + "".join(f"<url><loc>{e(u)}</loc>{f'<lastmod>{d}</lastmod>' if d else ''}</url>\n" for u, d in mapa) + "</urlset>\n", encoding="utf-8")
         (katalog / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {baza}/sitemap.xml\n", encoding="utf-8")
     _okladka_strony(katalog / "og.png", cfg.get("nazwa", "Okazje Dnia"))
     return adresy

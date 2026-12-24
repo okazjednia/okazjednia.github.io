@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from . import analiza, katalog as kat, polecane, produkty as karty, publishers, social
+from . import analiza, katalog as kat, polecane, produkty as karty, publishers, social, tematy as tem
 from .db import Baza
 from .deals import znajdz_okazje
 from .feeds import wczytaj_feed
@@ -99,7 +99,14 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
                           historia={r["klucz"]: baza.wykres(r["klucz"], teraz) for r in publikacje if r["rabat"]})
         strona_cfg["katalog_produktow"] = kat.wybierz(cfg.get("katalog", "katalog.yaml"), produkty,
                                                       {r["klucz"] for r in publikacje}, teraz)
-        strona_cfg["miniatury"] = kat.miniatury([*publikacje, *strona_cfg["katalog_produktow"]], katalog)
+        try:
+            tematy = tem.dobierz(cfg.get("tematy", "tematy.yaml"), produkty)
+        except Exception as e:
+            tematy = []
+            print(f"! strony tematyczne: {e}")
+        strona_cfg["tematy"] = [(t["adres"], t["nazwa"]) for t in tematy]
+        strona_cfg["miniatury"] = kat.miniatury([*publikacje, *strona_cfg["katalog_produktow"],
+                                                 *(w for t in tematy for w in t["pozycje"])], katalog)
         strona_cfg["filmy"] = kat.filmy(publikacje, katalog)
         na_stronie = {r["klucz"] for r in [*publikacje, *strona_cfg["katalog_produktow"]]}
         try:
@@ -108,6 +115,10 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
                 karty.opisy(cfg.get("posty", "posty.yaml"), cfg.get("polecane", "polecane.yaml")))
         except Exception as e:  # przerwany przebieg nie zapisałby, co już wyszło na socialach
             print(f"! podstrony produktów: {e}")
+        try:
+            tem.zapisz(tematy, strona_cfg, katalog, teraz, strona_cfg.get("adresy_produktow", {}))
+        except Exception as e:
+            print(f"! strony tematyczne: {e}")
         publishers.strona(publikacje, strona_cfg, katalog, teraz)
     # pliki graficzne/filmy trzymamy tylko dla produktów widocznych na stronie
     social.sprzataj_media(katalog, {r["nr"] for r in publikacje[: s_cfg.get("trzymaj_media_dla", 60)]})
