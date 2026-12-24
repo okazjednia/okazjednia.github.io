@@ -47,7 +47,7 @@ def zapisz(publikacje: list, cfg: dict, katalog: str | Path, adresy: dict, wpisy
         opis = f"{w['nazwa']}. {'. '.join(w['fakty'])}. Aktualna cena i historia ceny są na okazje-dnia.pl. Reklama, link afiliacyjny."
         data = datetime.fromisoformat(r["kiedy"]).replace(tzinfo=timezone.utc)
         pozycje.append(
-            f"<item><title>{e(w['haslo'])}: {e(w['nazwa'])}</title><link>{e(url)}</link><guid isPermaLink=\"false\">okazjednia-nr{r['nr']}</guid>"
+            f"<item><title>{e(w['haslo'])}{'' if w['haslo'][-1] in '?!' else ':'} {e(w['nazwa'])}</title><link>{e(url)}</link><guid isPermaLink=\"false\">okazjednia-nr{r['nr']}</guid>"
             f"<pubDate>{format_datetime(data)}</pubDate><description>{e(opis)}</description>"
             f'<enclosure url="{e(foto)}" type="image/jpeg" length="{plik.stat().st_size}"/><media:content url="{e(foto)}" medium="image" type="image/jpeg"/></item>')
     (katalog / "pinterest.xml").write_text(

@@ -73,7 +73,7 @@ def z_listy(plik: str | Path, baza, produkty: list, rank: dict, teraz: datetime)
 
 def tekst(o: Okazja, w: dict) -> str:
     fakty = ", ".join(f[0].lower() + f[1:] for f in w["fakty"])
-    return (f"{w['haslo']}. {w['nazwa']}: {fakty}. Kosztuje {zl(o.produkt.cena)} w sklepie {o.produkt.sklep}."
+    return (f"{w['haslo']}{'' if w['haslo'][-1] in '?!' else '.'} {w['nazwa']}: {fakty}. Kosztuje {zl(o.produkt.cena)} w sklepie {o.produkt.sklep}."
             f"\n\nDo sklepu: {o.produkt.url}\n{OZNACZENIE}")
 
 
