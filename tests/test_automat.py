@@ -535,3 +535,19 @@ def test_publikacja_czeka_na_gotowosc(tmp_path, monkeypatch):
     monkeypatch.setattr(so, "_graph", graf)
     assert so.instagram("https://x/post.png", "opis", False) == "post" and wolania[-1] == "1/media_publish" and not statusy
     assert so.facebook_rolka(tmp_path / "f.mp4", "opis", "https://x") == "v1"  # brak statusu to nie błąd publikacji
+
+
+def test_kanal_pinterest(tmp_path):
+    import xml.etree.ElementTree as ET
+    from PIL import Image
+    from automat import pinterest as pt
+    for nr in (3, 5):
+        (tmp_path / "media" / f"nr{nr}").mkdir(parents=True)
+        Image.new("RGB", (1080, 1920), (249, 205, 128)).save(tmp_path / "media" / f"nr{nr}" / "story.png")
+    pub = [{"nr": n, "klucz": k, "kiedy": "2026-12-24T06:00:00"} for n, k in ((6, "a:6"), (5, "a:5"), (3, "a:3"))]
+    w = {k: {"haslo": "Kawa & mleko", "nazwa": "Ekspres", "fakty": ["Mały", "Cichy"]} for k in ("a:6", "a:5", "a:3")}
+    adr = {k: f"produkt/{k[2:]}.html" for k in w}
+    assert pt.zapisz(pub, {"adres_strony": "https://okazje-dnia.pl"}, tmp_path, adr, w) == 1  # nr 6 bez grafiki, nr 3 za stary
+    x = ET.parse(tmp_path / "pinterest.xml").getroot().find("channel/item")
+    assert x.findtext("link") == "https://okazje-dnia.pl/produkt/5.html" and "Reklama" in x.findtext("description")
+    assert Image.open(tmp_path / "media/nr5/pin.jpg").size == (1080, 1620)
