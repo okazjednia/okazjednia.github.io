@@ -496,3 +496,22 @@ def test_dluzsza_historia_na_stronie(tmp_path):
             b.c.execute("INSERT INTO ceny VALUES (?,?,?,?)", (k, (TERAZ - timedelta(days=dni)).date().isoformat(), 10.0, None))
     b.sprzataj(TERAZ, zostaw={"x:1"})
     assert len(b.wykres("x:1", TERAZ, 999)) == 2 and len(b.wykres("x:2", TERAZ, 999)) == 1
+
+
+def test_strony_tematyczne(tmp_path):
+    from types import SimpleNamespace as P
+    from automat import tematy as tm
+    p = lambda k, t, c: P(klucz=k, sklep=k.split(":")[0], tytul=t, cena=c, url=f"https://x/{k}", zdjecie=f"https://x/{k}.jpg", kategoria="Ekspresy", marka="ETA")
+    prod = [p("a:1", "Ekspres ETA Coffito ETA017590000", 349.0), p("b:1", "Ekspres Eta Coffito 017590000 czarny", 339.0),
+            p("a:2", "Ekspres <Drogi>", 900.0), p("a:3", "Odkamieniacz do ekspresu", 20.0), p("a:4", "Ekspres Mały", 100.0)]
+    (tmp_path / "t.yaml").write_text("- {adres: ekspresy, nazwa: Ekspresy do 500 zł, tytul: '^ekspres', cena_do: 500, opis: Kawa.}\n"
+                                     "- {adres: puste, nazwa: Nic, tytul: '^brak', cena_do: 5, opis: Nic.}\n", encoding="utf-8")
+    t = tm.dobierz(tmp_path / "t.yaml", prod)
+    assert len(t) == 1 and [w["p"].klucz for w in t[0]["pozycje"]] == ["a:4", "b:1"]
+    (tmp_path / "lista").mkdir()
+    (tmp_path / "lista" / "stara.html").write_text("x")
+    tm.zapisz(t, {"adres_strony": "https://okazje-dnia.pl"}, tmp_path, TERAZ, {"a:1": "produkt/coffito.html"})
+    h = (tmp_path / "lista" / "ekspresy.html").read_text(encoding="utf-8")
+    assert 'href="produkt/coffito.html"' in h and "także a 349,00" in h and "sponsored" in h and "prowizj" not in h
+    assert not (tmp_path / "lista" / "stara.html").exists()
+    assert tm.dobierz(tmp_path / "brak.yaml", prod) == []
