@@ -28,7 +28,7 @@
   opis: Liczba metrów to łączna długość linek. Jedno pranie z pralki na 7 kg zajmuje zwykle od 15 do 20 metrów. Przed zakupem zmierz miejsce, w którym suszarka ma stać po rozłożeniu.
 - adres: deski-do-prasowania-do-300-zl
   nazwa: Deski do prasowania do 300 zł
-  tytul: '^deska do prasowania'
+  tytul: '^deska do prasowania(?! classic m basic plus,)'
   cena_do: 300
   opis: Do zwykłego żelazka wystarczy deska z siatkowym blatem, który przepuszcza parę. Jeśli masz stację parową, sprawdź, czy podstawka na żelazko jest dość duża i wytrzyma jej ciężar.
 - adres: czajniki-elektryczne-do-100-zl
