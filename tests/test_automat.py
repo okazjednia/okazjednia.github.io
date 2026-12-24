@@ -515,3 +515,23 @@ def test_strony_tematyczne(tmp_path):
     assert 'href="produkt/coffito.html"' in h and "także a 349,00" in h and "sponsored" in h and "prowizj" not in h
     assert not (tmp_path / "lista" / "stara.html").exists()
     assert tm.dobierz(tmp_path / "brak.yaml", prod) == []
+
+
+def test_publikacja_czeka_na_gotowosc(tmp_path, monkeypatch):
+    from automat import social as so
+    for k in ("IG_USER_ID", "FB_PAGE_ID", "FB_PAGE_TOKEN"):
+        monkeypatch.setenv(k, "1")
+    monkeypatch.setattr(so.time, "sleep", lambda s: None)
+    monkeypatch.setattr(so, "_wyslij_plik", lambda *a: None)
+    statusy, wolania = ["IN_PROGRESS", "FINISHED"], []
+
+    def graf(metoda, sciezka, **d):
+        wolania.append(sciezka)
+        if metoda == "GET" and sciezka == "k1":
+            return {"status_code": statusy.pop(0)}
+        if metoda == "GET":
+            raise RuntimeError("400 Unsupported get request")
+        return {"id": "k1" if sciezka.endswith("/media") else "post", "video_id": "v1", "upload_url": "u"}
+    monkeypatch.setattr(so, "_graph", graf)
+    assert so.instagram("https://x/post.png", "opis", False) == "post" and wolania[-1] == "1/media_publish" and not statusy
+    assert so.facebook_rolka(tmp_path / "f.mp4", "opis", "https://x") == "v1"  # brak statusu to nie błąd publikacji
