@@ -1,16 +1,16 @@
 # Okazje Dnia – raport wyników
-Stan na 26.12.2026 12:41
+Stan na 26.12.2026 15:44
 
-Postów z wynikami (60 dni): **23**, średnio **0.5** pkt.
+Postów z wynikami (60 dni): **24**, średnio **0.5** pkt.
 Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/200. Mnożnik > 1 = lepiej od średniej; automat częściej wybiera takie okazje.
 
 ### Kategorie
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| Dom | 1.45 | 9 | 0.8 |
-| Sprzątanie | 1.2 | 3 | 0.7 |
-| Kuchnia | 0.8 | 6 | 0.3 |
+| Dom | 1.5 | 9 | 0.8 |
+| Sprzątanie | 1.23 | 3 | 0.7 |
+| Kuchnia | 0.74 | 7 | 0.3 |
 | Pranie | 0.62 | 2 | 0.0 |
 | Lampy | 0.51 | 3 | 0.0 |
 
@@ -18,27 +18,27 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| 18:00 | 1.42 | 5 | 0.8 |
-| 22:00 | 1.26 | 1 | 1.0 |
-| 12:00 | 1.18 | 3 | 0.7 |
-| 21:00 | 0.85 | 3 | 0.3 |
-| 9:00 | 0.78 | 9 | 0.3 |
+| 18:00 | 1.47 | 5 | 0.8 |
+| 22:00 | 1.28 | 1 | 1.0 |
+| 12:00 | 1.04 | 4 | 0.5 |
+| 21:00 | 0.86 | 3 | 0.3 |
+| 9:00 | 0.8 | 9 | 0.3 |
 | 15:00 | 0.62 | 2 | 0.0 |
 
 ### Sklepy
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| eta-sklep.pl | 1.4 | 11 | 0.7 |
-| elektroguru.com | 1.15 | 5 | 0.6 |
+| eta-sklep.pl | 1.45 | 11 | 0.7 |
+| elektroguru.com | 1.19 | 5 | 0.6 |
 | domodes.pl | 0.51 | 3 | 0.0 |
-| Leifheit | 0.5 | 4 | 0.0 |
+| Leifheit | 0.5 | 5 | 0.0 |
 
 ### Wielkość rabatu
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| bez obniżki | 1.0 | 23 | 0.5 |
+| bez obniżki | 1.0 | 24 | 0.5 |
 
 ### Najlepsze posty
 
