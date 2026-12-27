@@ -1,5 +1,5 @@
 # Okazje Dnia – raport wyników
-Stan na 27.12.2026 15:44
+Stan na 27.12.2026 18:40
 
 Postów z wynikami (60 dni): **30**, średnio **0.4** pkt.
 Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/200. Mnożnik > 1 = lepiej od średniej; automat częściej wybiera takie okazje.
@@ -12,7 +12,7 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 | Sprzątanie | 0.95 | 6 | 0.4 |
 | Kuchnia | 0.85 | 7 | 0.3 |
 | Pranie | 0.62 | 2 | 0.0 |
-| Elektronika | 0.53 | 3 | 0.0 |
+| Elektronika | 0.54 | 3 | 0.0 |
 | Lampy | 0.52 | 3 | 0.0 |
 
 ### Godziny publikacji (czas polski)
@@ -30,7 +30,7 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| eta-sklep.pl | 1.74 | 11 | 0.7 |
+| eta-sklep.pl | 1.73 | 11 | 0.7 |
 | elektroguru.com | 1.02 | 8 | 0.4 |
 | domodes.pl | 0.52 | 3 | 0.0 |
 | Leifheit | 0.5 | 8 | 0.0 |
