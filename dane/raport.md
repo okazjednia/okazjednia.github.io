@@ -1,5 +1,5 @@
 # Okazje Dnia – raport wyników
-Stan na 28.12.2026 07:08
+Stan na 28.12.2026 10:12
 
 Postów z wynikami (60 dni): **33**, średnio **0.4** pkt.
 Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/200. Mnożnik > 1 = lepiej od średniej; automat częściej wybiera takie okazje.
@@ -8,7 +8,7 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| Dom | 1.94 | 9 | 0.8 |
+| Dom | 1.93 | 9 | 0.8 |
 | Sprzątanie | 1.01 | 6 | 0.4 |
 | Kuchnia | 0.9 | 7 | 0.3 |
 | Pranie | 0.63 | 2 | 0.0 |
@@ -20,7 +20,7 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| 22:00 | 1.47 | 1 | 1.0 |
+| 22:00 | 1.46 | 1 | 1.0 |
 | 18:00 | 1.25 | 9 | 0.5 |
 | 12:00 | 1.1 | 5 | 0.4 |
 | 9:00 | 0.87 | 11 | 0.3 |
