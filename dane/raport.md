@@ -1,7 +1,7 @@
 # Okazje Dnia – raport wyników
-Stan na 28.12.2026 18:53
+Stan na 28.12.2026 21:50
 
-Postów z wynikami (60 dni): **36**, średnio **0.3** pkt.
+Postów z wynikami (60 dni): **38**, średnio **0.3** pkt.
 Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/200. Mnożnik > 1 = lepiej od średniej; automat częściej wybiera takie okazje.
 
 ### Kategorie
@@ -9,8 +9,8 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
 | Dom | 2.0 | 9 | 0.8 |
-| Sprzątanie | 1.07 | 6 | 0.4 |
-| Kuchnia | 0.96 | 7 | 0.3 |
+| Kuchnia | 0.99 | 7 | 0.3 |
+| Sprzątanie | 0.91 | 8 | 0.3 |
 | Elektronika | 0.55 | 3 | 0.0 |
 | Uroda i zdrowie | 0.53 | 3 | 0.0 |
 | Lampy | 0.52 | 3 | 0.0 |
@@ -20,11 +20,11 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| 22:00 | 1.53 | 1 | 1.0 |
-| 18:00 | 1.34 | 9 | 0.5 |
-| 12:00 | 1.04 | 6 | 0.3 |
-| 9:00 | 0.93 | 11 | 0.3 |
-| 21:00 | 0.78 | 5 | 0.2 |
+| 22:00 | 1.57 | 1 | 1.0 |
+| 18:00 | 1.2 | 11 | 0.4 |
+| 12:00 | 1.08 | 6 | 0.3 |
+| 9:00 | 0.97 | 11 | 0.3 |
+| 21:00 | 0.8 | 5 | 0.2 |
 | 15:00 | 0.63 | 2 | 0.0 |
 | 10:00 | 0.61 | 2 | 0.0 |
 
@@ -32,8 +32,8 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| eta-sklep.pl | 1.43 | 17 | 0.5 |
-| elektroguru.com | 1.16 | 8 | 0.4 |
+| eta-sklep.pl | 1.36 | 19 | 0.4 |
+| elektroguru.com | 1.21 | 8 | 0.4 |
 | domodes.pl | 0.52 | 3 | 0.0 |
 | Leifheit | 0.5 | 8 | 0.0 |
 
@@ -41,7 +41,7 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| bez obniżki | 1.0 | 36 | 0.3 |
+| bez obniżki | 1.0 | 38 | 0.3 |
 
 ### Najlepsze posty
 
@@ -53,5 +53,5 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 
 ### Wnioski
 
-- Najlepiej działają: Dom, Sprzątanie, Kuchnia – warto dołączyć więcej sklepów z tych kategorii.
+- Najlepiej działają: Dom, Kuchnia, Sprzątanie – warto dołączyć więcej sklepów z tych kategorii.
 - Słabo działają: Pranie – można je wykluczyć w config.yaml (filtry).
