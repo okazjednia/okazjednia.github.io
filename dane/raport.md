@@ -1,7 +1,7 @@
 # Okazje Dnia – raport wyników
-Stan na 29.12.2026 14:33
+Stan na 29.12.2026 15:57
 
-Postów z wynikami (60 dni): **42**, średnio **0.3** pkt.
+Postów z wynikami (60 dni): **44**, średnio **0.3** pkt.
 Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/200. Mnożnik > 1 = lepiej od średniej; automat częściej wybiera takie okazje.
 
 ### Kategorie
@@ -9,8 +9,8 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
 | Dom | 2.0 | 9 | 0.8 |
-| Sprzątanie | 0.9 | 9 | 0.2 |
-| Kuchnia | 0.82 | 10 | 0.2 |
+| Kuchnia | 0.84 | 10 | 0.2 |
+| Sprzątanie | 0.8 | 11 | 0.2 |
 | Elektronika | 0.56 | 3 | 0.0 |
 | Lampy | 0.53 | 3 | 0.0 |
 | Uroda i zdrowie | 0.53 | 3 | 0.0 |
@@ -20,28 +20,29 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| 22:00 | 1.65 | 1 | 1.0 |
-| 18:00 | 1.31 | 11 | 0.4 |
-| 9:00 | 1.05 | 11 | 0.3 |
-| 12:00 | 1.04 | 7 | 0.3 |
-| 21:00 | 0.75 | 6 | 0.2 |
+| 22:00 | 1.7 | 1 | 1.0 |
+| 18:00 | 1.36 | 11 | 0.4 |
+| 9:00 | 1.08 | 11 | 0.3 |
+| 12:00 | 1.08 | 7 | 0.3 |
+| 21:00 | 0.77 | 6 | 0.2 |
 | 15:00 | 0.63 | 2 | 0.0 |
+| 14:00 | 0.6 | 2 | 0.0 |
 | 10:00 | 0.5 | 4 | 0.0 |
 
 ### Sklepy
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| eta-sklep.pl | 1.43 | 20 | 0.4 |
-| elektroguru.com | 1.03 | 11 | 0.3 |
+| eta-sklep.pl | 1.49 | 20 | 0.4 |
+| elektroguru.com | 1.06 | 11 | 0.3 |
 | domodes.pl | 0.53 | 3 | 0.0 |
-| Leifheit | 0.5 | 8 | 0.0 |
+| Leifheit | 0.5 | 10 | 0.0 |
 
 ### Wielkość rabatu
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| bez obniżki | 1.0 | 42 | 0.3 |
+| bez obniżki | 1.0 | 44 | 0.3 |
 
 ### Najlepsze posty
 
@@ -53,5 +54,5 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 
 ### Wnioski
 
-- Najlepiej działają: Dom, Sprzątanie, Kuchnia – warto dołączyć więcej sklepów z tych kategorii.
+- Najlepiej działają: Dom, Kuchnia, Sprzątanie – warto dołączyć więcej sklepów z tych kategorii.
 - Słabo działają: Pranie – można je wykluczyć w config.yaml (filtry).
