@@ -80,7 +80,7 @@ def _tekst(el: ET.Element, *nazwy: str) -> str:
 def porzadkuj_kategorie(kat: str, sklep: str = "") -> str:
     """'Sprzęt AGD\\Małe AGD' i 'Dom &gt; Lampy' -> 'Sprzęt AGD > Małe AGD', 'Dom > Lampy'.
     Pomija pierwszy poziom, jeśli to tylko nazwa sklepu (np. 'Leifheit > Czysty dom')."""
-    czesci = [c.strip() for c in re.split(r"[>\\]", html.unescape(kat or "")) if c.strip()]
+    czesci = [c.strip() for c in re.split(r"[>\\]" if re.search(r"[>\\]|&gt;", kat or "") else "/", html.unescape(kat or "")) if c.strip()]
     if len(czesci) > 1 and czesci[0].lower() == sklep.lower():
         czesci = czesci[1:]
     return " > ".join(czesci)
@@ -117,7 +117,7 @@ def parsuj_ceneo(dane: bytes, sklep: str) -> list[Produkt]:
     wynik = []
     for o in root.iter("o"):
         cena = parsuj_cene(o.get("price"))
-        if cena is None or o.get("avail") in ("99",):  # 99 = brak towaru
+        if cena is None or (o.get("avail") or "").strip().lower().replace("_", " ") in ("0", "99", "out of stock"):  # brak towaru
             continue
         img = o.find("imgs/main")
         wynik.append(Produkt(
@@ -170,4 +170,5 @@ def wczytaj_feed(cfg: dict) -> list[Produkt]:
         p.tytul = html.unescape(p.tytul)
         p.kategoria = porzadkuj_kategorie(p.kategoria, p.sklep)
         p.url = link_afiliacyjny(p.url, cfg.get("szablon_linku"))
-    return [p for p in produkty if p.id and p.tytul and p.url]
+    od = cfg.get("min_cena", 0)  # np. żeby pominąć części zamienne
+    return [p for p in produkty if p.id and p.tytul and p.url and p.cena >= od]
