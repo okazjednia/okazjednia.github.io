@@ -99,9 +99,10 @@ def _strona(r, cfg: dict, teraz: datetime, punkty: list, oferty: list, wpis: dic
     zlote, grosze = f"{cena:.2f}".split(".")
     zlote = f"{int(zlote):,}".replace(",", "&nbsp;")
     # tytuły sklepów bywają długie, więc w tytule strony zostaje początek nazwy
-    krotki = re.split(r" [–—|] ", r["tytul"])[0]
-    cechy = f"<ul>{''.join(f'<li>{e(x)}</li>' for x in wpis['fakty'])}</ul>" if wpis else ""
-    haslo = f'<p class="opis-p">{e(wpis["haslo"])}</p>' if wpis else ""
+    tytul = wpis.get("tytul") or r["tytul"]
+    krotki = re.split(r" [–—|] |\*{3}", tytul)[0]
+    cechy = f"<ul>{''.join(f'<li>{e(x)}</li>' for x in wpis['fakty'])}</ul>" if wpis.get("fakty") else ""
+    haslo = f'<p class="opis-p">{e(wpis["haslo"])}</p>' if wpis.get("haslo") else ""
     stan = "cena sprawdzona " + f'<span data-kiedy="{teraz.isoformat()}">{teraz:%d.%m.%Y}</span>' if aktualna else \
         f"cena z {_data(r['kiedy'][:10])}, teraz nie ma go w ofercie sklepu"
     kup = (s.BRAK if r["klucz"] in cfg.get("niedostepne", ()) else
@@ -128,15 +129,18 @@ def _strona(r, cfg: dict, teraz: datetime, punkty: list, oferty: list, wpis: dic
 
     foto = mini.get(r["zdjecie"], r["zdjecie"] or "")
     foto_url = foto if foto.startswith("http") else f"{baza}/{foto}"
-    opis = (f"{krotki}: {zl(cena)} w sklepie {r['sklep']}. "
+    fakty = wpis.get("fakty") or []
+    lista = cfg.get("temat_produktu", {}).get(r["klucz"])
+    lista = f'<p class="opis-p">Porównaj z innymi: <a href="{e(lista[0])}">{e(lista[1])}</a></p>' if lista else ""
+    opis = (f"{krotki}: {zl(cena)} w sklepie {r['sklep']}. " + (f"{', '.join([fakty[0], *(x[0].lower() + x[1:] for x in fakty[1:3])])}. " if fakty else "")
             + ("Porównanie cen w sklepach i historia ceny." if porownanie else "Historia ceny z naszych zapisów."))
     schema = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": nazwa, "item": f"{baza}/"},
         {"@type": "ListItem", "position": 2, "name": r["tytul"], "item": url}]}]
     if aktualna:
-        schema.append({"@context": "https://schema.org", "@type": "Product", "name": r["tytul"], "image": foto_url, "url": url,
+        schema.append({"@context": "https://schema.org", "@type": "Product", "name": tytul, **({"description": ". ".join(fakty)} if fakty else {}), "image": foto_url, "url": url,
                        **({"brand": {"@type": "Brand", "name": aktualna.marka}} if aktualna.marka else {}),
-                       "offers": {"@type": "Offer", "price": f"{cena:.2f}", "priceCurrency": "PLN",
+                       "offers": {"@type": "Offer", "price": f"{cena:.2f}", "priceCurrency": "PLN", "availability": "https://schema.org/InStock",
                                   "seller": {"@type": "Organization", "name": r["sklep"]}}})
     ld = json.dumps(schema, ensure_ascii=False).replace("<", "\\u003c")
 
@@ -151,9 +155,9 @@ def _strona(r, cfg: dict, teraz: datetime, punkty: list, oferty: list, wpis: dic
 {s._naglowek(cfg, False)}
 <main class="w"><p class="sciezka"><a href="index.html">{e(nazwa)}</a> / {e(dzial)}. Reklama, linki do sklepów są <a href="informacje.html">afiliacyjne</a>.</p>
 <article class="pr biale"><div class="fot"><img src="{e(foto)}" alt="{e(r['tytul'])}"></div>
-<div><h1>{e(r['tytul'])}</h1><p class="meta">{f"nr {r['nr']}, " if r['nr'] else ""}{e(r['sklep'] or '')}, {stan}</p>{haslo}{cechy}
+<div><h1>{e(tytul)}</h1><p class="meta">{f"nr {r['nr']}, " if r['nr'] else ""}{e(r['sklep'] or '')}, {stan}</p>{haslo}{cechy}
 <div class="ceny"><div class="cena">{zlote}<sup>{grosze} zł</sup></div></div>
-{kup}<br>{film}</div></article>
+{kup}<br>{lista}{film}</div></article>
 <div class="dwa">{hist}{porownanie}</div>{reszta}</main>
 {s._stopka(cfg, teraz)}
 </body></html>""", zmiana

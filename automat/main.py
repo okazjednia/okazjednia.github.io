@@ -110,14 +110,17 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
             tematy = []
             print(f"! strony tematyczne: {e}")
         strona_cfg["tematy"] = [(t["adres"], t["nazwa"]) for t in tematy]
+        strona_cfg["temat_produktu"] = tem.temat_produktu(tematy)
         strona_cfg["miniatury"] = kat.miniatury([*publikacje, *strona_cfg["katalog_produktow"],
                                                  *(w for t in tematy for w in t["pozycje"])], katalog)
         strona_cfg["filmy"] = kat.filmy(publikacje, katalog)
         na_stronie = {r["klucz"] for r in [*publikacje, *strona_cfg["katalog_produktow"]]}
         wpisy = karty.opisy(cfg.get("posty", "posty.yaml"), cfg.get("polecane", "polecane.yaml"))
         try:
+            # własne opisy tylko na podstrony; Pinterest i posty dalej biorą teksty z postów
+            opisane = {k: {**wpisy.get(k, {}), **w} for k, w in karty.opisy(cfg.get("opisy", "opisy.yaml")).items()}
             strona_cfg["adresy_produktow"] = karty.zapisz(
-                publikacje, strona_cfg, katalog, teraz, lambda k: baza.wykres(k, teraz, 365), produkty, wpisy)
+                publikacje, strona_cfg, katalog, teraz, lambda k: baza.wykres(k, teraz, 365), produkty, {**wpisy, **opisane})
         except Exception as e:  # przerwany przebieg nie zapisałby, co już wyszło na socialach
             print(f"! podstrony produktów: {e}")
         try:

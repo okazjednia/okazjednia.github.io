@@ -19,7 +19,7 @@ STYL = """
 .sciezka{font-size:14px;color:var(--szary);padding:12px 0}.poz{list-style:none;margin:0 0 28px;padding:0}
 .poz li{display:grid;grid-template-columns:120px 1fr auto auto;gap:22px;align-items:center;padding:16px 24px;border-top:1px solid var(--linia)}.poz li:first-child{border-top:0}
 .poz img{width:120px;height:100px;object-fit:contain}.poz h2{font-size:17px;line-height:1.35;font-weight:600}.poz h2 a{color:inherit}.poz small{display:block;font-size:14px;color:var(--szary);margin-top:4px}
-.poz .kw{font-size:22px;font-weight:700;white-space:nowrap}.poz .kup{margin:0}.nn{padding:20px 24px;margin-bottom:36px}.nn h2{font-size:19px;margin-bottom:8px}.nn a{display:inline-block;margin:4px 18px 4px 0}
+.poz .kw{font-size:22px;font-weight:700;white-space:nowrap}.poz .kup{margin:0}.nn{padding:20px 24px;margin-bottom:36px}.nn h2{font-size:19px;margin-bottom:8px}.py{padding:20px 28px;margin-bottom:28px}.py h2{font-size:19px}.py h3{font-size:16px;margin-top:16px}.py p{margin-top:4px;max-width:70ch;color:#3b3d42}.nn a{display:inline-block;margin:4px 18px 4px 0}
 @media(max-width:700px){.lt{padding:18px 16px}.lt h1{font-size:23px}.poz li{grid-template-columns:84px 1fr;gap:6px 14px;padding:14px 16px}.poz img{width:84px;height:84px;grid-row:1/3}.poz .kup{grid-column:1/3;width:100%;margin-top:6px}}
 """
 
@@ -42,7 +42,7 @@ def dobierz(plik: str | Path, produkty: list) -> list[dict]:
                 byly.add(kod)
                 pozycje.append({"p": p, "zdjecie": p.zdjecie, "oferty": w_sklepach(p.tytul, produkty)})
         if pozycje:
-            wynik.append({"adres": f"lista/{t['adres']}.html", "nazwa": t["nazwa"], "opis": t["opis"], "cena_do": t["cena_do"],
+            wynik.append({"adres": f"lista/{t['adres']}.html", "nazwa": t["nazwa"], "opis": t["opis"], "pytania": t.get("pytania") or [], "cena_do": t["cena_do"],
                           "ile": len(pozycje), "pozycje": pozycje[:ILE]})
     return wynik
 
@@ -71,6 +71,8 @@ def zapisz(tematy: list[dict], cfg: dict, katalog: str | Path, teraz: datetime, 
             {"@type": "ListItem", "position": 1, "name": nazwa, "item": f"{baza}/"},
             {"@type": "ListItem", "position": 2, "name": t["nazwa"], "item": url}]}], ensure_ascii=False).replace("<", "\\u003c")
         reszta = "".join(f'<a href="{x["adres"]}">{e(x["nazwa"])}</a>' for x in tematy if x is not t)
+        pyt = "".join(f"<h3>{e(q['p'])}</h3><p>{e(q['o'])}</p>" for q in t.get("pytania", []))
+        pyt = f'<section class="py biale"><h2>Jak wybrać</h2>{pyt}</section>' if pyt else ""
         ile = f"Pokazujemy {len(poz)} najtańszych z {t['ile']}" if t["ile"] > len(poz) else f"Liczba produktów na liście: {len(poz)}"
         (Path(katalog) / t["adres"]).write_text(f"""<!DOCTYPE html>
 <html lang="pl"><head><meta charset="utf-8"><base href="../"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -85,10 +87,20 @@ def zapisz(tematy: list[dict], cfg: dict, katalog: str | Path, teraz: datetime, 
 <div class="lt biale"><h1>{e(t['nazwa'])}</h1><p>{e(t['opis'])}</p>
 <p>{ile}, od najtańszego. Ceny z {teraz:%d.%m.%Y}, bez kosztów dostawy, tylko ze sklepów, z którymi współpracujemy.</p></div>
 <ol class="poz biale">{''.join(_pozycja(w, mini, adresy) for w in poz)}</ol>
-{f'<section class="nn biale"><h2>Inne zestawienia</h2>{reszta}</section>' if reszta else ''}</main>
+{pyt}{f'<section class="nn biale"><h2>Inne zestawienia</h2>{reszta}</section>' if reszta else ''}</main>
 {s._stopka(cfg, teraz)}
 </body></html>""", encoding="utf-8")
     zostaw = {Path(t["adres"]).name for t in tematy}
     for f in folder.glob("*.html"):
         if f.name not in zostaw:
             f.unlink()
+
+
+def temat_produktu(tematy: list[dict]) -> dict[str, tuple[str, str]]:
+    """{klucz produktu: (adres, nazwa) zestawienia, na którym jest}, także dla tego samego modelu z innych sklepów."""
+    wynik = {}
+    for t in tematy:
+        for w in t["pozycje"]:
+            for k in [w["p"].klucz, *(o.klucz for o in w["oferty"])]:
+                wynik.setdefault(k, (t["adres"], t["nazwa"]))
+    return wynik
