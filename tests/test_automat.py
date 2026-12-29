@@ -585,3 +585,21 @@ def test_awaria_feedu_nie_oznacza_wyprzedanych(tmp_path, monkeypatch):
                   "strona": {"katalog": "docs"}, "analiza": {"wlaczona": False}}, datetime(2026, 12, 29), na_sucho=True)
     assert widziane["niedostepne"] == {"a:1"}
 
+
+
+def test_wlasne_opisy_i_poradniki(tmp_path):
+    from types import SimpleNamespace as P
+    from automat import produkty as k, tematy as tm
+    p = P(klucz="i:1", sklep="i", tytul="iRobot Roomba 115 Combo", cena=519.0, url="https://x/1", marka="iRobot", zdjecie="https://x/1.jpg", kategoria="Odkurzacze")
+    (tmp_path / "t.yaml").write_text("- {adres: roboty, nazwa: Roboty do 1000 zł, tytul: roomba, cena_do: 1000, opis: Opis., pytania: [{p: 'Jaki <robot>?', o: Niski.}]}\n", encoding="utf-8")
+    t = tm.dobierz(tmp_path / "t.yaml", [p])
+    r = {"nr": 0, "klucz": p.klucz, "kiedy": "2026-12-22T06:00:00", "cena": p.cena, "url": p.url, "tytul": p.tytul, "tekst": "",
+         "zdjecie": p.zdjecie, "cena_odniesienia": None, "rabat": 0, "sklep": p.sklep, "kategoria": p.kategoria}
+    cfg = {"adres_strony": "https://okazje-dnia.pl", "katalog_produktow": [r], "temat_produktu": tm.temat_produktu(t)}
+    adr = k.zapisz([], cfg, tmp_path, TERAZ, lambda q: [], [p], {"i:1": {"tytul": "Robot sprzątający Roomba 115"}})
+    h = (tmp_path / adr["i:1"]).read_text(encoding="utf-8")
+    assert adr["i:1"] == "produkt/irobot-roomba-115-combo-1.html"  # adres się nie zmienia, bo Google już go zna
+    assert "<h1>Robot sprzątający Roomba 115</h1>" in h and 'href="lista/roboty.html"' in h and "<ul></ul>" not in h
+    tm.zapisz(t, cfg, tmp_path, TERAZ, adr)
+    l = (tmp_path / "lista" / "roboty.html").read_text(encoding="utf-8")
+    assert "Jak wybrać" in l and "Jaki &lt;robot&gt;?" in l
