@@ -5,21 +5,43 @@
   tytul: '^ekspres'
   cena_do: 500
   opis: Ekspres przelewowy zaparza od razu cały dzbanek i jest najtańszy. Kolbowy robi espresso pod ciśnieniem, ale kawę trzeba samemu nasypać i ubić. Kapsułkowy jest najwygodniejszy, za to kapsułki kosztują więcej niż zwykła kawa.
+  pytania:
+  - p: "Jaki ekspres do 500 zł do cappuccino?"
+    o: "Kolbowy z dyszą pary, bo nią spienisz mleko. Wymaga trochę wprawy."
+  - p: "Czy do ekspresu kolbowego potrzebny jest młynek?"
+    o: "Nie, można kupić kawę już zmieloną pod ekspres ciśnieniowy. Świeżo zmielona ma jednak więcej aromatu."
 - adres: frytkownice-beztluszczowe-do-300-zl
   nazwa: Frytkownice beztłuszczowe do 300 zł
   tytul: '^frytkownica beztłuszczowa'
   cena_do: 300
   opis: Dla jednej lub dwóch osób zwykle wystarcza kosz około 4 litrów. Dla rodziny lepszy będzie taki od 6 litrów w górę, bo jedzenie dobrze się piecze tylko wtedy, gdy leży w miarę luźno.
+  pytania:
+  - p: "Jaka pojemność frytkownicy dla 4 osób?"
+    o: "Najlepiej od 6 litrów. W mniejszej też się da, ale trzeba piec na dwa razy."
+  - p: "Czy frytkownica beztłuszczowa naprawdę nie potrzebuje oleju?"
+    o: "Mrożonki zwykle upieczesz bez dodatku. Do świeżych ziemniaków warto dodać łyżkę oleju, wtedy są bardziej chrupiące."
 - adres: roboty-sprzatajace-do-1000-zl
   nazwa: Roboty sprzątające do 1000 zł
-  tytul: '^robot sprz[ąa]taj'
+  tytul: '^(robot sprz[ąa]taj|irobot roomba)'
   cena_do: 1000
   opis: Przed zakupem sprawdź w sklepie, jak robot orientuje się w mieszkaniu i czy tylko odkurza, czy też mopuje. Zmierz też wysokość pod łóżkiem i kanapą, bo nie każdy model tam wjedzie.
+  pytania:
+  - p: "Jaki robot sprzątający do małego mieszkania?"
+    o: "Zacznij od powierzchni, którą producent podaje na jedno sprzątanie. Roomba 115 ma podane do 85 m², więc na mieszkanie tej wielkości wystarcza z zapasem."
+  - p: "Czy warto dopłacić do stacji opróżniającej?"
+    o: "Tak, jeśli nie chcesz wyrzucać kurzu po każdym sprzątaniu. Stacja zajmuje jednak więcej miejsca i trzeba do niej dokupować worki."
+  - p: "Czy robot wjedzie pod łóżko?"
+    o: "Porównaj wysokość robota z prześwitem pod meblem i zostaw zapas około centymetra. Roomba 115 ma 7,89 cm wysokości."
 - adres: odkurzacze-pionowe-do-500-zl
   nazwa: Odkurzacze pionowe do 500 zł
   tytul: '^odkurzacz pionowy'
   cena_do: 500
   opis: Są tu modele z przewodem i na baterię. W bateryjnych sprawdź czas pracy na mocniejszym biegu, bo sklepy często podają ten najdłuższy, na najsłabszym.
+  pytania:
+  - p: "Jaki odkurzacz pionowy do 500 zł wybrać?"
+    o: "Do codziennego sprzątania małego mieszkania wygodniejszy jest bateryjny. Do większej powierzchni i dywanów pewniejszy będzie model z przewodem, bo nie kończy mu się bateria."
+  - p: "Na co patrzeć poza mocą?"
+    o: "Na wagę, pojemność zbiornika na kurz i to, czy w zestawie jest szczotka do dywanów."
 - adres: suszarki-na-pranie-do-200-zl
   nazwa: Suszarki na pranie do 200 zł
   tytul: '^suszarka (na pranie|pegasus)'
@@ -46,3 +68,37 @@
   cena_do: 150
   opis: Nad stołem lampa zwykle wisi 60 do 80 cm nad blatem. Przed zakupem sprawdź w sklepie, czy przewód da się skrócić i czy żarówka jest w zestawie.
   produkty: ['domodes.pl:2574', 'domodes.pl:2576', 'domodes.pl:2592', 'domodes.pl:2593', 'domodes.pl:2591', 'domodes.pl:2221', 'domodes.pl:2220', 'domodes.pl:2429', 'domodes.pl:2433', 'domodes.pl:2291', 'domodes.pl:2796', 'domodes.pl:2814', 'domodes.pl:2102', 'domodes.pl:1863']
+- adres: wolnowary-do-400-zl
+  nazwa: Wolnowary do 400 zł
+  tytul: '^wolnowar'
+  cena_do: 400
+  opis: Wolnowar gotuje w niskiej temperaturze przez kilka godzin, dlatego dobrze nadaje się do gulaszu, zup i większych kawałków mięsa. Najważniejsze przy wyborze są pojemność i to, czy ma timer.
+  pytania:
+  - p: "Jaki wolnowar dla 4 osób?"
+    o: "Zwykle wystarcza od 4 do 5 litrów. Crock-Pot podaje dla modelu 4,7 litra 5 porcji, a dla 3,5 litra od 3 do 4 porcji."
+  - p: "Wolnowar z timerem czy bez?"
+    o: "Z timerem, jeśli danie ma się gotować, gdy jesteś poza domem. Modele z timerem po gotowaniu zwykle same przechodzą na podtrzymywanie ciepła. Tańszy model z pokrętłem trzeba przełączyć samodzielnie."
+  - p: "Ile prądu zużywa wolnowar?"
+    o: "Modele z tej listy, dla których znamy moc, mają około 220 do 240 W na mocniejszym poziomie. Osiem godzin pracy z taką mocą to najwyżej około 1,9 kWh."
+  - p: "Czy naczynie z wolnowaru można włożyć do piekarnika?"
+    o: "Kamionkowe naczynia Crock-Pot zwykle tak, ale nie wolno ich stawiać na palniku. Przed użyciem sprawdź instrukcję swojego modelu."
+- adres: roboty-planetarne-do-1000-zl
+  nazwa: Roboty planetarne do 1000 zł
+  tytul: '^robot planetarny'
+  cena_do: 1000
+  opis: Robot planetarny przydaje się, gdy często pieczesz ciasto drożdżowe albo chleb. Przed zakupem sprawdź wielkość misy, miejsce na blacie i końcówki, które są w zestawie.
+  pytania:
+  - p: "Jaka misa w robocie planetarnym?"
+    o: "Do domowego pieczenia zwykle wystarcza od 4 do 5 litrów. Większa przyda się, gdy robisz podwójne porcje."
+  - p: "Jakie końcówki są potrzebne?"
+    o: "Hak do ciasta drożdżowego, mieszadło do kruchego i rózga do piany oraz kremów."
+- adres: opiekacze-do-kanapek-do-200-zl
+  nazwa: Opiekacze do kanapek do 200 zł
+  tytul: 'opiekacz'
+  cena_do: 200
+  opis: Najprostsze opiekacze robią tylko kanapki w trójkąty. Modele 3 w 1 mają wymienne płyty, więc zrobisz w nich też gofry i coś z grilla.
+  pytania:
+  - p: "Jaki opiekacz wybrać: zwykły czy 3 w 1?"
+    o: "Zwykły jest tańszy i mniejszy. Model 3 w 1 opłaca się, jeśli naprawdę będziesz robić też gofry albo grillować."
+  - p: "Jak czyścić opiekacz?"
+    o: "Najwygodniej, gdy płyty da się wyjąć. Przy stałych płytach poczekaj, aż ostygną, i przetrzyj je wilgotną ściereczką."

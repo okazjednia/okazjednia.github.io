@@ -1,0 +1,33 @@
+# Krótkie własne opisy na strony produktów, których nie było jeszcze w postach. Cechy są z opisów sklepów.
+# tytul (nieobowiązkowy) = nazwa w Google i na stronie, gdy sklep nie napisał, co to za przedmiot.
+- {sklep: irobot.pl, id: "815", tytul: "Robot sprzątający iRobot Roomba 115 Combo czarny", haslo: "Odkurza i mopuje, a jest na tyle niski, że wjedzie pod wiele mebli.",
+   fakty: ["Wysokość 7,89 cm", "Powierzchnia do 85 m²", "Moc ssąca 15 000 Pa według producenta", "Do 3 map mieszkania w aplikacji", "Strefy bez wjazdu i bez mopowania", "Sam wraca do stacji ładowania"]}
+- {sklep: irobot.pl, id: "813", tytul: "Robot sprzątający iRobot Roomba 115 Combo ze stacją AutoEmpty", haslo: "Ten sam robot co Roomba 115, ale ze stacją, która sama opróżnia jego pojemnik na kurz.",
+   fakty: ["Stacja opróżnia robota, według producenta wystarcza do 90 dni", "Odkurza i mopuje", "Wysokość 7,89 cm", "Powierzchnia do 85 m²", "Do 3 map mieszkania w aplikacji"]}
+- {sklep: irobot.pl, id: "826", tytul: "Robot sprzątający iRobot Roomba Plus 415 Combo ze stacją AutoWash"}
+- {sklep: crockpot.pl, id: "1781", haslo: "Prosty wolnowar bez programowania: wkładasz składniki i przekręcasz pokrętło.",
+   fakty: ["Pojemność 4,3 l", "Trzy ustawienia: LOW, HIGH i WARM", "Bez timera, wyłączasz go samodzielnie", "Naczynie i pokrywa do piekarnika", "Naczynie i pokrywa do zmywarki"]}
+- {sklep: crockpot.pl, id: "1782", haslo: "Duży wolnowar z blokadą pokrywy, żeby zabrać gotowe danie w gości.",
+   fakty: ["Pojemność 6,6 l", "Zatrzaski trzymają pokrywę podczas przenoszenia", "Timer do 20 godzin", "Po gotowaniu sam podtrzymuje ciepło", "Naczynie i pokrywa do zmywarki"]}
+- {sklep: crockpot.pl, id: "470", haslo: "Wolnowar z uchylną pokrywą i timerem.",
+   fakty: ["Pojemność 4,7 l, według producenta 5 porcji", "Moc 220 W na poziomie HIGH", "Timer i automatyczne podgrzewanie", "Naczynie do piekarnika i zmywarki", "Waży 4,9 kg"]}
+- {sklep: crockpot.pl, id: "610", haslo: "Podajesz rodzaj dania, ilość i godzinę obiadu, a wolnowar sam dobiera gotowanie.",
+   fakty: ["Pojemność 5,6 l, według producenta 7 porcji", "Planowanie do 12 godzin naprzód", "Jest też zwykły tryb z timerem", "Sam podtrzymuje ciepło", "Moc 240 W na poziomie HIGH"]}
+- {sklep: breville-polska.pl, id: "1734", haslo: "Mały opiekacz nie tylko do kanapek.",
+   fakty: ["Kanapki, gofry, pancakes i omlety", "Lampki pokazują, kiedy jest gotowy", "Zajmuje mało miejsca"]}
+- {sklep: breville-polska.pl, id: "1473", haslo: "Wąski ekspres kolbowy do małej kuchni.",
+   fakty: ["Pompa 15 barów", "Pojedyncza lub podwójna porcja jednym ruchem pokrętła", "Dysza pary do ręcznego spieniania mleka", "Regulacja temperatury PID"]}
+- {sklep: elektroguru.com, id: "2634", haslo: "Frytkownica z koszem w sam raz dla jednej lub dwóch osób.",
+   fakty: ["Pojemnik 4,2 l z rusztem", "8 programów automatycznych", "Przypomina o potrząśnięciu", "Podtrzymuje ciepło po pieczeniu"]}
+- {sklep: elektroguru.com, id: "2585", haslo: "Ekspres kolbowy na kawę mieloną.",
+   fakty: ["Jedna lub dwie filiżanki", "Ilość kawy ustawiasz samodzielnie", "Podaje też gorącą wodę", "Przypomina o odkamienianiu"]}
+- {sklep: eta-sklep.pl, id: "729", haslo: "Wygładza ubrania na wieszaku, bez rozkładania deski.",
+   fakty: ["Do 15 minut pary na jednym zbiorniku", "Zbiornik około 264 ml", "Waży 940 g", "Moc 1500 W", "Przewód 1,7 m"]}
+- {sklep: eta-sklep.pl, id: "369", haslo: "Myje podłogę parą, gotowy po pół minuty.",
+   fakty: ["Para po 30 sekundach", "Zbiornik 400 ml", "Do 15 minut pracy na jednym zbiorniku", "Moc 1500 W"]}
+- {sklep: eta-sklep.pl, id: "982", haslo: "Kanapki, gofry i grill w jednym urządzeniu.",
+   fakty: ["3 pary wymiennych płyt", "Płyty 285 × 156 mm", "Powłoka nieprzywierająca", "Można przechowywać na stojąco", "Moc 980 W"]}
+- {sklep: eta-sklep.pl, id: "897", haslo: "Klasyczny czajnik dla całej rodziny.",
+   fakty: ["Pojemność 1,7 l", "Moc 1850–2200 W", "Sam się wyłącza po zagotowaniu", "Wskaźnik poziomu wody"]}
+- {sklep: eta-sklep.pl, id: "788", haslo: "Do włosów i brody, z kablem albo bez.",
+   fakty: ["Do 80 minut na baterii", "Ładuje się 1,5 godziny", "Długość bez nasadek od 0,5 do 2,5 mm", "Wyświetlacz pokazuje baterię"]}
