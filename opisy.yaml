@@ -4,7 +4,8 @@
    fakty: ["Wysokość 7,89 cm", "Powierzchnia do 85 m²", "Moc ssąca 15 000 Pa według producenta", "Do 3 map mieszkania w aplikacji", "Strefy bez wjazdu i bez mopowania", "Sam wraca do stacji ładowania"]}
 - {sklep: irobot.pl, id: "813", tytul: "Robot sprzątający iRobot Roomba 115 Combo ze stacją AutoEmpty", haslo: "Ten sam robot co Roomba 115, ale ze stacją, która sama opróżnia jego pojemnik na kurz.",
    fakty: ["Stacja opróżnia robota, według producenta wystarcza do 90 dni", "Odkurza i mopuje", "Wysokość 7,89 cm", "Powierzchnia do 85 m²", "Do 3 map mieszkania w aplikacji"]}
-- {sklep: irobot.pl, id: "826", tytul: "Robot sprzątający iRobot Roomba Plus 415 Combo ze stacją AutoWash"}
+- {sklep: irobot.pl, id: "826", tytul: "Robot sprzątający iRobot Roomba Plus 415 Combo ze stacją AutoWash", haslo: "Odkurza i mopuje obrotowymi padami, a stacja sama je pierze i suszy.",
+   fakty: ["Stacja opróżnia robota, pierze pady i suszy je ciepłym powietrzem", "Dwa obrotowe pady mopujące", "Moc ssąca do 20 000 Pa według producenta", "Do 3 map mieszkania", "Kolor biały"]}
 - {sklep: crockpot.pl, id: "1781", haslo: "Prosty wolnowar bez programowania: wkładasz składniki i przekręcasz pokrętło.",
    fakty: ["Pojemność 4,3 l", "Trzy ustawienia: LOW, HIGH i WARM", "Bez timera, wyłączasz go samodzielnie", "Naczynie i pokrywa do piekarnika", "Naczynie i pokrywa do zmywarki"]}
 - {sklep: crockpot.pl, id: "1782", haslo: "Duży wolnowar z blokadą pokrywy, żeby zabrać gotowe danie w gości.",
@@ -31,3 +32,27 @@
    fakty: ["Pojemność 1,7 l", "Moc 1850–2200 W", "Sam się wyłącza po zagotowaniu", "Wskaźnik poziomu wody"]}
 - {sklep: eta-sklep.pl, id: "788", haslo: "Do włosów i brody, z kablem albo bez.",
    fakty: ["Do 80 minut na baterii", "Ładuje się 1,5 godziny", "Długość bez nasadek od 0,5 do 2,5 mm", "Wyświetlacz pokazuje baterię"]}
+- {sklep: breville-polska.pl, id: "1249", haslo: "Duża frytkownica na obiad dla całej rodziny.",
+   fakty: ["Pojemność 9 l", "6 programów: frytki, kurczak, warzywa, steki, ryby i pieczenie", "Moc 1700 W, do 200°C", "Timer do 90 minut", "Wyjmowane części do zmywarki"]}
+- {sklep: breville-polska.pl, id: "1250", haslo: "Piecze gorącym powietrzem i gotuje na parze.",
+   fakty: ["Kosz 7 l", "Zbiornik na wodę 1,4 l, do 90 minut gotowania na parze", "6 programów automatycznych", "Moc 1700 W", "Kosz i tacka do zmywarki"]}
+- {sklep: domodes.pl, id: "2697", haslo: "Mała metalowa lampka na stolik przy łóżku.",
+   fakty: ["Szerokość 20 cm, wysokość 16 cm", "Dwie żarówki G9 LED, trzeba je dokupić", "Biały metal", "36 miesięcy gwarancji"]}
+- {sklep: domodes.pl, id: "2548", haslo: "Kinkiet z dwoma światłami: jedno skierujesz, gdzie chcesz, drugie świeci miękko.",
+   fakty: ["Regulowany reflektor i osobna taśma LED", "Wysokość 47 cm, szerokość 14 cm", "Ciepłe światło 3000 K", "Czarny metal i dymione szkło", "Wersja lewa albo prawa", "Stopień ochrony IP20, więc w łazience tylko z dala od wody"]}
+- {sklep: domodes.pl, id: "1341", haslo: "Mleczna kula na smukłej nodze do salonu albo sypialni.",
+   fakty: ["Kula ma 30 cm średnicy", "Wysokość 145 cm", "Jedna żarówka E27", "Białe szkło i metal w kolorze mosiądzu"]}
+- {sklep: elektroguru.com, id: "1708", haslo: "Szklany czajnik z podświetleniem.",
+   fakty: ["Pojemność 1,7 l", "Moc 2200 W", "Sam się wyłącza", "Ma filtr", "Kolor biały"]}
+- {sklep: Leifheit, id: "87028", tytul: "Myjka do szyb i ram Leifheit 4w1", haslo: "Myje szybę razem z ramą, a potem ściąga wodę.",
+   fakty: ["Szerokość 32 cm", "Trzy kąty nachylenia", "Nakładka na rzep, łatwo ją zdjąć", "Pasuje do drążków Leifheit Click", "3 lata gwarancji"]}
+- {sklep: elektroguru.com, id: "2451", haslo: "Nieduża mikrofalówka do podgrzewania i rozmrażania.",
+   fakty: ["Pojemność 20 l", "Moc mikrofal 700 W", "8 programów automatycznych", "Opóźniony start i blokada przed dziećmi", "Wymiary 451 × 348 × 258 mm"]}
+- {sklep: Leifheit, id: "63853", tytul: "Waga łazienkowa Soehnle Style Sense Comfort 100", haslo: "Stajesz na wadze i od razu widzisz wynik, bez włączania.",
+   fakty: ["Do 180 kg", "Dokładność odczytu do 100 g", "Sama się włącza i wyłącza", "Duże cyfry na wyświetlaczu", "Baterie w zestawie"]}
+- {sklep: elektroguru.com, id: "2088", haslo: "Pierwszy aparat dla dziecka, z ramkami do zdjęć.",
+   fakty: ["Nagrywa filmy Full HD", "Cyfrowe ramki do zdjęć", "Diody LED do zdjęć w ciemniejszych miejscach", "Karta microSD do 32 GB", "Wbudowana bateria"]}
+- {sklep: eta-sklep.pl, id: "260", haslo: "Mały elektryczny młynek na jedno parzenie kawy.",
+   fakty: ["Mieści 50 g kawy", "Moc 150 W", "Nóż i komora ze stali nierdzewnej", "Przezroczysta pokrywa", "Przewód 0,9 m"]}
+- {sklep: eta-sklep.pl, id: "582", haslo: "Niska czarna lodówka w stylu retro, z zamrażalnikiem.",
+   fakty: ["Lodówka 92 l, zamrażalnik 18 l", "Wysokość 90 cm, szerokość 55,2 cm, głębokość 61,7 cm", "Klasa energetyczna E, 146 kWh rocznie", "Głośność 38 dB", "Szklane półki i światło LED"]}
