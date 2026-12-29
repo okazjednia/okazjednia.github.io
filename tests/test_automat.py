@@ -551,3 +551,37 @@ def test_kanal_pinterest(tmp_path):
     x = ET.parse(tmp_path / "pinterest.xml").getroot().find("channel/item")
     assert x.findtext("link") == "https://okazje-dnia.pl/produkt/5.html" and "Reklama" in x.findtext("description")
     assert Image.open(tmp_path / "media/nr5/pin.jpg").size == (1080, 1620)
+
+
+def test_wyprzedane_z_postow(tmp_path):
+    from automat import produkty as k, strona
+    w = lambda n, rabat=0: dict(nr=n, klucz=f"s:{n}", kiedy="2026-12-20T10:00:00", cena=100.0, tytul=f"Lampa {n}", tekst="t", url=f"https://x/{n}",
+                                zdjecie="https://x/z.jpg", cena_odniesienia=200.0 if rabat else None, rabat=rabat, sklep="s", kategoria="Lampy")
+    rows, teraz = [w(n, 50 if n == 1 else 0) for n in range(1, 6)], datetime(2026, 12, 29)
+    h = strona.generuj(rows, {"niedostepne": {"s:1"}}, teraz)
+    assert h.count(strona.BRAK) == 1 and "https://x/1" not in h and 'id="p1"' in h and "50% taniej" not in h
+    assert strona.BRAK not in strona.generuj(rows, {}, teraz)
+    assert strona.BRAK in strona.generuj(rows, {"niedostepne": {r["klucz"] for r in rows}}, teraz)
+    adr = k.zapisz(rows, {"niedostepne": {"s:1"}}, tmp_path, teraz, lambda q: [], [], {})
+    assert strona.BRAK in (tmp_path / adr["s:1"]).read_text() and strona.BRAK not in (tmp_path / adr["s:2"]).read_text()
+
+
+def test_awaria_feedu_nie_oznacza_wyprzedanych(tmp_path, monkeypatch):
+    from automat import main
+    P = lambda s, i: Produkt(id=i, tytul=f"Lampa {s}{i}", url=f"https://x/{s}{i}", cena=100.0, zdjecie="", kategoria="Lampy", sklep=s)
+    monkeypatch.chdir(tmp_path)
+    baza = Baza("ceny.db")
+    from automat.deals import Okazja
+    for s in ("a", "b", "c"):
+        baza.zapisz_publikacje(Okazja(P(s, "1"), 100.0, None, 0, "polecane"), "t", datetime(2026, 12, 20))
+    def feed(f):
+        if f["sklep"] == "b":
+            raise OSError("awaria")
+        return [P("a", "2")] if f["sklep"] == "a" else []
+    monkeypatch.setattr(main, "wczytaj_feed", feed)
+    widziane = {}
+    monkeypatch.setattr(main.publishers, "strona", lambda pub, cfg, *a: widziane.update(cfg))
+    main.uruchom({"baza": "ceny.db", "feedy": [{"sklep": x} for x in "abc"], "social": {"wlaczone": False},
+                  "strona": {"katalog": "docs"}, "analiza": {"wlaczona": False}}, datetime(2026, 12, 29), na_sucho=True)
+    assert widziane["niedostepne"] == {"a:1"}
+
