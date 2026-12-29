@@ -16,3 +16,11 @@
    nazwa: "Leifheit Pegasus Ultra Mobile",
    fakty: ["23 metry suszenia", "Mieści dwa wsady pralki", "Kółka skręcają o 360°"],
    ujecia: [[4, .54, .55, .667, .56, .55, .6], [3, .45, .5, .667, .55, .5, .667], [5, .42, .5, .667, .52, .5, .667], [8, .42, .5, .667, .52, .55, .55], null], tagi: [pranie, dom]}
+- {od: "2026-12-30 06:00", sklep: irobot.pl, id: "815", haslo: "Robot, który wjedzie pod kanapę",
+   nazwa: "Robot sprzątający Roomba 115",
+   fakty: ["Odkurza i mopuje", "Ma tylko 7,89 cm wysokości", "Strefy ustawiasz w aplikacji"],
+   ujecia: [[8, .5, .5, .8, .45, .56, .66], [10, .55, .5, .78, .62, .42, .6], [3, .5, .46, .7, .5, .46, .58], [9, .5, .55, .78, .45, .6, .64], null], tagi: [sprzątanie, dom]}
+- {od: "2026-12-30 14:00", sklep: crockpot.pl, id: "1781", haslo: "Zupa i gulasz bez pośpiechu",
+   nazwa: "Wolnowar Crock-Pot 4,3 l",
+   fakty: ["Trzy ustawienia na pokrętle", "Naczynie wstawisz do piekarnika", "Umyjesz je w zmywarce"],
+   ujecia: [[4, .55, .5, .8, .62, .5, .64], [0, .5, .55, .7, .49, .62, .46], [9, .5, .5, .8, .5, .5, .66], [6, .5, .5, .8, .5, .42, .64], null], tagi: [gotowanie, kuchnia]}
