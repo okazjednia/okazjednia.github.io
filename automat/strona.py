@@ -51,6 +51,7 @@ select{font:16px inherit;font-family:inherit;height:44px;border:1px solid #b9bcc
 .ile{font-size:14px;color:var(--szary);line-height:1.35;margin-top:8px;min-height:19px}.ile strong{color:#b3200d}
 .wyk{margin-top:14px;width:100%;max-width:340px;font-size:13px;color:var(--szary)}.wyk svg{display:block;width:100%;height:58px;margin-top:4px}
 .kup{display:flex;align-items:center;justify-content:center;height:46px;padding:0 26px;border-radius:4px;text-decoration:none;margin-top:14px}.siatka .kup{width:100%}
+.brak-kup,.brak-kup:hover{background:#e6e8eb;color:#4a4d53;cursor:default}.pr .brak-kup{display:inline-flex}
 .waskie .siatka{grid-template-columns:1fr}.k.szeroki{flex-direction:row;gap:28px;padding:20px 24px}.szeroki .fot{width:260px;height:240px;flex:none}
 .szeroki .tr{margin:0;justify-content:center}.waskie .siatka .kup{width:auto}.waskie .siatka .ceny{margin-top:0}
 .pusto{grid-column:1/-1;padding:40px 24px}
@@ -176,13 +177,18 @@ def _wykres(punkty: list) -> str:
             f'<path d="M{x(len(ceny) - 1.6):.1f} {y(ceny[-1]):.1f}H300" stroke="#d23b26" stroke-width="5" vector-effect="non-scaling-stroke"/></svg></div>')
 
 
-def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "h3", mini: dict = {}, kolej: int = 0, podstr: dict = {}) -> str:
+BRAK = '<span class="kup brak-kup">Chwilowo niedostępne</span>'
+
+
+def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "h3", mini: dict = {}, kolej: int = 0, podstr: dict = {}, brak: bool = False) -> str:
     duze = klasa.startswith(("k glowny", "k biale szeroki"))
     adres = r["zdjecie"] if duze else mini.get(r["zdjecie"], r["zdjecie"])
     zdj = (f'<img src="{e(adres)}" alt="" loading="lazy" onerror="this.remove()">' if r["zdjecie"] else "")
     zlote, grosze = f"{r['cena']:.2f}".split(".")
     zlote = f"{int(zlote):,}".replace(",", "&nbsp;")
-    if r["rabat"]:
+    if brak:
+        ile = "cena z dnia, w którym go pokazaliśmy"
+    elif r["rabat"]:
         ile = f'zwykle ok. {zl(r["cena_odniesienia"])}, <strong>{proc(round(r["rabat"]))}% taniej</strong>'
     else:
         ile = "<span>polecane</span>, bez obniżki" if r["nr"] else "aktualna cena w sklepie"
@@ -194,11 +200,13 @@ def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "
     opis = f'<p class="opis-p">{e(opis)}</p>' if len(opis) > 20 else ""
     wykres = _wykres(historia.get(r["klucz"], [])) if pelna and r["rabat"] else ""
     tytul = f'<a href="{podstr[r["klucz"]]}">{e(r["tytul"])}</a>' if r["klucz"] in podstr else e(r["tytul"])
-    return f"""<article class="{klasa}{' obn' if r['rabat'] else ''}"{id_} data-kat="{e(_kategoria(r['kategoria']))}" data-rabat="{r['rabat']}" data-cena="{r['cena']}" data-nr="{r['nr'] or -kolej}">
+    kup = (BRAK if brak else f'<a class="kup" href="{e(r["url"])}" rel="sponsored nofollow noopener" target="_blank" '
+           f'aria-label="Do sklepu: {e(r["tytul"])}">Do sklepu</a>')
+    return f"""<article class="{klasa}{' obn' if r['rabat'] and not brak else ''}"{id_} data-kat="{e(_kategoria(r['kategoria']))}" data-rabat="{r['rabat']}" data-cena="{r['cena']}" data-nr="{r['nr'] or -kolej}">
 <div class="fot">{zdj}</div><div class="tr"><{h}>{tytul}</{h}>
 <p class="meta">{meta}</p>{opis}
 <div class="ceny"><div class="cena">{zlote}<sup>{grosze} zł</sup></div></div><p class="ile">{ile}</p>{wykres}
-<a class="kup" href="{e(r['url'])}" rel="sponsored nofollow noopener" target="_blank" aria-label="Do sklepu: {e(r['tytul'])}">Do sklepu</a></div></article>"""
+{kup}</div></article>"""
 
 
 def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
@@ -214,13 +222,15 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
         f'<button class="chip" data-kat="{e(k)}" aria-pressed="false">{e(k)}</button>' for k in kategorie)
 
     historia, podstr = cfg.get("historia", {}), cfg.get("adresy_produktow", {})
+    nie = cfg.get("niedostepne", ())
     malo = len(rows) < 4  # przy kilku produktach szerokie kafle z opisem zamiast pustej siatki
     karty = [_karta(r, "k biale szeroki" if malo else "k biale", historia, malo,
-                    f' id="p{r["nr"]}"' if r["nr"] else "", mini=mini, kolej=n, podstr=podstr) for n, r in enumerate(rows)]
-    obnizki = sorted((r for r in rows if r["rabat"]), key=lambda r: r["rabat"], reverse=True)
+                    f' id="p{r["nr"]}"' if r["nr"] else "", mini=mini, kolej=n, podstr=podstr, brak=r["klucz"] in nie) for n, r in enumerate(rows)]
+    obnizki = sorted((r for r in rows if r["rabat"] and r["klucz"] not in nie), key=lambda r: r["rabat"], reverse=True)
     top = ""
     if not malo:
-        glowny = next((r for r in rows if r["rabat"]), rows[0])  # najnowsza obniżka, a bez obniżek najnowszy produkt
+        jest = [r for r in rows if r["klucz"] not in nie] or rows
+        glowny = next((r for r in jest if r["rabat"]), jest[0])  # najnowsza obniżka, a bez obniżek najnowszy produkt
         lista = [r for r in obnizki if r is not glowny][:4]
         if len(lista) >= 3:
             bok = "<h2>Największe obniżki</h2>" + "".join(
@@ -230,7 +240,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
             bok = ("<h2>Jak czytać ceny</h2><p><b>Cena na żółtym tle</b> to obniżka. Sprawdziliśmy ją we własnych zapisach cen.</p>"
                    "<p><b>Polecane</b> to produkty bez obniżki, w zwykłej cenie sklepu.</p>"
                    "<p><b>Numer</b> przy produkcie jest taki sam jak w naszym poście. Możesz go wpisać w wyszukiwarkę.</p>")
-        top = f'<div class="top">{_karta(glowny, "k glowny biale", historia, True, "", "h2", podstr=podstr)}<aside class="bok biale">{bok}</aside></div>'
+        top = f'<div class="top">{_karta(glowny, "k glowny biale", historia, True, "", "h2", podstr=podstr, brak=glowny["klucz"] in nie)}<aside class="bok biale">{bok}</aside></div>'
 
     filmy = "".join(
         f'<figure><video controls preload="none" playsinline poster="media/nr{r["nr"]}/okladka.jpg" src="media/nr{r["nr"]}/film.mp4" '

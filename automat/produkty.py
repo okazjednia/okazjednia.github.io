@@ -104,6 +104,9 @@ def _strona(r, cfg: dict, teraz: datetime, punkty: list, oferty: list, wpis: dic
     haslo = f'<p class="opis-p">{e(wpis["haslo"])}</p>' if wpis else ""
     stan = "cena sprawdzona " + f'<span data-kiedy="{teraz.isoformat()}">{teraz:%d.%m.%Y}</span>' if aktualna else \
         f"cena z {_data(r['kiedy'][:10])}, teraz nie ma go w ofercie sklepu"
+    kup = (s.BRAK if r["klucz"] in cfg.get("niedostepne", ()) else
+           f'<a class="kup" style="display:inline-flex" href="{e(link)}" rel="sponsored nofollow noopener" target="_blank">'
+           f'Do sklepu {e(r["sklep"] or "")}</a>')
     film = (f'<video controls preload="none" playsinline poster="media/nr{r["nr"]}/okladka.jpg" src="media/nr{r["nr"]}/film.mp4" '
             f'aria-label="Film: {e(r["tytul"])}"></video>') if r["nr"] in cfg.get("filmy", ()) else ""
 
@@ -150,7 +153,7 @@ def _strona(r, cfg: dict, teraz: datetime, punkty: list, oferty: list, wpis: dic
 <article class="pr biale"><div class="fot"><img src="{e(foto)}" alt="{e(r['tytul'])}"></div>
 <div><h1>{e(r['tytul'])}</h1><p class="meta">{f"nr {r['nr']}, " if r['nr'] else ""}{e(r['sklep'] or '')}, {stan}</p>{haslo}{cechy}
 <div class="ceny"><div class="cena">{zlote}<sup>{grosze} zł</sup></div></div>
-<a class="kup" style="display:inline-flex" href="{e(link)}" rel="sponsored nofollow noopener" target="_blank">Do sklepu {e(r['sklep'] or '')}</a><br>{film}</div></article>
+{kup}<br>{film}</div></article>
 <div class="dwa">{hist}{porownanie}</div>{reszta}</main>
 {s._stopka(cfg, teraz)}
 </body></html>""", zmiana

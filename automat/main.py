@@ -18,12 +18,14 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
     teraz = teraz or datetime.now(timezone.utc).replace(tzinfo=None)  # wszędzie UTC, strona przelicza na czas polski
     baza = Baza(cfg.get("baza", "dane/ceny.db"))
 
-    produkty = []
+    produkty, wczytane = [], set()
     for feed in cfg["feedy"]:
         try:
             lista = wczytaj_feed(feed)
             print(f"• {feed['sklep']}: {len(lista)} produktów")
             produkty += lista
+            if lista:
+                wczytane.add(feed["sklep"])
         except Exception as e:  # jeden zepsuty feed nie zatrzymuje reszty
             print(f"! {feed['sklep']}: nie udało się wczytać feedu ({e})")
 
@@ -97,6 +99,9 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
     if kanaly.get("strona", True):
         strona_cfg = dict(cfg.get("strona", {}), ranking_kategorii=analiza.kolejnosc_kategorii(rank),
                           historia={r["klucz"]: baza.wykres(r["klucz"], teraz) for r in publikacje if r["rabat"]})
+        # tylko sklepy z wczytanym feedem: awaria feedu nie może oznaczyć wszystkiego jako wyprzedane
+        w_feedzie = {p.klucz for p in produkty}
+        strona_cfg["niedostepne"] = {r["klucz"] for r in publikacje if r["klucz"].split(":")[0] in wczytane and r["klucz"] not in w_feedzie}
         strona_cfg["katalog_produktow"] = kat.wybierz(cfg.get("katalog", "katalog.yaml"), produkty,
                                                       {r["klucz"] for r in publikacje}, teraz)
         try:
@@ -120,7 +125,7 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
         except Exception as e:
             print(f"! strony tematyczne: {e}")
         try:
-            pinterest.zapisz(publikacje, strona_cfg, katalog, strona_cfg.get("adresy_produktow", {}), wpisy)
+            pinterest.zapisz([r for r in publikacje if r["klucz"] not in strona_cfg["niedostepne"]], strona_cfg, katalog, strona_cfg.get("adresy_produktow", {}), wpisy)
         except Exception as e:
             print(f"! kanał dla Pinteresta: {e}")
         publishers.strona(publikacje, strona_cfg, katalog, teraz)
