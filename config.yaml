@@ -21,6 +21,16 @@ feedy:
   - sklep: Leifheit
     format: ceneo
     zrodlo: "https://xml.weben1.com/xml/7cfc8faa-3ddc-484f-bcb0-390389c1f215.xml?schema=6"
+  - sklep: crockpot.pl
+    format: ceneo
+    zrodlo: "https://xml.weben1.com/xml/707716d3-ed60-4475-9557-e51907f1f048.xml?schema=6"
+  - sklep: breville-polska.pl
+    format: ceneo
+    zrodlo: "https://xml.weben1.com/xml/20264a58-655e-4344-8642-fedae380981a.xml?schema=6"
+  - sklep: irobot.pl
+    format: ceneo
+    min_cena: 500           # same roboty, bez części zamiennych
+    zrodlo: "https://xml.weben1.com/xml/8a312279-5443-405c-8c79-27d22d62ebb8.xml?schema=6"
     # zrodlo: https://feed.siec-afiliacyjna.example/twoj-feed.xml
     # szablon_linku: "https://siec.example/klik?aff=TWOJ_ID&url={url}"
 
