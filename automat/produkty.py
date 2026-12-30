@@ -111,6 +111,8 @@ def _strona(r, cfg: dict, teraz: datetime, punkty: list, oferty: list, wpis: dic
     film = (f'<video controls preload="none" playsinline poster="media/nr{r["nr"]}/okladka.jpg" src="media/nr{r["nr"]}/film.mp4" '
             f'aria-label="Film: {e(r["tytul"])}"></video>') if r["nr"] in cfg.get("filmy", ()) else ""
 
+    kod = s._kod(cfg.get("kody", {}).get(r["klucz"]), cena) if aktualna else ""
+
     porownanie = ""
     if len(oferty) > 1:
         wiersze = "".join(
@@ -156,7 +158,7 @@ def _strona(r, cfg: dict, teraz: datetime, punkty: list, oferty: list, wpis: dic
 <main class="w"><p class="sciezka"><a href="index.html">{e(nazwa)}</a> / {e(dzial)}. Reklama, linki do sklepów są <a href="informacje.html">afiliacyjne</a>.</p>
 <article class="pr biale"><div class="fot"><img src="{e(foto)}" alt="{e(r['tytul'])}"></div>
 <div><h1>{e(tytul)}</h1><p class="meta">{f"nr {r['nr']}, " if r['nr'] else ""}{e(r['sklep'] or '')}, {stan}</p>{haslo}{cechy}
-<div class="ceny"><div class="cena">{zlote}<sup>{grosze} zł</sup></div></div>
+<div class="ceny"><div class="cena">{zlote}<sup>{grosze} zł</sup></div></div>{kod}
 {kup}<br>{lista}{film}</div></article>
 <div class="dwa">{hist}{porownanie}</div>{reszta}</main>
 {s._stopka(cfg, teraz)}

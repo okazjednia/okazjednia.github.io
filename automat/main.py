@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from . import analiza, katalog as kat, pinterest, polecane, produkty as karty, publishers, social, tematy as tem
+from . import analiza, katalog as kat, pinterest, polecane, produkty as karty, publishers, social, strona, tematy as tem
 from .db import Baza
 from .deals import znajdz_okazje
 from .feeds import wczytaj_feed
@@ -102,6 +102,10 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
         # tylko sklepy z wczytanym feedem: awaria feedu nie może oznaczyć wszystkiego jako wyprzedane
         w_feedzie = {p.klucz for p in produkty}
         strona_cfg["niedostepne"] = {r["klucz"] for r in publikacje if r["klucz"].split(":")[0] in wczytane and r["klucz"] not in w_feedzie}
+        try:
+            strona_cfg["kody"] = strona.kody(cfg.get("kody", "kody.yaml"), teraz)
+        except Exception as e:
+            print(f"! kody rabatowe: {e}")
         strona_cfg["katalog_produktow"] = kat.wybierz(cfg.get("katalog", "katalog.yaml"), produkty,
                                                       {r["klucz"] for r in publikacje}, teraz)
         try:

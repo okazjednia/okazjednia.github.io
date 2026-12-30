@@ -5,7 +5,10 @@ import html
 import json
 from collections import Counter
 from datetime import datetime, timezone
+from pathlib import Path
 from zoneinfo import ZoneInfo
+
+import yaml
 
 from .writer import proc, zl
 
@@ -51,6 +54,7 @@ select{font:16px inherit;font-family:inherit;height:44px;border:1px solid #b9bcc
 .ile{font-size:14px;color:var(--szary);line-height:1.35;margin-top:8px;min-height:19px}.ile strong{color:#b3200d}
 .wyk{margin-top:14px;width:100%;max-width:340px;font-size:13px;color:var(--szary)}.wyk svg{display:block;width:100%;height:58px;margin-top:4px}
 .kup{display:flex;align-items:center;justify-content:center;height:46px;padding:0 26px;border-radius:4px;text-decoration:none;margin-top:14px}.siatka .kup{width:100%}
+.kod{margin-top:10px;padding:8px 10px;border:1px dashed #b9861f;border-radius:4px;background:#fff8e8;font-size:14px;line-height:1.35}.kod small{display:block;color:var(--szary);font-size:12.5px}
 .brak-kup,.brak-kup:hover{background:#e6e8eb;color:#4a4d53;cursor:default}.pr .brak-kup{display:inline-flex}
 .waskie .siatka{grid-template-columns:1fr}.k.szeroki{flex-direction:row;gap:28px;padding:20px 24px}.szeroki .fot{width:260px;height:240px;flex:none}
 .szeroki .tr{margin:0;justify-content:center}.waskie .siatka .kup{width:auto}.waskie .siatka .ceny{margin-top:0}
@@ -180,7 +184,22 @@ def _wykres(punkty: list) -> str:
 BRAK = '<span class="kup brak-kup">Chwilowo niedostępne</span>'
 
 
-def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "h3", mini: dict = {}, kolej: int = 0, podstr: dict = {}, brak: bool = False) -> str:
+def kody(plik: str | Path, teraz: datetime) -> dict[str, dict]:
+    """Ważne dziś kody rabatowe: {klucz produktu: wpis z kody.yaml}."""
+    if not Path(plik).exists():
+        return {}
+    dzis = teraz.date()
+    return {k: w for w in yaml.safe_load(Path(plik).read_text(encoding="utf-8")) or [] if w["do"] >= dzis for k in w["produkty"]}
+
+
+def _kod(w: dict | None, cena: float | None = None) -> str:
+    if not w:
+        return ""
+    ile = f": {zl(round(cena * (100 - w['procent']) / 100, 2))}" if cena else ""
+    return f'<p class="kod">Z kodem <b>{e(w["kod"])}</b> taniej o {w["procent"]}%{ile}<small>kod wpisz w koszyku, ważny do {w["do"]:%d.%m}</small></p>'
+
+
+def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "h3", mini: dict = {}, kolej: int = 0, podstr: dict = {}, brak: bool = False, kod: dict | None = None) -> str:
     duze = klasa.startswith(("k glowny", "k biale szeroki"))
     adres = r["zdjecie"] if duze else mini.get(r["zdjecie"], r["zdjecie"])
     zdj = (f'<img src="{e(adres)}" alt="" loading="lazy" onerror="this.remove()">' if r["zdjecie"] else "")
@@ -205,7 +224,7 @@ def _karta(r, klasa: str, historia: dict, pelna: bool, id_: str = "", h: str = "
     return f"""<article class="{klasa}{' obn' if r['rabat'] and not brak else ''}"{id_} data-kat="{e(_kategoria(r['kategoria']))}" data-rabat="{r['rabat']}" data-cena="{r['cena']}" data-nr="{r['nr'] or -kolej}">
 <div class="fot">{zdj}</div><div class="tr"><{h}>{tytul}</{h}>
 <p class="meta">{meta}</p>{opis}
-<div class="ceny"><div class="cena">{zlote}<sup>{grosze} zł</sup></div></div><p class="ile">{ile}</p>{wykres}
+<div class="ceny"><div class="cena">{zlote}<sup>{grosze} zł</sup></div></div><p class="ile">{ile}</p>{"" if brak else _kod(kod)}{wykres}
 {kup}</div></article>"""
 
 
@@ -225,7 +244,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
     nie = cfg.get("niedostepne", ())
     malo = len(rows) < 4  # przy kilku produktach szerokie kafle z opisem zamiast pustej siatki
     karty = [_karta(r, "k biale szeroki" if malo else "k biale", historia, malo,
-                    f' id="p{r["nr"]}"' if r["nr"] else "", mini=mini, kolej=n, podstr=podstr, brak=r["klucz"] in nie) for n, r in enumerate(rows)]
+                    f' id="p{r["nr"]}"' if r["nr"] else "", mini=mini, kolej=n, podstr=podstr, brak=r["klucz"] in nie, kod=cfg.get("kody", {}).get(r["klucz"])) for n, r in enumerate(rows)]
     obnizki = sorted((r for r in rows if r["rabat"] and r["klucz"] not in nie), key=lambda r: r["rabat"], reverse=True)
     top = ""
     if not malo:
@@ -240,7 +259,7 @@ def generuj(publikacje, cfg: dict, teraz: datetime) -> str:
             bok = ("<h2>Jak czytać ceny</h2><p><b>Cena na żółtym tle</b> to obniżka. Sprawdziliśmy ją we własnych zapisach cen.</p>"
                    "<p><b>Polecane</b> to produkty bez obniżki, w zwykłej cenie sklepu.</p>"
                    "<p><b>Numer</b> przy produkcie jest taki sam jak w naszym poście. Możesz go wpisać w wyszukiwarkę.</p>")
-        top = f'<div class="top">{_karta(glowny, "k glowny biale", historia, True, "", "h2", podstr=podstr, brak=glowny["klucz"] in nie)}<aside class="bok biale">{bok}</aside></div>'
+        top = f'<div class="top">{_karta(glowny, "k glowny biale", historia, True, "", "h2", podstr=podstr, brak=glowny["klucz"] in nie, kod=cfg.get("kody", {}).get(glowny["klucz"]))}<aside class="bok biale">{bok}</aside></div>'
 
     filmy = "".join(
         f'<figure><video controls preload="none" playsinline poster="media/nr{r["nr"]}/okladka.jpg" src="media/nr{r["nr"]}/film.mp4" '
