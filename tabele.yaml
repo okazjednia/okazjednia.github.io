@@ -1,0 +1,51 @@
+# Tabele porównawcze na zestawieniach: {adres zestawienia: ...}. Parametry są z opisów sklepów (30.12.2026), nie z własnych testów.
+# kod = fragment nazwy produktu w sklepie (kilka kolorów = lista). "–" = sklep nie podaje. Cena i nazwa sklepu są zawsze aktualne.
+# Wiersz znika sam, gdy modelu nie ma na liście.
+prodize-elektryczne:
+  kolumny: [Pojemność, Moc, W zestawie]
+  modele:
+  - {kod: "113390000", nazwa: ETA Pecenka Mini, dane: ["3 l", "380 W", "–"], dla: "Najmniejszy z tej serii, dla jednej lub dwóch osób."}
+  - {kod: "013390000", nazwa: ETA Pecenka, dane: ["4,3 l", "475 W", "pokrywa ochronna"], dla: "Ta sama pojemność i moc co w Max, ale bez dodatków do pieczenia."}
+  - {kod: "013390020", nazwa: ETA Pecenka Plus, dane: ["4,3 l", "475 W", "forma do ciast, ruszt"], dla: "Gdy chcesz piec także ciasta."}
+  - {kod: "013390010", nazwa: ETA Pecenka Max, dane: ["4,3 l", "475 W", "forma do ciast, ruszt, tacka, szpilki do szaszłyków"], dla: "Najwięcej dodatków w zestawie."}
+  - {kod: ["013390051", "013390052", "013390053"], nazwa: ETA Pecenka Ceramic Natura, dane: ["4,3 l", "475 W", "–"], dla: "Powłoka ceramiczna i trzy kolory do wyboru."}
+  - {kod: "213390000", nazwa: ETA Pecenka Family, dane: ["6 l", "560 W", "–"], dla: "Większe naczynie, dla rodziny."}
+  - {kod: "213390020", nazwa: ETA Pecenka Sweet Family, dane: ["6 l", "560 W", "–"], dla: "Pojemność i moc jak w Family. Przed dopłatą sprawdź w sklepie, czym się różni."}
+wolnowary-do-400-zl:
+  kolumny: [Pojemność, Porcje, Timer, Podtrzymanie ciepła]
+  modele:
+  - {kod: CSC122X, nazwa: Crock-Pot CSC122X, dane: ["4,3 l", "–", "nie", "po przełączeniu"], dla: "Najprostszy, z samym pokrętłem."}
+  - {kod: SCCPRC507B-050, nazwa: Crock-Pot SCCPRC507B, dane: ["4,7 l", "5", "tak", "sam"], dla: "Prosty model z timerem."}
+  - {kod: CSC052X, nazwa: Crock-Pot CSC052X, dane: ["4,7 l", "5", "tak", "sam"], dla: "Uchylna pokrywa, której nie trzeba odkładać na blat."}
+  - {kod: "213890000", nazwa: ETA Largo, dane: ["6 l", "–", "nie", "tak"], dla: "Duża pojemność, ale czasu trzeba pilnować samemu."}
+  - {kod: SCCPBPP605-050, nazwa: Crock-Pot SCCPBPP605, dane: ["5,7 l", "6", "tak", "sam"], dla: "Dla rodziny, z timerem."}
+  - {kod: CSC111X, nazwa: Crock-Pot CSC111X, dane: ["3,5 l", "3–4", "tak", "sam"], dla: "Lekki, a naczynia można według sklepu używać także na kuchence."}
+  - {kod: CSC123X, nazwa: Crock-Pot Cook & Carry CSC123X, dane: ["6,6 l", "–", "tak, do 20 godz.", "sam"], dla: "Zatrzaski na pokrywie ułatwiają zabranie dania w gości."}
+  - {kod: CSC124X, nazwa: Crock-Pot OneTouch CSC124X, dane: ["5,6 l", "–", "4 gotowe programy", "sam"], dla: "Wybierasz program jednym przyciskiem."}
+  - {kod: CSC063X, nazwa: Crock-Pot CSC063X, dane: ["7,5 l", "10 i więcej", "tak, do 20 godz.", "sam"], dla: "Dla dużej rodziny albo na kilka dni."}
+  - {kod: CSC066X, nazwa: Crock-Pot TimeSelect CSC066X, dane: ["5,6 l", "7", "tak", "sam"], dla: "Podajesz godzinę obiadu, a on sam dobiera gotowanie."}
+  - {kod: CSC112X, nazwa: Crock-Pot CSC112X, dane: ["6,5 l", "7–8", "tak", "sam"], dla: "Duży i lekki, a naczynia można według sklepu używać także na kuchence."}
+  - {kod: CSC127X, nazwa: Crock-Pot Cook & Carry CSC127X, dane: ["9,5 l", "–", "nie", "po przełączeniu"], dla: "Bardzo duży, z prostym pokrętłem."}
+wypiekacze-do-chleba:
+  kolumny: [Bochenek, Programy, Moc]
+  modele:
+  - {kod: "415090000", nazwa: ETA Crustica, dane: ["0,5 / 0,75 / 1 kg", "12", "550 W"], dla: "Małe bochenki, dla jednej lub dwóch osób."}
+  - {kod: "214990020", nazwa: ETA Harmony II, dane: ["1 / 1,25 / 1,5 kg", "12", "850 W"], dla: "Większe bochenki, dla rodziny."}
+  - {kod: "714990030", nazwa: ETA Delicca II, dane: ["do 1,5 kg", "16", "850 W"], dla: "Więcej programów i opóźniony start, na przykład na świeży chleb rano."}
+  - {kod: "314790010", nazwa: ETA Duplica II Origin, dane: ["1 / 1,25 / 1,5 kg", "24", "850 W"], dla: "Najwięcej programów i dozownik, który sam dosypuje dodatki."}
+  - {kod: "714990040", nazwa: ETA Delicca II Max, dane: ["3 rozmiary", "16", "850 W"], dla: "W zestawie 8 form do pieczenia."}
+zgrzewarki-prozniowe:
+  kolumny: [Wilgotne jedzenie, Tryb pulsacyjny, Worki w zestawie]
+  modele:
+  - {kod: VS100, nazwa: Hyundai VS100, dane: ["osobny tryb", "–", "–"], dla: "Prosta, do okazjonalnego pakowania."}
+  - {kod: "376290000", nazwa: ETA Freshie III, dane: ["osobny tryb", "tak", "10 sztuk"], dla: "Osobny tryb do wilgotnego jedzenia i ręczna kontrola odsysania."}
+  - {kod: Vacu Power 100, nazwa: Leifheit Vacu Power 100, dane: ["–", "tak", "10 sztuk"], dla: "Zapakujesz też jedzenie w pojemnikach próżniowych. Wydajność 4 l na minutę."}
+  - {kod: Vacu Power 300, nazwa: Leifheit Vacu Power 300, dane: ["–", "tak", "10 sztuk"], dla: "To samo co Vacu Power 100, ale szybciej: 9 l na minutę."}
+  - {kod: Vacu Power 500, nazwa: Leifheit Vacu Power 500, dane: ["–", "tak", "10 sztuk"], dla: "Najszybsza, 12 l na minutę. Podwójny zgrzew i wyjmowana komora do mycia."}
+koce-elektryczne:
+  kolumny: [Moc, Stopnie grzania, Temperatura, Pranie w pralce]
+  modele:
+  - {kod: CCH81, nazwa: Hyundai CCH81, dane: ["–", "3", "30–45 °C", "tak"], dla: "Prosta regulacja, bez wyboru wielu temperatur."}
+  - {kod: "532590000", nazwa: ETA Shawn, dane: ["60 W", "9", "30–60 °C", "tak"], dla: "Mały koc 80 × 160 cm dla jednej osoby."}
+  - {kod: CCH160, nazwa: Gallet CCH160, dane: ["120 W", "3", "30–60 °C", "tak"], dla: "Mocniejszy, z pilotem."}
+  - {kod: "432590000", nazwa: ETA Shaggy, dane: ["120 W", "9", "30–60 °C", "tak"], dla: "Szerszy, 130 × 160 cm, z dokładną regulacją."}

@@ -104,7 +104,7 @@
   - p: "Wolnowar z timerem czy bez?"
     o: "Z timerem, jeśli danie ma się gotować, gdy jesteś poza domem. Modele z timerem po gotowaniu zwykle same przechodzą na podtrzymywanie ciepła. Tańszy model z pokrętłem trzeba przełączyć samodzielnie."
   - p: "Ile prądu zużywa wolnowar?"
-    o: "Modele z tej listy, dla których znamy moc, mają około 220 do 240 W na mocniejszym poziomie. Osiem godzin pracy z taką mocą to najwyżej około 1,9 kWh."
+    o: "Modele z tej listy, dla których znamy moc, mają od 220 do 320 W na mocniejszym poziomie. Osiem godzin pracy z taką mocą to najwyżej około 2,6 kWh."
   - p: "Czy naczynie z wolnowaru można włożyć do piekarnika?"
     o: "Kamionkowe naczynia Crock-Pot zwykle tak, ale nie wolno ich stawiać na palniku. Przed użyciem sprawdź instrukcję swojego modelu."
 - adres: roboty-planetarne-do-1000-zl
