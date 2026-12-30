@@ -109,7 +109,7 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
         strona_cfg["katalog_produktow"] = kat.wybierz(cfg.get("katalog", "katalog.yaml"), produkty,
                                                       {r["klucz"] for r in publikacje}, teraz)
         try:
-            tematy = tem.dobierz(cfg.get("tematy", "tematy.yaml"), produkty)
+            tematy = tem.dobierz(cfg.get("tematy", "tematy.yaml"), produkty, cfg.get("tabele", "tabele.yaml"))
         except Exception as e:
             tematy = []
             print(f"! strony tematyczne: {e}")

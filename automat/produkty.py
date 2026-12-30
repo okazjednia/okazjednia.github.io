@@ -107,7 +107,7 @@ def _strona(r, cfg: dict, teraz: datetime, punkty: list, oferty: list, wpis: dic
         f"cena z {_data(r['kiedy'][:10])}, teraz nie ma go w ofercie sklepu"
     kup = (s.BRAK if r["klucz"] in cfg.get("niedostepne", ()) else
            f'<a class="kup" style="display:inline-flex" href="{e(link)}" rel="sponsored nofollow noopener" target="_blank">'
-           f'Do sklepu {e(r["sklep"] or "")}</a>')
+           f'Sprawdź w {e(r["sklep"] or "sklepie")}</a>')
     film = (f'<video controls preload="none" playsinline poster="media/nr{r["nr"]}/okladka.jpg" src="media/nr{r["nr"]}/film.mp4" '
             f'aria-label="Film: {e(r["tytul"])}"></video>') if r["nr"] in cfg.get("filmy", ()) else ""
 
@@ -117,7 +117,7 @@ def _strona(r, cfg: dict, teraz: datetime, punkty: list, oferty: list, wpis: dic
     if len(oferty) > 1:
         wiersze = "".join(
             f'<tr><th>{e(p.sklep)}</th><td><b>{zl(p.cena)}</b></td><td><a href="{e(p.url)}" rel="sponsored nofollow noopener" '
-            f'target="_blank">Do sklepu</a></td></tr>' for p in oferty)
+            f'target="_blank" aria-label="Sprawdź w {e(p.sklep)}">Sprawdź</a></td></tr>' for p in oferty)
         roznica = oferty[-1].cena - oferty[0].cena
         zdanie = (f"Taniej jest teraz w {e(oferty[0].sklep)}, różnica to {zl(roznica)}." if roznica >= .01
                   else "W obu sklepach cena jest teraz taka sama." if len(oferty) == 2 else "Cena jest teraz wszędzie taka sama.")
@@ -200,6 +200,7 @@ def zapisz(publikacje: list, cfg: dict, katalog: str | Path, teraz: datetime, hi
         tresc, zmiana = _strona(r, cfg, teraz, historia(r["klucz"]), w_sklepach(r["tytul"], produkty), wpisy.get(r["klucz"], {}), inne)
         (katalog / adresy[r["klucz"]]).write_text(tresc, encoding="utf-8")
         mapa.append((f"{baza}/{adresy[r['klucz']]}", max(zmiana, r["kiedy"][:10] if r["nr"] else "") or teraz.date().isoformat()))
+    mapa.append((f"{baza}/{s.JAK}", ""))
     mapa += [(f"{baza}/{a}", "") for a, _ in cfg.get("tematy", [])]
     zostaw = {Path(a).name for a in adresy.values()}
     for f in (katalog / "produkt").glob("*.html"):
