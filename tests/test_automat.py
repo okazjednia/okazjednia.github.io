@@ -280,7 +280,8 @@ def test_polecane(tmp_path, monkeypatch):
     assert "%)" not in (tmp_path / "docs" / "feed.xml").read_text(encoding="utf-8")
     o = polecane.Okazja(Produkt("a", "1", "P1", "https://x/k", 199), 199, None, 0, "polecane")
     opis = polecane.opis(o, {"haslo": "H", "nazwa": "N", "fakty": ["Fakt A"], "tagi": ["dom"]}, 7)
-    assert opis.startswith("[REKLAMA]") and "Link w bio: okazje-dnia.pl, produkt nr 7." in opis and "#reklama" in opis
+    assert polecane._rodzaj("Robot sprzątający Roomba 115", "iRobot") == "Robot sprzątający"
+    assert opis.startswith("[REKLAMA] N\nH.\n\n• Fakt A") and "Link w bio: okazje-dnia.pl, produkt nr 7." in opis and "#reklama" in opis
 
 
 def test_nazwy_kategorii_na_stronie():
@@ -513,6 +514,7 @@ def test_strony_tematyczne(tmp_path):
     tm.zapisz(t, {"adres_strony": "https://okazje-dnia.pl"}, tmp_path, TERAZ, {"a:1": "produkt/coffito.html"})
     h = (tmp_path / "lista" / "ekspresy.html").read_text(encoding="utf-8")
     assert 'href="produkt/coffito.html"' in h and "także a 349,00" in h and "sponsored" in h and "prowizj" not in h
+    assert '"ItemList"' in h and '"url": "https://okazje-dnia.pl/produkt/coffito.html"' in h and 'og:image" content="https://x/a:4.jpg"' in h
     assert not (tmp_path / "lista" / "stara.html").exists()
     assert tm.dobierz(tmp_path / "brak.yaml", prod) == []
 
@@ -551,6 +553,21 @@ def test_kanal_pinterest(tmp_path):
     x = ET.parse(tmp_path / "pinterest.xml").getroot().find("channel/item")
     assert x.findtext("link") == "https://okazje-dnia.pl/produkt/5.html" and "Reklama" in x.findtext("description")
     assert Image.open(tmp_path / "media/nr5/pin.jpg").size == (1080, 1620)
+
+
+
+def test_piny_zestawien_jeden_dziennie(tmp_path, monkeypatch):
+    from types import SimpleNamespace as P
+    from datetime import timedelta
+    from PIL import Image
+    from automat import pinterest as pt
+    monkeypatch.setattr(pt, "pobierz_zdjecie", lambda u: Image.new("RGBA", (300, 300), "red"))
+    t = [{"adres": f"lista/{n}.html", "nazwa": f"Lista {n}", "opis": "O.", "pozycje": [{"p": P(zdjecie="x")}] * 4} for n in "abc"]
+    ile = lambda: (tmp_path / "pinterest.xml").read_text(encoding="utf-8").count("<item>")
+    for dni, oczekiwane in ((0, 1), (0, 1), (1, 2), (2, 3), (3, 3)):
+        pt.zapisz([], {"adres_strony": "https://x"}, tmp_path, {}, {}, tematy=t, teraz=TERAZ + timedelta(days=dni))
+        assert ile() == oczekiwane
+    assert Image.open(tmp_path / "lista/piny/a.jpg").size == (1080, 1620)
 
 
 def test_wyprzedane_z_postow(tmp_path):
