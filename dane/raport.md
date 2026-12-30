@@ -1,5 +1,5 @@
 # Okazje Dnia – raport wyników
-Stan na 30.12.2026 18:51
+Stan na 30.12.2026 21:52
 
 Postów z wynikami (60 dni): **50**, średnio **0.3** pkt.
 Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/200. Mnożnik > 1 = lepiej od średniej; automat częściej wybiera takie okazje.
@@ -26,7 +26,7 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 | 10:00 | 0.97 | 4 | 0.3 |
 | 12:00 | 0.96 | 8 | 0.3 |
 | 9:00 | 0.93 | 13 | 0.3 |
-| 21:00 | 0.68 | 7 | 0.1 |
+| 21:00 | 0.68 | 7 | 0.2 |
 | 15:00 | 0.5 | 4 | 0.0 |
 
 ### Sklepy
@@ -35,7 +35,7 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 |---|---|---|---|
 | eta-sklep.pl | 1.61 | 20 | 0.5 |
 | elektroguru.com | 1.04 | 11 | 0.3 |
-| crockpot.pl | 0.6 | 2 | 0.0 |
+| crockpot.pl | 0.61 | 2 | 0.0 |
 | domodes.pl | 0.53 | 3 | 0.0 |
 | Leifheit | 0.52 | 11 | 0.1 |
 | irobot.pl | 0.52 | 3 | 0.0 |
