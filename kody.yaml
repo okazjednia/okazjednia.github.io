@@ -1,0 +1,11 @@
+# Kody rabatowe z webePartners, sprawdzone w koszyku sklepu 30.12.2026.
+# "do" = ostatni dzień, w którym pokazujemy kod. Tylko produkty, na które kod naprawdę zadziałał.
+- kod: KUCHNIA10
+  procent: 10
+  do: 2027-01-30
+  produkty: ["eta-sklep.pl:260", "eta-sklep.pl:384", "eta-sklep.pl:657", "eta-sklep.pl:872", "eta-sklep.pl:897",
+             "eta-sklep.pl:935", "eta-sklep.pl:939", "eta-sklep.pl:944", "eta-sklep.pl:982"]
+- kod: ROBOT7
+  procent: 7
+  do: 2026-12-31
+  produkty: ["elektroguru.com:2374"]
