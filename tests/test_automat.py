@@ -487,7 +487,7 @@ def test_podstrony_produktow(tmp_path):
     l = (tmp_path / adr["a:2"]).read_text(encoding="utf-8")
     assert "<Dori>" not in l and "nie zmieniła" in l and "Ceny w sklepach" not in l
     mapa = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
-    assert mapa.count("<loc>") == 3 and "sitemap.xml" in (tmp_path / "robots.txt").read_text()
+    assert mapa.count("<loc>") == 4 and "jak-wybieramy.html" in mapa and "sitemap.xml" in (tmp_path / "robots.txt").read_text()
 
 
 def test_dluzsza_historia_na_stronie(tmp_path):
@@ -517,6 +517,37 @@ def test_strony_tematyczne(tmp_path):
     assert '"ItemList"' in h and '"url": "https://okazje-dnia.pl/produkt/coffito.html"' in h and 'og:image" content="https://x/a:4.jpg"' in h
     assert not (tmp_path / "lista" / "stara.html").exists()
     assert tm.dobierz(tmp_path / "brak.yaml", prod) == []
+
+
+def test_tabele_porownawcze(tmp_path):
+    from types import SimpleNamespace as P
+    from automat import tematy as tm
+    p = lambda k, t, c: P(klucz=k, sklep=k.split(":")[0], tytul=t, cena=c, url=f"https://x/{k}", zdjecie=f"https://x/{k}.jpg", kategoria="", marka="")
+    prod = [p("a:1", "Prodiż Mini 113390000", 349.0), p("a:2", "Prodiż Zwykły ETA013390000", 369.0),
+            p("a:3", "Prodiż C czerwony ETA013390053", 510.0), p("a:4", "Prodiż C szary ETA013390051", 499.0)]
+    (tmp_path / "t.yaml").write_text("- {adres: prodize, nazwa: Prodiże, tytul: '^prodiż', cena_do: 900, opis: Garnek.}\n", encoding="utf-8")
+    (tmp_path / "tab.yaml").write_text("""prodize:
+  kolumny: [Moc]
+  modele:
+  - {kod: "013390000", nazwa: Zwykły, dane: ["475 W"], dla: Dla każdego.}
+  - {kod: "113390000", nazwa: Mini, dane: ["380 W"]}
+  - {kod: ["013390051", "013390053"], nazwa: Ceramic, dane: ["–"]}
+  - {kod: "999", nazwa: Wycofany, dane: ["1 W"]}
+""", encoding="utf-8")
+    t = tm.dobierz(tmp_path / "t.yaml", prod, tmp_path / "tab.yaml")
+    assert [(m["nazwa"], m["w"]["p"].klucz) for m in t[0]["wiersze"]] == [("Mini", "a:1"), ("Zwykły", "a:2"), ("Ceramic", "a:4")]
+    tm.zapisz(t, {}, tmp_path, TERAZ, {"a:1": "produkt/mini.html"})
+    h = (tmp_path / "lista" / "prodize.html").read_text(encoding="utf-8")
+    assert "Porównanie modeli" in h and "475 W" in h and "Wycofany" not in h and h.count("Dla każdego.") == 1 and "Sprawdź w a</a>" in h
+
+
+def test_prawdziwe_tabele_sa_kompletne():
+    import yaml
+    from pathlib import Path
+    baza = Path(__file__).parent.parent
+    adresy = {t["adres"] for t in yaml.safe_load((baza / "tematy.yaml").read_text(encoding="utf-8"))}
+    for adres, t in yaml.safe_load((baza / "tabele.yaml").read_text(encoding="utf-8")).items():
+        assert adres in adresy and all(len(m["dane"]) == len(t["kolumny"]) for m in t["modele"])
 
 
 def test_publikacja_czeka_na_gotowosc(tmp_path, monkeypatch):
@@ -632,7 +663,7 @@ def test_kody_rabatowe(tmp_path):
     r = [{"nr": 0, "klucz": f"e:{i}", "kiedy": "2026-12-22T06:00:00", "cena": 269.0, "url": f"https://x/{i}", "tytul": f"Frytkownica {i}", "tekst": "",
           "zdjecie": "", "cena_odniesienia": None, "rabat": 0, "sklep": "e", "kategoria": "Kuchnia"} for i in range(1, 6)]
     cfg = {"kody": strona.kody(plik, datetime(2026, 12, 30)), "katalog_produktow": r[::-1]}
-    assert strona.generuj([], cfg, TERAZ).count('class="kod"') == 1
+    assert strona.generuj([], cfg, TERAZ).count('class="kod"') == 2  # na górze i na liście
     assert 'class="kod"' not in strona.generuj([], {**cfg, "niedostepne": {"e:1"}}, TERAZ)
     p = P(klucz="e:1", sklep="e", tytul="Frytkownica 1", cena=269.0, url="https://x/1", marka="", zdjecie="", kategoria="Kuchnia")
     adr = k.zapisz([], cfg, tmp_path, TERAZ, lambda q: [], [p], {})
