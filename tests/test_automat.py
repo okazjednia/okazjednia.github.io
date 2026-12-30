@@ -603,3 +603,20 @@ def test_wlasne_opisy_i_poradniki(tmp_path):
     tm.zapisz(t, cfg, tmp_path, TERAZ, adr)
     l = (tmp_path / "lista" / "roboty.html").read_text(encoding="utf-8")
     assert "Jak wybrać" in l and "Jaki &lt;robot&gt;?" in l
+
+
+def test_kody_rabatowe(tmp_path):
+    from types import SimpleNamespace as P
+    from automat import produkty as k, strona
+    plik = tmp_path / "kody.yaml"
+    plik.write_text("- {kod: KUCHNIA10, procent: 10, do: 2027-01-30, produkty: ['e:1']}\n", encoding="utf-8")
+    assert strona.kody(plik, datetime(2027, 1, 30, 20)).keys() == {"e:1"}
+    assert strona.kody(plik, datetime(2027, 1, 31, 6)) == {} == strona.kody(tmp_path / "brak.yaml", TERAZ)
+    r = [{"nr": 0, "klucz": f"e:{i}", "kiedy": "2026-12-22T06:00:00", "cena": 269.0, "url": f"https://x/{i}", "tytul": f"Frytkownica {i}", "tekst": "",
+          "zdjecie": "", "cena_odniesienia": None, "rabat": 0, "sklep": "e", "kategoria": "Kuchnia"} for i in range(1, 6)]
+    cfg = {"kody": strona.kody(plik, datetime(2026, 12, 30)), "katalog_produktow": r[::-1]}
+    assert strona.generuj([], cfg, TERAZ).count('class="kod"') == 1
+    assert 'class="kod"' not in strona.generuj([], {**cfg, "niedostepne": {"e:1"}}, TERAZ)
+    p = P(klucz="e:1", sklep="e", tytul="Frytkownica 1", cena=269.0, url="https://x/1", marka="", zdjecie="", kategoria="Kuchnia")
+    adr = k.zapisz([], cfg, tmp_path, TERAZ, lambda q: [], [p], {})
+    assert "242,10" in (tmp_path / adr["e:1"]).read_text(encoding="utf-8") and 'class="kod"' not in (tmp_path / adr["e:2"]).read_text(encoding="utf-8")
