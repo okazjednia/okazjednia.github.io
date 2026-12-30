@@ -132,7 +132,8 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
         except Exception as e:
             print(f"! strony tematyczne: {e}")
         try:
-            pinterest.zapisz([r for r in publikacje if r["klucz"] not in strona_cfg["niedostepne"]], strona_cfg, katalog, strona_cfg.get("adresy_produktow", {}), wpisy)
+            pinterest.zapisz([r for r in publikacje if r["klucz"] not in strona_cfg["niedostepne"]], strona_cfg, katalog, strona_cfg.get("adresy_produktow", {}), wpisy,
+                             tematy=tematy, teraz=teraz)
         except Exception as e:
             print(f"! kanał dla Pinteresta: {e}")
         publishers.strona(publikacje, strona_cfg, katalog, teraz)

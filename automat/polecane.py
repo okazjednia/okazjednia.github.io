@@ -77,9 +77,23 @@ def tekst(o: Okazja, w: dict) -> str:
             f"\n\nDo sklepu: {o.produkt.url}\n{OZNACZENIE}")
 
 
+def _rodzaj(nazwa: str, marka: str) -> str:
+    """Początek nazwy do marki, np. „Robot sprzątający Roomba 115” → „Robot sprzątający”."""
+    slowa = []
+    for s in nazwa.split():
+        if s.lower() == (marka or "").lower() or (slowa and s[:1].isupper()) or s[:1].isdigit():
+            break
+        slowa.append(s)
+    return " ".join(slowa[:3])
+
+
 def opis(o: Okazja, w: dict, nr: int) -> str:
-    tresc = tekst(o, w).rsplit("\n\n", 1)[0]
-    tagi = " ".join(f"#{_tag(t)}" for t in ["okazjednia", *w.get("tagi", []), "reklama", "linkafiliacyjny"])
+    # nazwa na początku i w hashtagu, bo Instagram i TikTok szukają po słowach z podpisu
+    haslo = w["haslo"] + ("" if w["haslo"][-1] in "?!" else ".")
+    tresc = (f"{w['nazwa']}\n{haslo}\n\n" + "\n".join(f"• {f}" for f in w["fakty"])
+             + f"\n\nKosztuje {zl(o.produkt.cena)} w sklepie {o.produkt.sklep}.")
+    tagi = " ".join(dict.fromkeys(f"#{t}" for t in map(_tag, [_rodzaj(w["nazwa"], o.produkt.marka), *w.get("tagi", []), o.produkt.marka or "",
+                                                              "okazjednia", "reklama", "linkafiliacyjny"]) if t))
     return (f"[REKLAMA] {tresc}\n\n{LINIA_LINKU}{nr}.\n"
             f"Cena z dnia publikacji. Aktualną sprawdzisz w sklepie.\n\n{tagi}")
 

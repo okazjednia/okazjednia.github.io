@@ -47,14 +47,18 @@ def dobierz(plik: str | Path, produkty: list) -> list[dict]:
     return wynik
 
 
+def _podstrona(w: dict, adresy: dict) -> str | None:
+    """Model mógł dostać podstronę pod kluczem z drugiego sklepu."""
+    return next((adresy[k] for k in [w["p"].klucz, *(o.klucz for o in w["oferty"])] if k in adresy), None)
+
+
 def _pozycja(w: dict, mini: dict, adresy: dict) -> str:
     p = w["p"]
     tytul = re.split(r"\*{3}", p.tytul)[0].strip()
-    # model mógł dostać podstronę pod kluczem z drugiego sklepu
-    podstrona = next((adresy[k] for k in [p.klucz, *(o.klucz for o in w["oferty"])] if k in adresy), None)
+    podstrona = _podstrona(w, adresy)
     nazwa = f'<a href="{podstrona}">{e(tytul)}</a>' if podstrona else e(tytul)
     inne = [f"{e(o.sklep)} {zl(o.cena)}" for o in w["oferty"] if o.sklep != p.sklep]
-    return (f'<li><img src="{e(mini.get(p.zdjecie, p.zdjecie))}" alt="" loading="lazy"><div><h2>{nazwa}</h2>'
+    return (f'<li><img src="{e(mini.get(p.zdjecie, p.zdjecie))}" alt="{e(tytul)}" loading="lazy"><div><h2>{nazwa}</h2>'
             f'<small>{e(p.sklep)}{", także " + ", ".join(inne) if inne else ""}</small></div><div class="kw">{zl(p.cena)}</div>'
             f'<a class="kup" href="{e(p.url)}" rel="sponsored nofollow noopener" target="_blank" aria-label="Do sklepu: {e(tytul)}">Do sklepu</a></li>')
 
@@ -69,7 +73,10 @@ def zapisz(tematy: list[dict], cfg: dict, katalog: str | Path, teraz: datetime, 
         opis = f"{t['nazwa']} z cenami ze sklepów. Najtańszy produkt na liście kosztuje {najt}. Ceny sprawdzamy codziennie."
         ld = json.dumps([{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": nazwa, "item": f"{baza}/"},
-            {"@type": "ListItem", "position": 2, "name": t["nazwa"], "item": url}]}], ensure_ascii=False).replace("<", "\\u003c")
+            {"@type": "ListItem", "position": 2, "name": t["nazwa"], "item": url}]},
+            {"@context": "https://schema.org", "@type": "ItemList", "name": t["nazwa"], "numberOfItems": len(poz), "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": re.split(r"\*{3}", w["p"].tytul)[0].strip(),
+                 **({"url": f"{baza}/{a}"} if (a := _podstrona(w, adresy)) else {})} for i, w in enumerate(poz, 1)]}], ensure_ascii=False).replace("<", "\\u003c")
         reszta = "".join(f'<a href="{x["adres"]}">{e(x["nazwa"])}</a>' for x in tematy if x is not t)
         pyt = "".join(f"<h3>{e(q['p'])}</h3><p>{e(q['o'])}</p>" for q in t.get("pytania", []))
         pyt = f'<section class="py biale"><h2>Jak wybrać</h2>{pyt}</section>' if pyt else ""
@@ -79,7 +86,7 @@ def zapisz(tematy: list[dict], cfg: dict, katalog: str | Path, teraz: datetime, 
 <title>{e(t['nazwa'])}: ceny w sklepach | {e(nazwa)}</title>
 <meta name="description" content="{e(opis)}"><link rel="canonical" href="{e(url)}">
 <meta property="og:type" content="website"><meta property="og:title" content="{e(t['nazwa'])}"><meta property="og:description" content="{e(opis)}">
-<meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(baza)}/og.png">
+<meta property="og:url" content="{e(url)}"><meta property="og:image" content="{e(poz[0]["p"].zdjecie)}">
 <meta name="theme-color" content="#1c1c1e"><link rel="icon" href="{s.FAVICON}">
 <script type="application/ld+json">{ld}</script><style>{s.CSS}{STYL}</style></head><body>
 {s._naglowek(cfg, False)}
