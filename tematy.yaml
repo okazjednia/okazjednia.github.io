@@ -48,26 +48,51 @@
   kategoria: suszarki stojące
   cena_do: 200
   opis: Liczba metrów to łączna długość linek. Jedno pranie z pralki na 7 kg zajmuje zwykle od 15 do 20 metrów. Przed zakupem zmierz miejsce, w którym suszarka ma stać po rozłożeniu.
+  pytania:
+  - p: "Ile metrów suszenia potrzeba na jedno pranie?"
+    o: "Na pełny wsad z pralki 7 kg zwykle wystarcza około 15 metrów. Jeśli suszysz dwa prania naraz, szukaj modelu od 20 metrów."
+  - p: "Jaka suszarka do małego mieszkania?"
+    o: "Ścienna lub rozwijana, bo po złożeniu nie zajmuje podłogi. Trzeba ją jednak przykręcić do ściany."
 - adres: deski-do-prasowania-do-300-zl
   nazwa: Deski do prasowania do 300 zł
   tytul: '^deska do prasowania(?! classic m basic plus,)'
   cena_do: 300
   opis: Do zwykłego żelazka wystarczy deska z siatkowym blatem, który przepuszcza parę. Jeśli masz stację parową, sprawdź, czy podstawka na żelazko jest dość duża i wytrzyma jej ciężar.
+  pytania:
+  - p: "Jaka deska do generatora pary?"
+    o: "Szeroka i stabilna, z miejscem na stację. Sprawdź w opisie, czy podstawka jest przeznaczona do generatora, bo zwykła bywa za mała."
+  - p: "Na jakiej wysokości ustawić deskę?"
+    o: "Tak, żeby podczas prasowania mieć proste plecy i lekko zgięte łokcie. Przy wysokim wzroście sprawdź najwyższe ustawienie."
 - adres: czajniki-elektryczne-do-100-zl
   nazwa: Czajniki elektryczne do 100 zł
   tytul: '^czajnik'
   cena_do: 100
   opis: Dla dwóch osób wystarczy litr, dla rodziny wygodniejszy jest czajnik 1,7 litra. W szklanym widać poziom wody, ale widać też kamień, więc trzeba go częściej odkamieniać.
+  pytania:
+  - p: "Jaka moc czajnika elektrycznego?"
+    o: "Większość ma około 2000 W. Mocniejszy szybciej zagotuje wodę, a zużycie prądu na litr jest podobne."
+  - p: "Jak często odkamieniać czajnik?"
+    o: "Przy twardej wodzie mniej więcej raz w miesiącu. Wystarczy woda z kwaskiem cytrynowym, a potem dokładne wypłukanie."
 - adres: nawilzacze-powietrza-do-500-zl
   nazwa: Nawilżacze powietrza do 500 zł
   tytul: '^nawilżacz'
   cena_do: 500
   opis: Zimą przy włączonych kaloryferach powietrze w mieszkaniu robi się suche. Dobierz nawilżacz do wielkości pokoju i sprawdź, czy łatwo umyć zbiornik, bo wodę trzeba często wymieniać.
+  pytania:
+  - p: "Jaka wilgotność powietrza w domu jest dobra?"
+    o: "Zwykle zaleca się od 40 do 60 procent. Najłatwiej sprawdzić ją higrometrem, bo zbyt duża wilgotność sprzyja pleśni."
+  - p: "Jaką wodę wlewać do nawilżacza?"
+    o: "Do ultradźwiękowego najlepiej demineralizowaną lub filtrowaną, bo z twardej wody zostaje na meblach biały osad."
 - adres: lampy-wiszace-do-150-zl
   nazwa: Lampy wiszące do 150 zł
   cena_do: 150
   opis: Nad stołem lampa zwykle wisi 60 do 80 cm nad blatem. Przed zakupem sprawdź w sklepie, czy przewód da się skrócić i czy żarówka jest w zestawie.
   produkty: ['domodes.pl:2574', 'domodes.pl:2576', 'domodes.pl:2592', 'domodes.pl:2593', 'domodes.pl:2591', 'domodes.pl:2221', 'domodes.pl:2220', 'domodes.pl:2429', 'domodes.pl:2433', 'domodes.pl:2291', 'domodes.pl:2796', 'domodes.pl:2814', 'domodes.pl:2102', 'domodes.pl:1863']
+  pytania:
+  - p: "Na jakiej wysokości powiesić lampę nad stołem?"
+    o: "Zwykle 60–80 cm nad blatem. Wtedy oświetla stół i nie zasłania osoby po drugiej stronie."
+  - p: "Czy żarówka jest w zestawie?"
+    o: "Często nie. Sprawdź w opisie rodzaj gwintu, najczęściej to E27 albo E14, i największą dozwoloną moc."
 - adres: wolnowary-do-400-zl
   nazwa: Wolnowary do 400 zł
   tytul: '^wolnowar'
@@ -102,3 +127,105 @@
     o: "Zwykły jest tańszy i mniejszy. Model 3 w 1 opłaca się, jeśli naprawdę będziesz robić też gofry albo grillować."
   - p: "Jak czyścić opiekacz?"
     o: "Najwygodniej, gdy płyty da się wyjąć. Przy stałych płytach poczekaj, aż ostygną, i przetrzyj je wilgotną ściereczką."
+- adres: prodize-elektryczne
+  nazwa: Prodiże elektryczne
+  tytul: '^prodiż'
+  cena_do: 600
+  opis: Prodiż to elektryczny garnek do pieczenia z pokrywą. Upieczesz w nim mięso, zapiekankę lub ciasto bez włączania piekarnika. Modele różnią się głównie pojemnością i dodatkami w zestawie.
+  pytania:
+  - p: "Jaki prodiż wybrać: Pecenka Mini czy Max?"
+    o: "ETA Pecenka Mini ma 3 litry i 380 W, więc pasuje dla jednej lub dwóch osób. Pecenka Max ma 4,3 litra i 475 W, a w zestawie także ruszt, formę do babki i szpikulce."
+  - p: "Czy w prodiżu ustawia się temperaturę?"
+    o: "W modelach ETA Pecenka Mini i Max nie. Włączasz go i pilnujesz czasu, a przez przezroczystą pokrywę widać, co się dzieje w środku."
+- adres: wypiekacze-do-chleba
+  nazwa: Wypiekacze do chleba
+  tytul: '^wypiekacz'
+  cena_do: 900
+  opis: Wypiekacz sam wyrabia ciasto, czeka, aż wyrośnie, i piecze chleb. Najważniejsze są wielkość bochenka i liczba programów. Tańsze modele zwykle pieką mniejsze bochenki.
+  pytania:
+  - p: "Jaki wypiekacz do chleba do 400 zł?"
+    o: "ETA Crustica piecze bochenki od 0,5 do 1 kg, a ETA Harmony II od 1 do 1,5 kg. Oba mają 12 programów, więc wybór zależy głównie od tego, ile chleba jecie."
+  - p: "Czy w wypiekaczu upiekę chleb bezglutenowy?"
+    o: "Tak, jeśli model to przewiduje. Crustica i Harmony II mają tę możliwość w opisie sklepu."
+- adres: zgrzewarki-prozniowe
+  nazwa: Zgrzewarki próżniowe
+  tytul: '^zgrzewarka próżniowa'
+  cena_do: 700
+  opis: Zgrzewarka odsysa powietrze z worka i go zamyka, dzięki czemu jedzenie zajmuje mniej miejsca w zamrażarce i dłużej zachowuje świeżość. Dolicz koszt worków, bo zużywają się na bieżąco.
+  pytania:
+  - p: "Czy zgrzewarką zapakuję wilgotne jedzenie?"
+    o: "Tak, jeśli ma do tego osobny tryb. ETA Freshie III ma go w opisie, a przycisk PULSE pozwala odsysać powietrze stopniowo, żeby nie zgnieść delikatnych rzeczy."
+  - p: "Jakie worki kupić?"
+    o: "Przeznaczone do pakowania próżniowego, najczęściej z rowkami po jednej stronie. Zwykłe woreczki śniadaniowe się nie nadają."
+- adres: koce-elektryczne
+  nazwa: Koce elektryczne
+  tytul: '^koc elektryczny'
+  cena_do: 300
+  opis: Koc elektryczny grzeje łóżko albo kanapę i pobiera mało prądu. Sprawdź wymiary, liczbę stopni grzania, wyłącznik czasowy i to, czy można go prać.
+  pytania:
+  - p: "Ile prądu zużywa koc elektryczny?"
+    o: "ETA Shawn ma moc 60 W, czyli przez godzinę pracy z pełną mocą zużywa 0,06 kWh. Grzejnik 1500 W zużyłby w tym czasie 1,5 kWh."
+  - p: "Czy koc elektryczny można prać w pralce?"
+    o: "Niektóre tak, po odłączeniu przewodu z pilotem. ETA Shawn ma to w opisie. Zawsze sprawdź metkę i instrukcję."
+- adres: stacje-pogody-do-200-zl
+  nazwa: Stacje pogody do 200 zł
+  tytul: '^stacja pogody'
+  cena_do: 200
+  opis: Prosta stacja pokazuje godzinę i temperaturę w pokoju. Droższe mają czujnik na zewnątrz, prognozę i kolorowy ekran. Sprawdź, czy czujnik zewnętrzny jest w zestawie.
+  pytania:
+  - p: "Gdzie powiesić czujnik zewnętrzny?"
+    o: "W cieniu i pod daszkiem, najlepiej od północnej strony. W słońcu pokaże za wysoką temperaturę."
+  - p: "Czy stacja pogody działa bez internetu?"
+    o: "Zwykła tak. Prognozę wylicza ze zmian ciśnienia, więc traktuj ją orientacyjnie."
+- adres: kuchenki-mikrofalowe-do-350-zl
+  nazwa: Kuchenki mikrofalowe do 350 zł
+  tytul: '^kuchenka mikrofalowa'
+  cena_do: 350
+  opis: Do podgrzewania i rozmrażania wystarczy prosta kuchenka około 20 litrów. Grill przydaje się do zapiekanek. Przed zakupem zmierz średnicę największego talerza i miejsce na blacie.
+  pytania:
+  - p: "Jaka pojemność mikrofalówki?"
+    o: "Dla jednej lub dwóch osób zwykle wystarcza 20 litrów. Większa przyda się, jeśli używasz dużych talerzy lub naczyń do zapiekania."
+  - p: "Ile miejsca zostawić wokół kuchenki?"
+    o: "Tyle, ile podaje instrukcja, bo gorące powietrze musi mieć którędy uciec. Nie zasłaniaj otworów wentylacyjnych."
+- adres: blendery-kielichowe-do-350-zl
+  nazwa: Blendery kielichowe do 350 zł
+  tytul: '^blender kielichowy'
+  cena_do: 350
+  opis: Blender kielichowy nadaje się do koktajli, zup krem i sosów. Zwróć uwagę na pojemność kielicha, moc i to, czy można w nim kruszyć lód.
+  pytania:
+  - p: "Jaki blender do kruszenia lodu?"
+    o: "Taki, który ma to podane w opisie. ETA Twixer ma 1000 W, kielich 1,75 litra i kruszenie lodu."
+  - p: "Czy do blendera można wlać gorącą zupę?"
+    o: "Tylko jeśli producent na to pozwala. ETA Twixer ma podaną odporność do 90 stopni. Gorących płynów wlewaj mniej, bo para podnosi pokrywę."
+- adres: termowentylatory-i-grzejniki-do-250-zl
+  nazwa: Termowentylatory i grzejniki elektryczne do 250 zł
+  tytul: '^(termowentylator|grzejnik)'
+  cena_do: 250
+  opis: Termowentylator szybko ogrzewa małe pomieszczenie, ale szumi. Grzejnik konwekcyjny nagrzewa wolniej i jest cichszy. Oba zużywają sporo prądu, więc najlepiej sprawdzają się do dogrzewania.
+  pytania:
+  - p: "Ile kosztuje godzina pracy termowentylatora?"
+    o: "Pomnóż moc w kilowatach przez cenę prądu. Przy 1,5 kW i cenie 1,10 zł za kWh wychodzi około 1,65 zł za godzinę."
+  - p: "Jaki termowentylator z termostatem?"
+    o: "ETA Fogos II pozwala ustawić temperaturę od 10 do 30 stopni i ma dwa poziomy mocy: 750 i 1500 W."
+  - p: "Czy można go zostawić bez nadzoru?"
+    o: "Lepiej nie. Nie przykrywaj go i trzymaj z dala od zasłon i pościeli."
+- adres: parownice-do-ubran
+  nazwa: Parownice do ubrań
+  tytul: '^parownica do ubrań'
+  cena_do: 200
+  opis: Parownica wygładza ubrania na wieszaku, bez deski. Dobrze radzi sobie z koszulami i zasłonami, ale kantu w spodniach nią nie zrobisz.
+  pytania:
+  - p: "Czy parownica zastąpi żelazko?"
+    o: "Do szybkiego odświeżenia ubrań tak. Do grubej bawełny, lnu i kantów żelazko nadal jest lepsze."
+  - p: "Jak długo działa na jednym zbiorniku?"
+    o: "ETA Naomi ma zbiornik 264 ml, który według opisu sklepu wystarcza na maksymalnie 15 minut pary."
+- adres: kubki-termiczne
+  nazwa: Kubki termiczne
+  tytul: '^kubek termiczny'
+  cena_do: 150
+  opis: "Wybierz pojemność pod swoją kawę: 350 ml to jeden duży kubek, a 600 ml wystarcza na dłuższą drogę. Zmierz też uchwyt w samochodzie."
+  pytania:
+  - p: "Czy kubek termiczny można myć w zmywarce?"
+    o: "To zależy od modelu, więc sprawdź opis. Ręczne mycie jest bezpieczniejsze dla uszczelki."
+  - p: "Jak pozbyć się zapachu kawy z kubka?"
+    o: "Zalej go ciepłą wodą z łyżką sody oczyszczonej na godzinę, a potem dobrze wypłucz."

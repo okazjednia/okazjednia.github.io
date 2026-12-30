@@ -56,3 +56,21 @@
    fakty: ["Mieści 50 g kawy", "Moc 150 W", "Nóż i komora ze stali nierdzewnej", "Przezroczysta pokrywa", "Przewód 0,9 m"]}
 - {sklep: eta-sklep.pl, id: "582", haslo: "Niska czarna lodówka w stylu retro, z zamrażalnikiem.",
    fakty: ["Lodówka 92 l, zamrażalnik 18 l", "Wysokość 90 cm, szerokość 55,2 cm, głębokość 61,7 cm", "Klasa energetyczna E, 146 kWh rocznie", "Głośność 38 dB", "Szklane półki i światło LED"]}
+- {sklep: eta-sklep.pl, id: "19", haslo: "Upieczesz w nim mięso, ciasto albo szaszłyki bez włączania piekarnika.",
+   fakty: ["Pojemność 4,3 l", "Moc 475 W", "Ruszt, forma do babki i szpikulce w zestawie", "Przezroczysta pokrywa", "Bez regulacji temperatury"]}
+- {sklep: eta-sklep.pl, id: "196", haslo: "Mniejszy prodiż dla jednej lub dwóch osób.",
+   fakty: ["Pojemność 3 l", "Moc 380 W", "Przezroczysta pokrywa", "Powłoka nieprzywierająca", "Bez regulacji temperatury"]}
+- {sklep: eta-sklep.pl, id: "785", haslo: "Sam wyrabia ciasto i piecze niewielki bochenek.",
+   fakty: ["Bochenki 0,5, 0,75 i 1 kg", "12 programów", "Moc 550 W", "Napęd bez paska", "Zrobisz też dżem i jogurt"]}
+- {sklep: eta-sklep.pl, id: "525", haslo: "Wypiekacz do większych bochenków, z opóźnionym startem na rano.",
+   fakty: ["Bochenki 1, 1,25 i 1,5 kg", "12 programów, także bezglutenowy", "Moc 850 W", "Trzyma ciepło do 60 minut", "Menu po angielsku i czesku, instrukcja po polsku"]}
+- {sklep: eta-sklep.pl, id: "475", haslo: "Pakuje jedzenie próżniowo, także wilgotne.",
+   fakty: ["Tryb do wilgotnej żywności", "Przycisk PULSE do stopniowego odsysania powietrza", "Moc 110 W", "Szerokość 37 cm", "Worki na start w zestawie"]}
+- {sklep: eta-sklep.pl, id: "286", haslo: "Koc grzewczy z pilotem, który można prać w pralce.",
+   fakty: ["Wymiary 80 x 160 cm", "9 stopni grzania", "Wyłącznik czasowy od 1 do 9 godzin", "Moc 60 W", "Zabezpieczenie przed przegrzaniem"]}
+- {sklep: eta-sklep.pl, id: "949", haslo: "Ceramiczny termowentylator, w którym ustawisz temperaturę.",
+   fakty: ["Moc 750 lub 1500 W", "Temperatura od 10 do 30 stopni", "Obraca się na boki", "Wyłącznik czasowy", "Wyświetlacz LED"]}
+- {sklep: eta-sklep.pl, id: "729", haslo: "Wygładza ubrania na wieszaku, bez rozkładania deski.",
+   fakty: ["Moc 1500 W", "Zbiornik 264 ml, do 15 minut pary", "Waży 940 g", "Przewód 1,7 m", "Szczotka do kłaczków w zestawie"]}
+- {sklep: eta-sklep.pl, id: "136", haslo: "Duży blender do koktajli, zup krem i lodu.",
+   fakty: ["Kielich 1,75 l", "Moc 1000 W", "Kruszy lód", "Płynna regulacja prędkości", "Kielich odporny do 90 stopni"]}
