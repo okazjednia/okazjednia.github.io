@@ -173,7 +173,8 @@ def podpis_ceny(cena: float, sklep: str, nr: int, zolta: bool):
 
 def film_obnizki(okazja: dict, zdj: Image.Image | None, wyjscie: Path, marka: str) -> None:
     """Obniżka: o ile taniej, nazwa, zwykła cena, cena z numerem. Do trzech zdjęć ze sklepu, a jak jest jedno, zbliżenia."""
-    from .film import Ujecie, calosc, na_bialym, napis, packshot, zmontuj
+    from .film import Ujecie, calosc, na_bialym, packshot
+    from .film_szybki import zmontuj_szybki
     from .strona import _kategoria
     if zdj is None:
         print("  ! brak zdjęcia – pomijam film")
@@ -184,14 +185,13 @@ def film_obnizki(okazja: dict, zdj: Image.Image | None, wyjscie: Path, marka: st
     a, b = calosc(glowne)
     blizej = ((.5, .42, a[2] * .62), (.5, .58, a[2] * .62))
     kadry = [(z, *calosc(z)) for z in inne] + [(glowne, *blizej), (glowne, *blizej[::-1])]
-    nad = f"sklep internetowy {adres_sklepu(okazja.get('sklep', ''))}"
-    zmontuj([
-        Ujecie(glowne, a, b, 1, napis(f"{proc(round(okazja['rabat']))}% taniej niż zwykle", 92)),
-        Ujecie(*kadry[0], 1, napis(okazja["tytul"], 60, nad)),
-        Ujecie(*kadry[1], 1, napis(okazja["tytul"], 60, nad)),
-        Ujecie(glowne, b, a, 1, napis(f"Zwykle ok. {zl(okazja['cena_odniesienia'])}", 84)),
-        Ujecie(glowne, a, b, 2, podpis_ceny(okazja["cena"], okazja.get("sklep", ""), okazja["nr"], True)),
-    ], wyjscie, marka, okazja["nr"], _kategoria(okazja.get("kategoria", "")))
+    cale = (glowne, a)
+    zmontuj_szybki([
+        (f"{proc(round(okazja['rabat']))}% taniej niż zwykle", [cale, (glowne, (*b[:2], b[2] * .7))]),
+        (okazja["tytul"], [(z, k) for z, k, _ in kadry[:2]]),
+        (f"Zwykle ok. {zl(okazja['cena_odniesienia'])}", [cale, (glowne, blizej[1])]),
+    ], Ujecie(glowne, a, b, 1, podpis_ceny(okazja["cena"], okazja.get("sklep", ""), okazja["nr"], True)),
+        wyjscie, marka, okazja["nr"], _kategoria(okazja.get("kategoria", "")))
 
 
 # ---------- opis ----------

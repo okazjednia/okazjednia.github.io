@@ -13,7 +13,8 @@ import yaml
 from PIL import Image, ImageDraw
 
 from .deals import Okazja
-from .film import DOMYSLNE, KOLORY, Ujecie, calosc, na_bialym, napis, zmontuj
+from .film import DOMYSLNE, KOLORY, Ujecie, calosc, na_bialym
+from .film_szybki import zmontuj_szybki
 from .social import (BIALY, CZARNY, LINIA, LINIA_LINKU, SZARY, _tag, adres_sklepu, _wklej_zdjecie, _zawijaj, font, rysuj_logo,
                      pasek_linku, pobierz_zdjecie, podpis_ceny, rysuj_cene)
 from .strona import _kategoria
@@ -135,12 +136,10 @@ def post(o: Okazja, w: dict, nr: int, zdj) -> Image.Image:
 
 def film(o: Okazja, w: dict, nr: int, zdj, wyjscie: Path) -> Image.Image:
     """Hasło, trzy cechy, cena. `ujecia` z polecane.yaml: 5 kadrów [nr zdjęcia, x, y, szerokość, x2, y2, szerokość2]
-    (ułamki zdjęcia, 0 = główne); null oznacza cały produkt."""
+    (ułamki zdjęcia, 0 = główne); null oznacza cały produkt. Z kadru są dwa cięcia: szersze i zbliżenie."""
     zdjecia = {0: na_bialym(zdj)}
-    ujecia = []
-    nad = f"{w['nazwa']}, {adres_sklepu(o.produkt.sklep)}"
-    podpisy = [napis(w["haslo"], 104), *(napis(f, 84, nad) for f in w["fakty"]), podpis_ceny(o.produkt.cena, o.produkt.sklep, nr, False)]
-    for k, podpis, takty in zip(w.get("ujecia") or [None] * 5, podpisy, (1, 1, 1, 1, 2)):
+    sceny = []
+    for tekst_, k in zip([w["haslo"], *w["fakty"]], (w.get("ujecia") or [None] * 5)[:4]):
         n, od, do = (k[0], tuple(k[1:4]), tuple(k[4:7])) if k else (0, None, None)
         if n not in zdjecia:
             z = pobierz_zdjecie(o.produkt.wiecej_zdjec[n - 1]) if n <= len(o.produkt.wiecej_zdjec) else None
@@ -149,8 +148,10 @@ def film(o: Okazja, w: dict, nr: int, zdj, wyjscie: Path) -> Image.Image:
             n, od = 0, None
         if od is None:
             od, do = calosc(zdjecia[n])
-        ujecia.append(Ujecie(zdjecia[n], od, do, takty, podpis))
-    return zmontuj(ujecia, wyjscie, nr=nr, dzial=_kategoria(o.produkt.kategoria))
+            do = (*do[:2], do[2] * .7)
+        sceny.append((tekst_, [(zdjecia[n], od), (zdjecia[n], do)]))
+    koniec = Ujecie(zdjecia[0], *calosc(zdjecia[0]), 1, podpis_ceny(o.produkt.cena, o.produkt.sklep, nr, False))
+    return zmontuj_szybki(sceny, koniec, wyjscie, nr=nr, dzial=_kategoria(o.produkt.kategoria))
 
 
 def przygotuj(o: Okazja, w: dict, nr: int, katalog: str | Path) -> Path:
