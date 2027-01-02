@@ -44,7 +44,7 @@ def wybierz(plik: str | Path, baza, produkty: list, teraz: datetime) -> list[tup
 GODZINY = (6, 14)  # czas polski: od której wolno przygotować pierwszy i drugi post dnia
 
 
-def z_listy(plik: str | Path, baza, produkty: list, rank: dict, teraz: datetime) -> list[tuple[Okazja, dict]]:
+def z_listy(plik: str | Path, baza, produkty: list, rank: dict, teraz: datetime, dziennie: int = 2) -> list[tuple[Okazja, dict]]:
     """Następny post z posty.yaml (0 albo 1 element). Rano według listy, po południu z działu z najlepszymi
     wynikami. Nie bierze działu, który był w poprzednim poście, chyba że nic innego nie zostało."""
     if not Path(plik).exists():
@@ -54,7 +54,7 @@ def z_listy(plik: str | Path, baza, produkty: list, rank: dict, teraz: datetime)
     if lokalnie.date().isoformat() < str(dane.get("start", "")):
         return []
     polnoc = lokalnie.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).replace(tzinfo=None)
-    if len(baza.tytuly_od(polnoc)) >= sum(lokalnie.hour >= g for g in GODZINY):
+    if len(baza.tytuly_od(polnoc)) >= min(dziennie, sum(lokalnie.hour >= g for g in GODZINY)):
         return []
     feed = {p.klucz: p for p in produkty}
     wolne = [(feed[k], w) for w in dane.get("posty") or []

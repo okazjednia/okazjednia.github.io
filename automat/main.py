@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from . import analiza, katalog as kat, pinterest, polecane, produkty as karty, publishers, social, strona, tematy as tem
+from . import analiza, katalog as kat, pinterest, polecane, porady, produkty as karty, publishers, social, strona, tematy as tem
 from .db import Baza
 from .deals import znajdz_okazje
 from .feeds import wczytaj_feed
@@ -30,6 +30,7 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
             print(f"! {feed['sklep']}: nie udało się wczytać feedu ({e})")
 
     s_cfg = cfg.get("social", {})
+    plik_porad = cfg.get("porady", "porady.yaml")
     katalog = cfg.get("strona", {}).get("katalog", "docs")
     a_cfg = cfg.get("analiza", {})
     analiza_wl = a_cfg.get("wlaczona", True)
@@ -39,6 +40,11 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
             analiza.zbierz_wyniki(baza, teraz, a_cfg.get("mierz_dni", 14))
     if s_cfg.get("wlaczone", True) and not na_sucho:
         social.opublikuj_kolejke(baza, cfg, teraz)  # materiały z poprzednich przebiegów
+        try:
+            porady.zmierz(baza, teraz)
+            porady.opublikuj(plik_porad, baza, cfg, teraz)
+        except Exception as e:  # porada nie może zatrzymać reszty przebiegu
+            print(f"! porady: {e}")
 
     rank = analiza.ranking(baza, teraz, a_cfg.get("ranking_dni", 60)) if analiza_wl else {}
     baza.zapisz_ceny(produkty, teraz)
@@ -54,12 +60,15 @@ def uruchom(cfg: dict, teraz: datetime | None = None, na_sucho: bool = False) ->
     wybrane = wybrane[:max(0, limit - len(polec))]
     # limit dzienny: nowe konto, które publikuje seriami, wygląda dla Instagrama i Facebooka jak spam
     dziennie = cfg.get("okazje", {}).get("max_postow_dziennie")
+    z_porada = porady.dzien_porady(plik_porad, baza, teraz)
+    if z_porada:  # w dniu z poradą jedna reklama zamiast dwóch
+        dziennie = 1
     if dziennie is not None:
         dzis = len(baza.tytuly_od(teraz.replace(hour=0, minute=0, second=0, microsecond=0)))
         polec = polec[:max(0, dziennie - dzis)]
         wybrane = wybrane[:max(0, dziennie - dzis - len(polec))]
     if not polec and not wybrane:  # sprawdzona obniżka ma pierwszeństwo przed zwykłym produktem
-        polec = polecane.z_listy(cfg.get("posty", "posty.yaml"), baza, produkty, rank, teraz)
+        polec = polecane.z_listy(cfg.get("posty", "posty.yaml"), baza, produkty, rank, teraz, 1 if z_porada else 2)
     print(f"• znalezione okazje: {len(okazje)}, publikuję: {len(wybrane)}")
 
     for o, w in polec:
