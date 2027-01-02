@@ -1,0 +1,37 @@
+# Filmy z poradami: jedna dziennie po 14:00 na Instagram i Facebooka (automat/porady.py). Filmy: docs/porady.
+# `od` = najwcześniejszy dzień. Bez cen, sklepów i linków. Nagrania: Pexels (wolno używać komercyjnie, bez podpisu).
+- id: wolnowar
+  od: '2027-01-03'
+  plik: 1-wolnowar.mp4
+  opis: '3 błędy z wolnowarem. Mrożone mięso najpierw rozmroź w lodówce. Suchą czerwoną fasolę namocz co najmniej 5 godzin, wylej wodę i gotuj 30 minut w świeżej, dopiero potem do wolnowaru. I nie zaglądaj co chwilę pod pokrywkę. Który błąd znasz z własnej kuchni?
+
+
+    #wolnowar #gotowanie #kuchnia #porady'
+- id: koc
+  od: '2027-01-04'
+  plik: 2-koc.mp4
+  opis: 'Koc 100 W włączony przez 8 godzin zużywa 0,8 kWh. Przy cenie około 1,09 zł za kWh to mniej więcej 90 groszy za noc. Moc swojego koca sprawdzisz na metce. Kto u Was pierwszy włącza ogrzewanie?
+
+
+    #koc #zima #prąd #oszczędzanie #dom'
+- id: frytki
+  od: '2027-01-05'
+  plik: 3-frytki.mp4
+  opis: 'Frytki z frytkownicy wychodzą miękkie? Nie przepełniaj koszyka, osusz ziemniaki i potrząśnij w połowie czasu. Grube czy cienkie?
+
+
+    #frytki #airfryer #frytkownicabeztłuszczowa #gotowanie #porady'
+- id: mop-parowy
+  od: '2027-01-06'
+  plik: 4-mop-parowy.mp4
+  opis: 'Pary nie lubi drewno olejowane, woskowane i surowe. Przy panelach sprawdź najpierw, co zaleca producent. Co masz na podłodze?
+
+
+    #mopparowy #sprzątanie #podłoga #dom #porady'
+- id: prozniowo
+  od: '2027-01-07'
+  plik: 5-prozniowo.mp4
+  opis: 'Surowego czosnku, świeżych grzybów i surowej cebuli nie pakuj próżniowo. Bez powietrza mogą w nich rosnąć groźne bakterie. Wiedzieliście?
+
+
+    #zgrzewarkapróżniowa #kuchnia #przechowywanie #porady'
