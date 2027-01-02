@@ -707,3 +707,49 @@ def test_krotki_tytul():
     assert krotki_tytul("Quartz Spiral wysokość 135cm - duży żyrandol kryształowy") == "Quartz Spiral wysokość 135cm"
     assert krotki_tytul("Zestaw do mycia podłóg CLEAN TWIST Disc Mop Ergo Mobile do podłóg") == "Zestaw do mycia podłóg CLEAN"
     assert krotki_tytul("Lampa") == "Lampa"
+
+
+def test_porady(tmp_path, monkeypatch):
+    from automat import polecane, porady, social
+    b = Baza(tmp_path / "t.db")
+    f = tmp_path / "porady.yaml"
+    f.write_text("- {id: a, od: '2027-01-03', plik: a.mp4, opis: A}\n- {id: b, od: '2027-01-04', plik: b.mp4, opis: B}\n")
+    (tmp_path / "porady").mkdir()
+    for n in "ab":
+        (tmp_path / "porady" / f"{n}.mp4").write_bytes(b"x")
+    cfg = {"strona": {"adres_strony": "https://x.pl/", "katalog": str(tmp_path)}}
+    wyslane = []
+    monkeypatch.setattr(social, "instagram", lambda u, o, film: wyslane.append((u, o)) or "1")
+    monkeypatch.setattr(social, "facebook_rolka", lambda p, o, link: wyslane.append((p.name, o)) and False)
+
+    def krok(dzien, godz):  # UTC
+        return porady.opublikuj(f, b, cfg, datetime(2027, 1, dzien, godz))
+
+    monkeypatch.delenv("FB_PAGE_TOKEN", raising=False)
+    assert krok(3, 15) is None and not wyslane  # bez kluczy nic nie zapisujemy
+    monkeypatch.setenv("FB_PAGE_TOKEN", "t")
+    assert krok(2, 15) is None and not porady.dzien_porady(f, b, datetime(2027, 1, 2, 15))
+    assert krok(3, 8) is None and porady.dzien_porady(f, b, datetime(2027, 1, 3, 8))
+    assert krok(3, 14) == "a"
+    assert wyslane == [("https://x.pl/porady/a.mp4", "A"), ("a.mp4", "A")]
+    assert krok(3, 17) is None and porady.dzien_porady(f, b, datetime(2027, 1, 3, 20))  # błąd nie powtarza wysyłki
+    assert krok(5, 15) == "b"
+    assert krok(6, 15) is None and not porady.dzien_porady(f, b, datetime(2027, 1, 6, 15))
+    porady.zmierz(b, datetime(2027, 1, 6), graph=lambda m, s, **k: {"data": [{"name": "reach", "values": [{"value": 7}]}]})
+    assert [r["zasieg"] for r in b.c.execute("SELECT zasieg FROM porady WHERE kanal='instagram'")] == [7, 7]
+
+    # w dniu z poradą jedna reklama
+    p = Produkt("S", "a", "a", "u", 50.0, kategoria="Lampy")
+    q = Produkt("S", "b", "b", "u", 50.0, kategoria="Dom")
+    g = tmp_path / "p.yaml"
+    g.write_text('posty:\n- {sklep: S, id: "a"}\n- {sklep: S, id: "b"}\n')
+    for o, _ in polecane.z_listy(g, b, [p, q], {}, datetime(2027, 1, 7, 7), 1):
+        b.zapisz_publikacje(o, "", datetime(2027, 1, 7, 7))
+    assert polecane.z_listy(g, b, [p, q], {}, datetime(2027, 1, 7, 15), 1) == []
+    assert len(polecane.z_listy(g, b, [p, q], {}, datetime(2027, 1, 7, 15))) == 1
+
+
+def test_porady_z_listy_sa_czyste():
+    import yaml
+    for w in yaml.safe_load(open("porady.yaml", encoding="utf-8")):
+        assert "http" not in w["opis"] and "zł w sklepie" not in w["opis"] and len(w["opis"]) < 2200
