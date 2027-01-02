@@ -1,7 +1,7 @@
 # Okazje Dnia – raport wyników
-Stan na 02.01.2027 12:41
+Stan na 02.01.2027 15:45
 
-Postów z wynikami (60 dni): **65**, średnio **0.2** pkt.
+Postów z wynikami (60 dni): **66**, średnio **0.2** pkt.
 Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/200. Mnożnik > 1 = lepiej od średniej; automat częściej wybiera takie okazje.
 
 ### Kategorie
@@ -9,43 +9,43 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
 | Dom | 2.0 | 9 | 0.8 |
-| Sprzątanie | 0.95 | 15 | 0.2 |
-| Pranie | 0.88 | 11 | 0.2 |
-| Kuchnia | 0.66 | 16 | 0.1 |
+| Sprzątanie | 0.96 | 15 | 0.2 |
+| Pranie | 0.89 | 11 | 0.2 |
+| Kuchnia | 0.67 | 16 | 0.1 |
 | Uroda i zdrowie | 0.54 | 3 | 0.0 |
-| Lampy | 0.5 | 5 | 0.0 |
+| Lampy | 0.5 | 6 | 0.0 |
 | Elektronika | 0.5 | 6 | 0.0 |
 
 ### Godziny publikacji (czas polski)
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| 22:00 | 1.84 | 1 | 1.0 |
-| 14:00 | 1.48 | 2 | 0.5 |
-| 18:00 | 1.45 | 15 | 0.4 |
-| 12:00 | 0.93 | 10 | 0.2 |
-| 9:00 | 0.87 | 17 | 0.2 |
-| 10:00 | 0.85 | 6 | 0.2 |
-| 21:00 | 0.59 | 10 | 0.1 |
+| 22:00 | 1.86 | 1 | 1.0 |
+| 14:00 | 1.49 | 2 | 0.5 |
+| 18:00 | 1.47 | 15 | 0.4 |
+| 9:00 | 0.88 | 17 | 0.2 |
+| 12:00 | 0.87 | 11 | 0.2 |
+| 10:00 | 0.86 | 6 | 0.2 |
+| 21:00 | 0.6 | 10 | 0.1 |
 | 15:00 | 0.5 | 4 | 0.0 |
 
 ### Sklepy
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| eta-sklep.pl | 1.69 | 23 | 0.4 |
-| elektroguru.com | 1.0 | 14 | 0.2 |
+| eta-sklep.pl | 1.71 | 23 | 0.4 |
+| elektroguru.com | 1.01 | 14 | 0.2 |
 | Leifheit | 0.64 | 17 | 0.1 |
 | irobot.pl | 0.52 | 3 | 0.0 |
 | crockpot.pl | 0.51 | 3 | 0.0 |
-| domodes.pl | 0.5 | 5 | 0.0 |
+| domodes.pl | 0.5 | 6 | 0.0 |
 
 ### Wielkość rabatu
 
 | | mnożnik | postów | średnio pkt |
 |---|---|---|---|
-| bez obniżki | 1.03 | 63 | 0.2 |
-| 15–25% | 0.62 | 2 | 0.0 |
+| bez obniżki | 1.04 | 63 | 0.2 |
+| 15–25% | 0.52 | 3 | 0.0 |
 
 ### Najlepsze posty
 
