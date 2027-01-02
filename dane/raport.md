@@ -1,5 +1,5 @@
 # Okazje Dnia – raport wyników
-Stan na 02.01.2027 18:41
+Stan na 02.01.2027 21:44
 
 Postów z wynikami (60 dni): **68**, średnio **0.2** pkt.
 Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/200. Mnożnik > 1 = lepiej od średniej; automat częściej wybiera takie okazje.
@@ -25,7 +25,7 @@ Punkty = polubienia + 2×komentarze + 4×zapisy + 4×udostępnienia + zasięg/20
 | 18:00 | 1.51 | 15 | 0.4 |
 | 9:00 | 0.9 | 17 | 0.2 |
 | 12:00 | 0.89 | 11 | 0.2 |
-| 10:00 | 0.88 | 6 | 0.2 |
+| 10:00 | 0.87 | 6 | 0.2 |
 | 21:00 | 0.61 | 10 | 0.1 |
 | 17:00 | 0.6 | 2 | 0.0 |
 | 15:00 | 0.5 | 4 | 0.0 |
