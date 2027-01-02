@@ -171,6 +171,14 @@ def podpis_ceny(cena: float, sklep: str, nr: int, zolta: bool):
     return rysuj
 
 
+def krotki_tytul(tytul: str, maks: int = 32) -> str:
+    """Nazwa na film: bez dopisków po myślniku i przecinku, tyle całych słów, ile się czyta w 2 sekundy."""
+    slowa = re.split(r" [-–] |, ", tytul.strip())[0].split()
+    while len(slowa) > 1 and (len(" ".join(slowa)) > maks or len(slowa[-1]) < 3 and not slowa[-1][0].isdigit()):
+        slowa.pop()
+    return " ".join(slowa)
+
+
 def film_obnizki(okazja: dict, zdj: Image.Image | None, wyjscie: Path, marka: str) -> None:
     """Obniżka: o ile taniej, nazwa, zwykła cena, cena z numerem. Do trzech zdjęć ze sklepu, a jak jest jedno, zbliżenia."""
     from .film import Ujecie, calosc, na_bialym, packshot
@@ -188,7 +196,7 @@ def film_obnizki(okazja: dict, zdj: Image.Image | None, wyjscie: Path, marka: st
     cale = (glowne, a)
     zmontuj_szybki([
         (f"{proc(round(okazja['rabat']))}% taniej niż zwykle", [cale, (glowne, (*b[:2], b[2] * .7))]),
-        (okazja["tytul"], [(z, k) for z, k, _ in kadry[:2]]),
+        (krotki_tytul(okazja["tytul"]), [(z, k) for z, k, _ in kadry[:2]]),
         (f"Zwykle ok. {zl(okazja['cena_odniesienia'])}", [cale, (glowne, blizej[1])]),
     ], Ujecie(glowne, a, b, 1, podpis_ceny(okazja["cena"], okazja.get("sklep", ""), okazja["nr"], True)),
         wyjscie, marka, okazja["nr"], _kategoria(okazja.get("kategoria", "")))
