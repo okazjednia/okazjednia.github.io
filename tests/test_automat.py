@@ -700,3 +700,10 @@ def test_posty_z_kolejki():
         assert len(w["fakty"]) == 3 and len(w["ujecia"]) == 5 and all(k is None or len(k) == 7 for k in w["ujecia"])
         for t in [w["haslo"], *w["fakty"]]:
             assert fs._uklad(t)[0] >= 72, t  # napis musi być duży
+
+
+def test_krotki_tytul():
+    from automat.social import krotki_tytul
+    assert krotki_tytul("Quartz Spiral wysokość 135cm - duży żyrandol kryształowy") == "Quartz Spiral wysokość 135cm"
+    assert krotki_tytul("Zestaw do mycia podłóg CLEAN TWIST Disc Mop Ergo Mobile do podłóg") == "Zestaw do mycia podłóg CLEAN"
+    assert krotki_tytul("Lampa") == "Lampa"
