@@ -3,6 +3,25 @@
 # Cechy są z opisów sklepów. Pola jak w polecane.yaml. `start` = pierwszy dzień (czas polski).
 start: "2026-12-24"
 posty:
+# Produkty ze zdjęciami w użyciu (dodane 31.12.2026)
+- {sklep: Leifheit, id: "11940", haslo: "Mycie podłogi samą parą", nazwa: "Mop parowy Leifheit CleanTenso Power",
+   fakty: ["Grzeje wodę w niecałe 30 sekund", "Zbiornik na 680 ml wody", "Odświeża też dywany"], tagi: [sprzątanie, dom],
+   ujecia: [[4, .42, .5, .375, .4, .5, .29], [8, .3, .5, .375, .3, .6, .27], [6, .57, .5, .375, .56, .55, .29], [7, .5, .5, .375, .5, .6, .27], null]}
+- {sklep: breville-polska.pl, id: "1250", haslo: "Frytki i łosoś z jednego sprzętu", nazwa: "Parowa frytkownica Breville",
+   fakty: ["Smaży powietrzem i gotuje na parze", "6 programów", "Zbiornik na 90 minut pary"], tagi: [gotowanie, kuchnia],
+   ujecia: [[5, .4, .5, .375, .35, .6, .28], [9, .5, .5, .375, .5, .5, .28], [3, .62, .5, .375, .6, .45, .28], [4, .45, .5, .375, .45, .45, .28], null]}
+- {sklep: Leifheit, id: "63873", haslo: "Waga, która łączy się z telefonem", nazwa: "Waga łazienkowa Soehnle Connect 200",
+   fakty: ["Pokazuje też wodę i tłuszcz", "Zapamiętuje 8 osób", "Udźwig do 200 kg"], tagi: [zdrowie, łazienka],
+   ujecia: [[2, .4, .5, .4, .35, .5, .3], [5, .55, .5, .4, .6, .5, .28], [7, .4, .5, .42, .4, .6, .3], [6, .45, .5, .4, .45, .65, .3], null]}
+- {sklep: breville-polska.pl, id: "1734", haslo: "Śniadanie z małego opiekacza", nazwa: "Opiekacz Breville Solo Maker",
+   fakty: ["Kanapki, gofry i omlety", "Powłoka nieprzywierająca", "Zajmuje mało miejsca"], tagi: [śniadanie, kuchnia],
+   ujecia: [[10, .5, .5, .56, .5, .4, .4], [8, .5, .5, .56, .5, .5, .4], [7, .5, .5, .56, .5, .55, .4], null, null]}
+- {sklep: Leifheit, id: "87021", haslo: "Wiadro jedzie razem z Tobą", nazwa: "Mop obrotowy Leifheit Disc Mop",
+   fakty: ["Kółka skręcają o 360°", "Odwirowujesz bez moczenia rąk", "Mop wchodzi pod meble"], tagi: [sprzątanie, dom],
+   ujecia: [[4, .68, .5, .375, .68, .62, .28], [5, .5, .5, .375, .5, .65, .28], [10, .5, .5, .375, .5, .6, .28], [6, .35, .5, .375, .35, .65, .28], null]}
+- {sklep: crockpot.pl, id: "1780", haslo: "Obiad gotowy na wybraną godzinę", nazwa: "Wolnowar Crock-Pot TimeSelect",
+   fakty: ["Sam dobiera czas i temperaturę", "Naczynie na 5,6 litra", "Umyjesz je w zmywarce"], tagi: [gotowanie, kuchnia],
+   ujecia: [[3, .5, .5, .56, .5, .6, .42], [7, .6, .5, .56, .62, .6, .36], [4, .5, .5, .56, .55, .45, .42], [5, .5, .5, .56, .5, .45, .42], null]}
 - {sklep: elektroguru.com, id: "2017", haslo: "Espresso w domowej kuchni", nazwa: "Ekspres ETA Coffito",
    fakty: ["Tylko 15,5 cm szerokości", "Dysza parowa do mleka", "Jedna lub dwie filiżanki"], tagi: [kawa, kuchnia],
    ujecia: [null, [0, .5, .42, .8, .5, .42, .68], [0, .55, .55, .62, .55, .57, .5], [0, .42, .5, .66, .4, .52, .54], null]}
