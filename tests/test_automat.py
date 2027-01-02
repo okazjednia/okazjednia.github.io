@@ -668,3 +668,35 @@ def test_kody_rabatowe(tmp_path):
     p = P(klucz="e:1", sklep="e", tytul="Frytkownica 1", cena=269.0, url="https://x/1", marka="", zdjecie="", kategoria="Kuchnia")
     adr = k.zapisz([], cfg, tmp_path, TERAZ, lambda q: [], [p], {})
     assert "242,10" in (tmp_path / adr["e:1"]).read_text(encoding="utf-8") and 'class="kod"' not in (tmp_path / adr["e:2"]).read_text(encoding="utf-8")
+
+
+def test_szybki_film(tmp_path):
+    import shutil
+    from PIL import Image
+    from automat import film_szybki as fs
+    from automat.film import Ujecie, calosc
+    bialy, wnetrze = Image.new("RGB", (800, 700), "white"), Image.new("RGB", (900, 600), (90, 120, 80))
+    sceny = [(t, [(z, (.5, .5, 1)), (z, (.5, .5, .9))]) for t, z in
+             (("Frytki i łosoś z jednego sprzętu", wnetrze), ("6 programów", bialy), ("A", bialy), ("B", wnetrze))]
+    koniec = Ujecie(bialy, *calosc(bialy), 1, lambda d: None)
+    k = fs.zmontuj_szybki(sceny, koniec, tmp_path / "f.mp4", nr=3, dzial="Kuchnia")
+    assert k.size == (1080, 1920)
+    if shutil.which("ffmpeg"):
+        assert (tmp_path / "f.mp4").stat().st_size > 10_000
+    assert len(list(fs.RYTM.glob("*.m4a"))) >= 2
+    linie = {}
+    for s, _, y in fs._uklad("Kanapki, gofry i omlety na śniadanie")[1]:
+        linie.setdefault(y, []).append(s)
+    assert len(linie) == 2 and all(len(l[-1]) > 1 for l in linie.values())
+
+
+def test_posty_z_kolejki():
+    import yaml
+    from pathlib import Path
+    from automat import film_szybki as fs
+    posty = yaml.safe_load((Path(__file__).parent.parent / "posty.yaml").read_text(encoding="utf-8"))["posty"]
+    assert len({(w["sklep"], w["id"]) for w in posty}) == len(posty)
+    for w in posty:
+        assert len(w["fakty"]) == 3 and len(w["ujecia"]) == 5 and all(k is None or len(k) == 7 for k in w["ujecia"])
+        for t in [w["haslo"], *w["fakty"]]:
+            assert fs._uklad(t)[0] >= 72, t  # napis musi być duży
